@@ -1,1 +1,59 @@
+# macOS / system files
 .DS_Store
+._*
+Thumbs.db
+
+# Editor and local workspace files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Dependencies
+node_modules/
+client/node_modules/
+packages/*/node_modules/
+cloudbase/functions/*/node_modules/
+
+# Build outputs and caches
+dist/
+build/
+coverage/
+.turbo/
+.cache/
+*.tsbuildinfo
+
+# Cocos Creator generated directories
+client/temp/
+client/library/
+client/local/
+client/build/
+client/profiles/
+client/.creator/
+
+# CloudBase and local environment files
+.env
+.env.*
+!.env.example
+*.local
+cloudbaserc.local.json
+.cloudbaserc.local
+
+# Local secrets and credentials
+*.key
+*.pem
+*.p12
+*.mobileprovision
+secret*.json
+*secret*.json
+credentials*.json
+*credentials*.json

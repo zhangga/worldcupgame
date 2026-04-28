@@ -1,0 +1,165 @@
+# 数据库架构 v0
+
+创建日期：2026-04-28
+适用任务：T02 CloudBase 数据模型与函数合同
+集合细节：`cloudbase/database/collections.md`
+
+## 1. 架构原则
+
+CloudBase 数据库作为阶段 1 的权威状态存储。客户端可以读取本人数据和公开赛程，但不能直接写入会影响公平性的数据。
+
+服务端权威范围：
+
+- 登录身份映射。
+- 球员创建和属性升级。
+- 预测提交与锁盘判断。
+- 比赛结果录入和状态推进。
+- 结算、奖励生成、领奖入账。
+- 库存资源扣减与增加。
+
+## 2. 集合关系
+
+```text
+users
+  └─ playerId -> players.id
+players
+  └─ userId -> users.id
+inventories
+  └─ userId -> users.id
+matches
+  └─ id -> predictions.matchId
+predictions
+  ├─ userId -> users.id
+  ├─ playerId -> players.id
+  └─ matchId -> matches.id
+settlements
+  ├─ predictionId -> predictions.id
+  ├─ userId -> users.id
+  ├─ playerId -> players.id
+  └─ matchId -> matches.id
+rewards
+  ├─ userId -> users.id
+  └─ sourceId -> settlements.id
+```
+
+阶段 1 查询主路径：
+
+- 首页：`matches` 按日期查询，附带本人 `predictions`。
+- 创建球员：写 `players`、`users.playerId`、`inventories`。
+- 提交预测：读 `matches.lockAt`，写 `predictions`。
+- 赛后结算：读 `matches`、`predictions`，写 `settlements`、`rewards`。
+- 领奖/升级：写 `inventories` 和 `players`。
+
+## 3. 权限模型
+
+### 允许客户端读取
+
+- `matches` 的公开字段。
+- 当前用户自己的 `users`、`players`、`predictions`、`settlements`、`rewards`、`inventories`。
+
+### 禁止客户端直写
+
+- `users`：只能通过 `auth` 和 `player` 函数更新。
+- `players`：只能通过 `player` 函数创建或升级。
+- `matches`：只能通过 admin、同步任务或后端函数写入。
+- `predictions`：只能通过 `prediction.submit` 写入。
+- `settlements`：只能通过结算函数写入。
+- `rewards`：只能通过结算和领奖函数写入。
+- `inventories`：只能通过创建、领奖、升级等后端事务写入。
+
+## 4. 一致性与幂等
+
+### 创建球员
+
+`player.create` 需要在一个事务或补偿流程中完成：
+
+1. 检查 `users.playerId` 是否为空。
+2. 创建 `players`。
+3. 创建 `inventories`。
+4. 回写 `users.playerId` 和 `onboardingCompleted`。
+
+如果重复调用，返回 `PLAYER_ALREADY_EXISTS`，并可附带现有 player 供客户端恢复。
+
+### 提交预测
+
+预测提交的唯一键为：
+
+```text
+userId + matchId + level
+```
+
+流程：
+
+1. 读取 `matches`。
+2. 使用服务端当前时间比较 `match.lockAt`。
+3. 校验 `playerId` 归属当前用户。
+4. 校验 `pick` 与 `level` 匹配。
+5. 创建 `predictions`。
+
+唯一键冲突时返回 `PREDICTION_DUPLICATE`。
+
+### 结算
+
+结算幂等键为：
+
+```text
+settlement:${matchId}:${predictionId}
+```
+
+流程：
+
+1. 比赛有最终比分后，结算函数读取待结算 `predictions`。
+2. 对每条预测计算结果和奖励。
+3. 创建 `settlements`，写入 `idempotencyKey`。
+4. 创建对应 `rewards`，状态为 `pending`。
+5. 更新 `predictions.status = settled` 和 `settlementResult`。
+
+重复结算时，如果 `idempotencyKey` 已存在，跳过该预测，不重复创建奖励。
+
+### 领奖
+
+`settlement.claim` 需要原子完成：
+
+1. 校验 `rewards.userId` 为当前用户。
+2. 校验 `rewards.status = pending`。
+3. 增量更新 `inventories.balances` 和 `items`。
+4. 更新 `rewards.status = claimed` 和 `claimedAt`。
+
+重复领取返回 `REWARD_ALREADY_CLAIMED`。
+
+## 5. 索引策略
+
+P0 索引：
+
+- `users.openid` 唯一。
+- `players.userId` 唯一。
+- `inventories.userId` 唯一。
+- `matches.kickoffAt`。
+- `matches.status, matches.kickoffAt`。
+- `predictions.userId, predictions.matchId, predictions.level` 唯一。
+- `predictions.matchId, predictions.level`。
+- `settlements.idempotencyKey` 唯一。
+- `settlements.predictionId` 唯一。
+- `rewards.sourceType, rewards.sourceId, rewards.userId` 唯一。
+- `rewards.userId, rewards.status`。
+
+P1 索引：
+
+- `players.rank, players.rankScore`。
+- `predictions.userId, predictions.submittedAt`。
+- `settlements.userId, settlements.settledAt`。
+- `matches.source.provider, matches.source.sourceMatchId`。
+
+## 6. 数据生命周期
+
+- dev 环境数据可随时清空。
+- staging 保留内部测试数据，方便复现结算和领奖问题。
+- prod 上线后必须保留预测、结算、奖励流水，不做物理删除。
+- 用户删除可先将 `users.status` 标记为 `deleted`，实际数据清理策略由合规任务确认。
+
+## 7. 待后续确认
+
+- CloudBase 事务 API 使用方式和限制，需要 T02 实现前确认。
+- admin 函数和后台权限模型由后续结算/运营任务补充。
+- 真实赛事数据字段映射依赖 O02。
+- 榜单是否单独建缓存集合，等待阶段 2 社交与排行任务。
