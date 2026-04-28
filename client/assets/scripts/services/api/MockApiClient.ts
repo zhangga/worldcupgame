@@ -1,0 +1,322 @@
+import {
+  errorResponse,
+  okResponse,
+  type ApiClient,
+} from "./ApiClient";
+import type {
+  AuthGetProfileResponse,
+  AuthGetProfileRequest,
+  AuthLoginResponse,
+  AuthLoginRequest,
+  InventoryDto,
+  MatchDto,
+  MatchGetDetailResponse,
+  MatchGetDetailRequest,
+  MatchGetTodayResponse,
+  MatchGetTodayRequest,
+  PlayerCreateResponse,
+  PlayerCreateRequest,
+  PlayerDto,
+  PlayerGetMineResponse,
+  PredictionDto,
+  PredictionListMineResponse,
+  PredictionListMineRequest,
+  PredictionSubmitResponse,
+  PredictionSubmitRequest,
+  SettlementDto,
+  SettlementClaimResponse,
+  SettlementClaimRequest,
+  SettlementListMineResponse,
+  SettlementListMineRequest,
+  UserDto,
+} from "./ApiTypes";
+
+const MOCK_NOW = "2026-04-28T10:00:00.000Z";
+
+function minutesFromNow(minutes: number): string {
+  return new Date(new Date(MOCK_NOW).getTime() + minutes * 60 * 1000).toISOString();
+}
+
+function lockAt(kickoffAt: string): string {
+  return new Date(new Date(kickoffAt).getTime() - 15 * 60 * 1000).toISOString();
+}
+
+export class MockApiClient implements ApiClient {
+  private user: UserDto = {
+    id: "user_mock_001",
+    openid: "openid_mock_001",
+    profile: {
+      nickname: "测试用户",
+      countryCode: "CN",
+    },
+    onboardingCompleted: false,
+    status: "active",
+    createdAt: MOCK_NOW,
+    updatedAt: MOCK_NOW,
+    lastLoginAt: MOCK_NOW,
+  };
+
+  private currentPlayer?: PlayerDto;
+
+  private currentInventory?: InventoryDto;
+
+  private readonly matches: MatchDto[] = [
+    this.createMatch("match_mock_001", "海港城", "山谷队", minutesFromNow(180)),
+    this.createMatch("match_mock_002", "晨星队", "绿茵城", minutesFromNow(330)),
+  ];
+
+  private predictions: PredictionDto[] = [];
+
+  private settlements: SettlementDto[] = [];
+
+  public auth = {
+    login: async (request: AuthLoginRequest) => {
+      this.user = {
+        ...this.user,
+        profile: {
+          ...this.user.profile,
+          ...request.profile,
+        },
+        playerId: this.currentPlayer?.id,
+        onboardingCompleted: Boolean(this.currentPlayer),
+        lastLoginAt: MOCK_NOW,
+        updatedAt: MOCK_NOW,
+      };
+
+      return okResponse<AuthLoginResponse>({
+        user: this.user,
+        playerId: this.currentPlayer?.id,
+        onboardingCompleted: this.user.onboardingCompleted,
+        serverTime: MOCK_NOW,
+      });
+    },
+    getProfile: async (_request: AuthGetProfileRequest) =>
+      okResponse<AuthGetProfileResponse>({
+        user: this.user,
+        player: this.currentPlayer,
+        inventory: this.currentInventory,
+      }),
+  };
+
+  public player = {
+    create: async (request: PlayerCreateRequest) => {
+      if (this.currentPlayer) {
+        return errorResponse<PlayerCreateResponse>(
+          "PLAYER_ALREADY_EXISTS",
+          "用户已创建球员",
+        );
+      }
+
+      if (!request.name || request.name.trim().length < 2) {
+        return errorResponse<PlayerCreateResponse>(
+          "PLAYER_NAME_INVALID",
+          "球员名称不符合规则",
+        );
+      }
+
+      const now = MOCK_NOW;
+      this.currentPlayer = {
+        id: "player_mock_001",
+        userId: this.user.id,
+        name: request.name.trim(),
+        templateId: request.templateId,
+        appearance: {
+          templateId: request.templateId,
+          hairId: request.appearance?.hairId,
+          uniformColorId: request.appearance?.uniformColorId,
+          countryCode: request.appearance?.countryCode,
+        },
+        attributes: {
+          attack: 12,
+          defense: 10,
+          technique: 14,
+          stamina: 11,
+          mentality: 13,
+        },
+        rank: "training_camp",
+        rankScore: 0,
+        totalTrainingPointsSpent: 0,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      this.currentInventory = {
+        id: "inventory_mock_001",
+        userId: this.user.id,
+        balances: {
+          training_point: 0,
+          coin: 0,
+        },
+        itemIds: [],
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      this.user = {
+        ...this.user,
+        playerId: this.currentPlayer.id,
+        onboardingCompleted: true,
+        updatedAt: now,
+      };
+
+      return okResponse<PlayerCreateResponse>({
+        player: this.currentPlayer,
+        inventory: this.currentInventory,
+      });
+    },
+    getMine: async (_request: Record<string, never>) => {
+      if (!this.currentPlayer) {
+        return okResponse<PlayerGetMineResponse>({
+          player: undefined,
+          inventory: undefined,
+        });
+      }
+
+      return okResponse<PlayerGetMineResponse>({
+        player: this.currentPlayer,
+        inventory: this.currentInventory,
+      });
+    },
+  };
+
+  public match = {
+    getToday: async (_request: MatchGetTodayRequest) =>
+      okResponse<MatchGetTodayResponse>({
+        matches: this.matches,
+        serverTime: MOCK_NOW,
+      }),
+    getDetail: async (request: MatchGetDetailRequest) => {
+      const match = this.matches.find((item) => item.id === request.matchId);
+
+      if (!match) {
+        return errorResponse<MatchGetDetailResponse>(
+          "MATCH_NOT_FOUND",
+          "比赛不存在",
+        );
+      }
+
+      const myPredictions = this.predictions.filter(
+        (prediction) => prediction.matchId === request.matchId,
+      );
+
+      return okResponse<MatchGetDetailResponse>({
+        match,
+        myPredictions,
+        serverTime: MOCK_NOW,
+        canSubmitPrediction: new Date(MOCK_NOW) < new Date(match.lockAt),
+      });
+    },
+  };
+
+  public prediction = {
+    submit: async (request: PredictionSubmitRequest) => {
+      const match = this.matches.find((item) => item.id === request.matchId);
+
+      if (!match) {
+        return errorResponse<PredictionSubmitResponse>(
+          "MATCH_NOT_FOUND",
+          "比赛不存在",
+        );
+      }
+
+      if (new Date(MOCK_NOW) >= new Date(match.lockAt)) {
+        return errorResponse<PredictionSubmitResponse>(
+          "MATCH_LOCKED",
+          "比赛已锁盘",
+        );
+      }
+
+      if (!this.currentPlayer || this.currentPlayer.id !== request.playerId) {
+        return errorResponse<PredictionSubmitResponse>(
+          "PLAYER_NOT_FOUND",
+          "球员不存在",
+        );
+      }
+
+      const duplicate = this.predictions.find(
+        (item) =>
+          item.matchId === request.matchId &&
+          item.playerId === request.playerId &&
+          item.level === request.level,
+      );
+
+      if (duplicate) {
+        return errorResponse<PredictionSubmitResponse>(
+          "PREDICTION_DUPLICATE",
+          "该比赛已提交预测",
+        );
+      }
+
+      const now = MOCK_NOW;
+      const prediction: PredictionDto = {
+        id: `prediction_mock_${this.predictions.length + 1}`,
+        userId: this.user.id,
+        playerId: request.playerId,
+        matchId: request.matchId,
+        level: request.level,
+        pick: request.pick,
+        status: "submitted",
+        submittedAt: now,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      this.predictions = [...this.predictions, prediction];
+
+      return okResponse<PredictionSubmitResponse>({
+        prediction,
+      });
+    },
+    listMine: async (request: PredictionListMineRequest) =>
+      okResponse<PredictionListMineResponse>({
+        predictions: request.matchId
+          ? this.predictions.filter((item) => item.matchId === request.matchId)
+          : this.predictions,
+      }),
+  };
+
+  public settlement = {
+    listMine: async (request: SettlementListMineRequest) =>
+      okResponse<SettlementListMineResponse>({
+        settlements: request.matchId
+          ? this.settlements.filter((item) => item.matchId === request.matchId)
+          : this.settlements,
+      }),
+    claim: async (_request: SettlementClaimRequest) =>
+      errorResponse<SettlementClaimResponse>(
+        "SETTLEMENT_NOT_READY",
+        "结算尚未准备好",
+      ),
+  };
+
+  private createMatch(
+    id: string,
+    homeName: string,
+    awayName: string,
+    kickoffAt: string,
+  ): MatchDto {
+    return {
+      id,
+      stage: "group",
+      roundName: "小组赛",
+      homeTeam: {
+        id: `${id}_home`,
+        name: homeName,
+      },
+      awayTeam: {
+        id: `${id}_away`,
+        name: awayName,
+      },
+      kickoffAt,
+      lockAt: lockAt(kickoffAt),
+      status: "scheduled",
+      source: {
+        provider: "mock",
+        sourceMatchId: id,
+        lastSyncedAt: MOCK_NOW,
+      },
+      createdAt: MOCK_NOW,
+      updatedAt: MOCK_NOW,
+    };
+  }
+}
