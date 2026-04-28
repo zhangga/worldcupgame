@@ -1,0 +1,21 @@
+# Seed Data
+
+T04 adds mock fixtures for the stage 0B "today matches -> L1 prediction" POC.
+
+## Files
+
+- `mock-matches.json`: four fictional matches on 2026-04-28, with `lockAt = kickoffAt - 15min`.
+- `t04-poc.test.mjs`: local smoke test for `match.getToday` and L1 `prediction.submit`.
+
+## Run
+
+From the repository root:
+
+```bash
+node tools/seed/t04-poc.test.mjs
+```
+
+The script uses `__mockOpenid` and `__mockNow` so it can run without CloudBase.
+These fields are only for local POC tests; production identity must come from
+the CloudBase or WeChat runtime context.
+

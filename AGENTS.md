@@ -14,8 +14,10 @@
 
 1. `docs/2026-football-mini-game-dual-track-plan.md`
 2. `docs/project-progress-board.md`
-3. `docs/subagent-dispatch-quickstart.md`
-4. 本次分配给你的具体任务卡
+3. `docs/stage-1-next-work-plan.md`
+4. `docs/stage-1-dispatch-quickstart.md`
+5. `docs/subagent-dispatch-quickstart.md`（仅用于追溯阶段 0B 派单）
+6. 本次分配给你的具体任务卡
 
 如果任务卡和这些文档冲突，以任务卡为准；如果任务卡不清楚，以 `docs/project-progress-board.md` 的写入范围和验收标准为准。
 
@@ -45,6 +47,12 @@ v1.0 不做或尽量延后：
 - 真实球星、真实官方赛事符号、实时操作型 PK。
 
 ## 3. 当前开发阶段
+
+### 当前压缩上下文
+
+阶段 0B 开发主线已完成：工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
+
+后续默认只引用上面这句，不展开 T00-T05 的长任务详情。阶段 1 新任务以 `docs/stage-1-next-work-plan.md` 为准。
 
 ### 阶段 0B：补地基冲刺（4/28-4/30）
 
@@ -332,4 +340,3 @@ type ApiResponse<T> = {
 - 回报格式完整。
 
 如果不能完成，请尽早标记 Blocked，并说明最小可继续推进的替代方案。
-

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "match_mock_001",
+    "stage": "group",
+    "roundName": "小组赛 A 组",
+    "homeTeam": {
+      "id": "team_harbor_city",
+      "name": "海港城",
+      "shortName": "海港"
+    },
+    "awayTeam": {
+      "id": "team_valley_fc",
+      "name": "山谷队",
+      "shortName": "山谷"
+    },
+    "kickoffAt": "2026-04-28T05:00:00.000Z",
+    "lockAt": "2026-04-28T04:45:00.000Z",
+    "status": "scheduled",
+    "source": {
+      "provider": "mock",
+      "sourceMatchId": "mock_fixture_001",
+      "lastSyncedAt": "2026-04-28T01:30:00.000Z"
+    },
+    "createdAt": "2026-04-28T01:30:00.000Z",
+    "updatedAt": "2026-04-28T01:30:00.000Z"
+  },
+  {
+    "id": "match_mock_002",
+    "stage": "group",
+    "roundName": "小组赛 A 组",
+    "homeTeam": {
+      "id": "team_morning_star",
+      "name": "晨星队",
+      "shortName": "晨星"
+    },
+    "awayTeam": {
+      "id": "team_green_field",
+      "name": "绿茵城",
+      "shortName": "绿茵"
+    },
+    "kickoffAt": "2026-04-28T08:00:00.000Z",
+    "lockAt": "2026-04-28T07:45:00.000Z",
+    "status": "scheduled",
+    "source": {
+      "provider": "mock",
+      "sourceMatchId": "mock_fixture_002",
+      "lastSyncedAt": "2026-04-28T01:30:00.000Z"
+    },
+    "createdAt": "2026-04-28T01:30:00.000Z",
+    "updatedAt": "2026-04-28T01:30:00.000Z"
+  },
+  {
+    "id": "match_mock_003",
+    "stage": "group",
+    "roundName": "小组赛 B 组",
+    "homeTeam": {
+      "id": "team_north_wind",
+      "name": "北风联",
+      "shortName": "北风"
+    },
+    "awayTeam": {
+      "id": "team_south_bay",
+      "name": "南湾队",
+      "shortName": "南湾"
+    },
+    "kickoffAt": "2026-04-28T12:00:00.000Z",
+    "lockAt": "2026-04-28T11:45:00.000Z",
+    "status": "scheduled",
+    "source": {
+      "provider": "mock",
+      "sourceMatchId": "mock_fixture_003",
+      "lastSyncedAt": "2026-04-28T01:30:00.000Z"
+    },
+    "createdAt": "2026-04-28T01:30:00.000Z",
+    "updatedAt": "2026-04-28T01:30:00.000Z"
+  },
+  {
+    "id": "match_mock_004",
+    "stage": "group",
+    "roundName": "小组赛 B 组",
+    "homeTeam": {
+      "id": "team_river_side",
+      "name": "河岸队",
+      "shortName": "河岸"
+    },
+    "awayTeam": {
+      "id": "team_sunrise_fc",
+      "name": "日出城",
+      "shortName": "日出"
+    },
+    "kickoffAt": "2026-04-28T02:05:00.000Z",
+    "lockAt": "2026-04-28T01:50:00.000Z",
+    "status": "locked",
+    "source": {
+      "provider": "mock",
+      "sourceMatchId": "mock_fixture_004",
+      "lastSyncedAt": "2026-04-28T01:30:00.000Z"
+    },
+    "createdAt": "2026-04-28T01:30:00.000Z",
+    "updatedAt": "2026-04-28T01:30:00.000Z"
+  }
+]

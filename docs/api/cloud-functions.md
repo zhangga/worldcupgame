@@ -1,7 +1,7 @@
 # CloudBase 云函数接口合同 v0
 
 创建日期：2026-04-28
-适用任务：T02 CloudBase 数据模型与函数合同
+适用任务：T02 CloudBase 数据模型与函数合同；T04 假赛程与 L1 预测 POC
 关联文档：`cloudbase/database/collections.md`、`docs/architecture/database.md`
 
 ## 1. 通用约定
@@ -319,6 +319,22 @@ type PlayerUpgradeResponse = {
 
 ## 5. match
 
+### T04 POC 状态
+
+T04 已在 `cloudbase/functions/match/index.js` 提供本地可运行 POC，采用“单模块函数 + action”路由：
+
+```ts
+wx.cloud.callFunction({
+  name: "match",
+  data: {
+    action: "getToday",
+    timezone: "Asia/Shanghai"
+  }
+})
+```
+
+POC 数据来自 `tools/seed/mock-matches.json`，包含 4 场虚构球队比赛。测试脚本可传 `__mockNow` 固定服务端时间；正式环境必须使用服务端时间。
+
 ### match.getToday
 
 用途：读取当前自然日赛程。客户端可用于首页和预测入口。
@@ -401,6 +417,29 @@ type MatchGetDetailResponse = {
 
 ## 6. prediction
 
+### T04 POC 状态
+
+T04 已在 `cloudbase/functions/prediction/index.js` 提供本地可运行 POC。当前只实现 L1 胜平负提交，不实现 L2/L3/SUPER，不做结算。
+
+本地 POC 可传：
+
+```ts
+{
+  __mockOpenid: "openid_t04_user",
+  __mockNow: "2026-04-28T02:00:00.000Z",
+  action: "submit",
+  matchId: "match_mock_001",
+  playerId: "player_t04_user",
+  level: "L1",
+  pick: {
+    level: "L1",
+    outcome: "home_win"
+  }
+}
+```
+
+`__mockOpenid` 和 `__mockNow` 只用于本地测试。正式环境 openid 必须来自 CloudBase/微信运行上下文，锁盘判断必须使用服务端当前时间。
+
 ### prediction.submit
 
 用途：提交 L1/L2/L3/SUPER 预测。
@@ -473,6 +512,13 @@ type PredictionSubmitResponse = {
 - `PREDICTION_INVALID`
 - `PREDICTION_DUPLICATE`
 - `REQUEST_INVALID`
+
+T04 POC 限定：
+
+- 只接受 `level = "L1"`。
+- `pick` 只接受 `{ level: "L1", outcome: "home_win" | "draw" | "away_win" }`。
+- L2/L3/SUPER 在 POC 中返回 `PREDICTION_INVALID`，后续阶段 1 再补。
+- 暂不查询真实 `players` 集合，只校验 `playerId` 非空并写入预测记录；正式实现必须校验 `playerId` 属于当前用户。
 
 ### prediction.listMine
 
@@ -654,3 +700,26 @@ T03 客户端 mock 可先实现：
 - `settlement.claim`
 
 mock 必须保留相同响应 envelope 和错误码，不要直接返回裸对象。
+
+## 9. T04 本地验收
+
+从仓库根目录运行：
+
+```bash
+node tools/seed/t04-poc.test.mjs
+```
+
+预期输出：
+
+```text
+T04 POC passed
+```
+
+该脚本覆盖：
+
+- `match.getToday` 能读取 2026-04-28 的 4 场假比赛。
+- 未锁盘比赛可提交 L1 预测。
+- 同一用户同一比赛同一层级重复提交返回 `PREDICTION_DUPLICATE`。
+- 已锁盘比赛返回 `MATCH_LOCKED`。
+- 非 L1 层级返回 `PREDICTION_INVALID`。
+- 不存在比赛返回 `MATCH_NOT_FOUND`。
