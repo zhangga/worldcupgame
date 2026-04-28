@@ -132,7 +132,7 @@ export class AppBootstrap extends Component {
     this.ensureFallbackLabels();
 
     if (this.titleLabel) {
-      this.titleLabel.string = "足球大赛";
+      this.titleLabel.string = "夏日足球杯";
     }
 
     if (this.statusLabel) {
@@ -158,7 +158,7 @@ export class AppBootstrap extends Component {
     }
 
     if (!this.titleLabel) {
-      this.titleLabel = this.createLabel("TitleLabel", "足球大赛", 0, 88, 34);
+      this.titleLabel = this.createLabel("TitleLabel", "夏日足球杯", 0, 88, 34);
     }
 
     if (!this.statusLabel) {

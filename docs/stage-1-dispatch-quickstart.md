@@ -8,14 +8,14 @@
 后续派单只需带这一句：
 
 ```text
-阶段 0B 开发主线完成：工程骨架、shared、CloudBase 合同、Cocos 启动、L1 POC、选角流程。关键决策：模块函数+action；重复预测拒绝；选角路由后续统一接入。
+阶段 0B 开发主线完成：工程骨架、shared、CloudBase 合同、Cocos 启动、L1 POC、选角流程。关键决策：正式项目名为夏日足球杯；模块函数+action；重复预测拒绝；选角路由后续统一接入；支付/通行证默认关闭。
 ```
 
 ## 第一批立即派发
 
 | ID | 任务 | 截止 | 派单重点 |
 | --- | --- | --- | --- |
-| O01 | 资质、支付与合规清单 | 4/29 | 上线资质、支付广告、命名/IP 红线 |
+| O01 | 资质、支付与合规清单 | Done | 上线资质、支付广告、命名/IP 红线 |
 | O02 | 赛事数据源验证 | 4/30 | API-Football/备源字段、MVP/特殊事件降级 |
 | O03 | 美术资产管线与首包清单 | 4/30 | 首包/分包、Q 版球员、海报模板规格 |
 | T05A | Client Scene Wiring | 5/1 | AppBootstrap/Onboarding/Match/Player 共享 ApiClient 和路由 |
@@ -44,9 +44,7 @@
 
 ### O01
 
-```text
-请完成 O01 资质、支付与合规清单。你负责 ops/compliance 目录。请整理微信小游戏上线、支付、广告、类目、ICP、命名/IP 红线，并给出负责人待填表格、风险级别和下一步动作。详细要求见 docs/stage-1-next-work-plan.md。
-```
+已完成，后续只需补负责人、主体信息、AppID、类目后台截图、备案材料状态和提审前官方后台复核。
 
 ### O02
 
@@ -74,4 +72,3 @@
 
 - T09 Settlement + Reward Engine
 - T10 Player Growth + Resource Allocation
-

@@ -23,12 +23,14 @@
 - `docs/decisions/0002-cloud-function-routing.md`：阶段 0B/1 使用“模块云函数 + action”。
 - `docs/decisions/0003-prediction-duplicate-submit.md`：重复预测提交直接拒绝，未来修改预测用 `prediction.update`。
 - `docs/decisions/0004-client-route-integration.md`：T05 不硬接 `AppBootstrap`，后续统一做场景路由接入。
+- `docs/decisions/0005-payment-pass-disabled-by-default.md`：v1.0 支付/通行证默认关闭，阶段 1/2 不作为必达项。
+- `docs/decisions/0006-official-project-name.md`：正式项目名为“夏日足球杯”。
 
 当前仍未完成：
 
 - Cocos Preview/微信开发者工具未做人工 GUI 验证。
 - CloudBase 尚未真实部署，T04 仍是本地 in-memory POC。
-- 运营线 O01/O02/O03/O04 尚未回报。
+- 运营线 O01 已完成；O02/O03/O04 尚未回报。
 - L2/L3/神预测、结算、升级、资源分配、内部试玩尚未开始。
 
 ## 2. 阶段 1 工作策略
@@ -42,6 +44,7 @@
 3. 先用本地/Mock 结算跑通奖励入账，再考虑真实 CloudBase 落库。
 4. 运营合规和数据源验证必须并行，否则 L3/MVP/特殊事件会悬空。
 5. 5/9 前必须能完成一场假比赛的预测、录入结果、结算、领奖、升级。
+6. 支付/通行证默认关闭；阶段 1 不派发支付、通行证、商店购买任务。
 
 ## 3. 下一批可派发任务
 
@@ -239,7 +242,7 @@
 
 ### O01 资质、支付与合规清单
 
-状态：Ready  
+状态：Done
 优先级：P0  
 建议截止：4/29  
 写入范围：`ops/compliance/`
@@ -289,12 +292,15 @@
 
 第一批，立刻派发：
 
-- O01 资质、支付与合规清单
 - O02 赛事数据源验证
 - O03 美术资产管线与首包清单
 - T05A Client Scene Wiring
 - T07A Match Center + L1 Prediction UI
 - T08 Admin Result Input + Settlement Trigger Stub
+
+已完成，不再派发：
+
+- O01 资质、支付与合规清单
 
 第二批，等第一批初版可用后派发：
 
@@ -350,8 +356,7 @@
 
 ```text
 阶段 0B 开发主线完成：工程骨架、shared、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
-关键决策：模块函数+action；重复预测拒绝；选角路由后续统一接入。
+关键决策：正式项目名为夏日足球杯；模块函数+action；重复预测拒绝；选角路由后续统一接入；支付/通行证默认关闭。
 ```
 
 如需追溯具体实现，再打开对应文档或决策记录。
-
