@@ -12,6 +12,7 @@ export type MatchStatus = (typeof MATCH_STATUSES)[number];
 
 export const MATCH_STAGES = [
   "group",
+  "round_of_32",
   "round_of_16",
   "quarter_final",
   "semi_final",

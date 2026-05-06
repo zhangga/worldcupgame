@@ -1,362 +1,222 @@
-# 阶段 1 下一步任务计划
+# 阶段 1 主循环 MVP 任务计划 v2
 
-创建日期：2026-04-28  
-适用阶段：阶段 1 主循环 MVP（2026-05-01 至 2026-05-13）  
+更新日期：2026-05-02
+阶段窗口：2026-05-01 至 2026-05-13
 目标：完成内部可玩的预测-结算-养成闭环
 
-## 1. 当前进度压缩摘要
+## 1. 当前事实
 
-阶段 0B 开发主线已完成：
+已完成：
 
-| ID | 结果 | 压缩说明 |
+- T00-T05：工程骨架、shared、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
+- O01：合规与支付口径，支付/通行证默认关闭。
+- O02：数据源与结算口径，MVP/POTM 不自动结算。
+- O03：首包/分包/占位资产与外包试稿口径。
+
+仍未完成：
+
+- 客户端统一路由和共享 ApiClient 接入。
+- L1 客户端预测 UI。
+- L2/L3/SUPER 云函数提交 POC。
+- admin 假结果录入。
+- settlement/reward/inventory 入账。
+- 训练点分配、属性升级、段位变化。
+- 种子用户池、试玩 SOP、内部验收。
+
+## 2. 已完成上下文压缩
+
+```text
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。关键决策：模块云函数 + action；重复预测提交拒绝；选角路由后续统一接入；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+```
+
+## 3. 派发顺序
+
+### Wave 1：立即并行
+
+| ID | 任务 | 目标 |
 | --- | --- | --- |
-| T00 | Done | 仓库目录、README、`.gitignore`、docs 占位、协作规则已建立 |
-| T01 | Done | `packages/shared` 类型、常量、规则、schema v0 已建立 |
-| T02 | Done | CloudBase 集合、权限、接口合同、错误码、幂等原则已建立 |
-| T03 | Done | Cocos 客户端启动骨架、ApiClient、MockApiClient、PlatformAdapter 已建立 |
-| T04 | Done | 假赛程、match POC、L1 prediction POC、本地测试已跑通 |
-| T05 | Done | 选角数据、状态机、校验、`player.create` 映射、玩家主页最小展示已建立 |
+| T06A | L2/L3/SUPER Prediction Contract | 让 prediction POC 支持 L2/L3/SUPER 提交 |
+| T08 | Admin Result Input + Settlement Stub | 支持假比赛结果录入和 settlement 入口 |
+| O04 | 冷启动内容与种子用户池 | 为 5/13 内部试玩准备用户和内容 |
+| T07A | Match Center + L1 Prediction UI | T05A 已完成后，接上今日赛程和 L1 预测 UI |
 
-关键决策已落文档：
+### Wave 2：前置完成后
 
-- `docs/decisions/0001-project-structure.md`：Cocos + CloudBase + shared 包结构。
-- `docs/decisions/0002-cloud-function-routing.md`：阶段 0B/1 使用“模块云函数 + action”。
-- `docs/decisions/0003-prediction-duplicate-submit.md`：重复预测提交直接拒绝，未来修改预测用 `prediction.update`。
-- `docs/decisions/0004-client-route-integration.md`：T05 不硬接 `AppBootstrap`，后续统一做场景路由接入。
-- `docs/decisions/0005-payment-pass-disabled-by-default.md`：v1.0 支付/通行证默认关闭，阶段 1/2 不作为必达项。
-- `docs/decisions/0006-official-project-name.md`：正式项目名为“夏日足球杯”。
+| ID | 前置 | 目标 |
+| --- | --- | --- |
+| T09 | T06A + T08 | 预测判定、奖励计算、幂等结算、领奖 |
+| T12 | T05A + T07A + T08 | 最小埋点和错误日志 |
 
-当前仍未完成：
+### Wave 3：闭环和验收
 
-- Cocos Preview/微信开发者工具未做人工 GUI 验证。
-- CloudBase 尚未真实部署，T04 仍是本地 in-memory POC。
-- 运营线 O01 已完成；O02/O03/O04 尚未回报。
-- L2/L3/神预测、结算、升级、资源分配、内部试玩尚未开始。
+| ID | 前置 | 目标 |
+| --- | --- | --- |
+| T10 | T09 | 训练点分配、属性升级、段位变化 |
+| T11 | T05A/T06A/T07A/T08/T09/T10/O04 | 10-20 人内部试玩验收 |
+| T13 | T11 + O04 | 阶段 2 社交功能方案 |
 
-## 2. 阶段 1 工作策略
-
-阶段 1 不再继续扩地基，转向“可玩闭环”。
-
-优先顺序：
-
-1. 先把客户端场景和 API 实例串起来，避免选角、赛程、预测各自使用不同 mock store。
-2. 先完成 L1 端到端 UI，再扩 L2/L3/神预测。
-3. 先用本地/Mock 结算跑通奖励入账，再考虑真实 CloudBase 落库。
-4. 运营合规和数据源验证必须并行，否则 L3/MVP/特殊事件会悬空。
-5. 5/9 前必须能完成一场假比赛的预测、录入结果、结算、领奖、升级。
-6. 支付/通行证默认关闭；阶段 1 不派发支付、通行证、商店购买任务。
-
-## 3. 下一批可派发任务
+## 4. 任务卡
 
 ### T05A Client Scene Wiring
 
-状态：Ready  
-优先级：P0  
-建议截止：5/1  
+状态：Done
+优先级：P0
 写入范围：`client/assets/scripts/app/`、`client/assets/scripts/features/onboarding/`、`client/assets/scripts/features/match/`、`client/assets/scripts/features/player/`、`docs/architecture/client-app.md`
 
-任务目标：
+目标：让 AppBootstrap、OnboardingController、MatchCenterEntry、PlayerHomeController 共享同一个 ApiClient 和应用状态。
 
-把 `AppBootstrap`、`OnboardingController`、`MatchCenterEntry`、`PlayerHomeController` 通过同一个应用状态和同一个 `ApiClient` 串起来，形成最小场景路由。
+验收：
 
-交付物：
+- 新用户启动后进入选角。
+- 创建球员后进入主页或赛程。
+- 已有球员直接进入主页或赛程。
+- `npm exec --yes --package typescript@5.4.5 -- tsc -p client/tsconfig.json --noEmit` 通过。
 
-- `AppBootstrap` 管理统一 `ApiClient`，页面控制器不再各自创建长期 mock store。
-- route 为 `onboarding` 时显示选角节点；route 为 `match_center` 时显示赛程节点；创建成功后进入主页/赛程。
-- `OnboardingController` 支持外部注入 `ApiClient` 或接收应用层 facade。
-- Cocos 场景挂载说明更新，至少包含人工 Preview 检查清单。
+### T06A L2/L3/SUPER Prediction Contract
 
-验收标准：
+状态：Ready
+优先级：P0
+写入范围：`packages/shared/`、`cloudbase/functions/prediction/`、`cloudbase/functions/match/mock-store.js`、`tools/seed/`、`docs/api/cloud-functions.md`、`docs/product/prediction-rules.md`
 
-- 新用户从启动流进入选角，创建球员后进入赛程/主页。
-- Mock 数据中创建的 player 能被后续页面读取。
-- TypeScript 检查通过。
-- 如果无法 GUI 验证，必须写明未验证项和手动步骤。
+目标：让 prediction.submit POC 支持 L1/L2/L3/SUPER 的提交校验和重复提交拒绝。
 
-派单文本：
+验收：
 
-```text
-请完成 T05A Client Scene Wiring。你负责客户端场景路由接入，不改 cloudbase 和 shared。目标是让 AppBootstrap、OnboardingController、MatchCenterEntry、PlayerHomeController 共享同一个 ApiClient 和应用状态；新用户能从启动进入选角，创建后进入赛程/主页。完成后运行 client TypeScript 检查，并给出 Cocos Preview 手动验证步骤。
-```
+- L1/L2/L3/SUPER 成功提交测试通过。
+- 非法比分、非法事件、重复提交、锁盘测试通过。
+- MVP/POTM 默认关闭，penalty_awarded/comeback 默认 feature flag 关闭。
+- shared typecheck 通过。
 
-### T07A Match Center + L1 Prediction UI
+### T08 Admin Result Input + Settlement Stub
 
-状态：Ready  
-优先级：P0  
-建议截止：5/3  
-依赖：T04、T05A  
-写入范围：`client/assets/scripts/features/match/`、`client/assets/scripts/features/prediction/`、`docs/product/prediction-flow.md`
-
-任务目标：
-
-在客户端完成今日赛程、比赛详情、L1 胜平负提交、已提交态和锁盘态。
-
-交付物：
-
-- 今日赛程列表 view model。
-- 比赛详情 view model，展示 `lockAt`、`serverTime`、`canSubmitPrediction`、`myPredictions`。
-- L1 预测控制器：home/draw/away 提交。
-- `PREDICTION_DUPLICATE`、`MATCH_LOCKED`、`MATCH_NOT_FOUND` 的展示文案。
-- `docs/product/prediction-flow.md`。
-
-验收标准：
-
-- 用户能从今日赛程进入一场比赛并提交 L1。
-- 重复提交展示“该层预测已提交”。
-- 锁盘比赛不可提交。
-- 不实现 L2/L3，不实现结算。
-
-派单文本：
-
-```text
-请完成 T07A Match Center + L1 Prediction UI。你负责客户端 match/prediction 功能和预测流程文档。只做今日赛程、比赛详情、L1 胜平负提交、已提交态和锁盘态；不要做 L2/L3 或结算。完成后运行 client TypeScript 检查。
-```
-
-### T06A L2/L3/神预测接口与规则扩展
-
-状态：Ready  
-优先级：P0  
-建议截止：5/4  
-依赖：T01、T02、T04、O02 初步结论  
-写入范围：`packages/shared/`、`cloudbase/functions/prediction/`、`docs/api/cloud-functions.md`、`docs/product/prediction-rules.md`
-
-任务目标：
-
-扩展预测合同和 mock POC，支持 L2、L3、神预测的提交校验。此任务只做接口和规则，不做客户端复杂 UI。
-
-交付物：
-
-- shared 中补齐 L2/L3/特殊事件 pick 类型和 schema。
-- `prediction.submit` 支持 L1/L2/L3/special 的校验和重复提交拒绝。
-- MVP 字段支持降级：如果 O02 证明不可稳定获取，L3 MVP 标记为 feature flag 或延后。
-- 文档说明每层预测字段、奖励占位、数据源依赖。
-
-验收标准：
-
-- 本地测试覆盖 L1、L2、L3、special 成功/失败用例。
-- 不改变 T04 已定的 `prediction.submit` 首次提交语义。
-- 对不可稳定结算字段给出降级策略。
-
-派单文本：
-
-```text
-请完成 T06A L2/L3/神预测接口与规则扩展。你负责 shared、prediction 函数和接口/规则文档。扩展提交校验和本地测试，不做复杂客户端 UI，不做结算。MVP 或特殊事件字段必须参考 O02 数据源结论；若暂无结论，请写 feature flag/降级方案。
-```
-
-### T08 Admin Result Input + Settlement Trigger Stub
-
-状态：Ready  
-优先级：P0  
-建议截止：5/5  
-依赖：T02、T04  
+状态：Ready
+优先级：P0
 写入范围：`cloudbase/functions/admin/`、`cloudbase/functions/match/`、`cloudbase/functions/settlement/`、`tools/seed/`、`docs/api/admin-tools.md`
 
-任务目标：
+目标：内部测试可为假比赛录入最终结果，并触发 settlement stub 找到待结算 predictions。
 
-让内部测试可以给假比赛录入结果，并触发结算流程入口。此任务只做结果录入和触发 stub，不负责完整奖励计算。
+验收：
 
-交付物：
-
-- `admin.setMatchResult` POC：写入比分、胜平负、首球方、可选 MVP/特殊事件。
-- `settlement.enqueue` 或 `settlement.settleMatch` stub：能找到待结算 prediction。
-- 本地测试脚本：录入结果后可看到待结算用户列表或 settlement stub 输出。
-- `docs/api/admin-tools.md`。
-
-验收标准：
-
-- 一场假比赛可由 admin 写入最终结果。
-- 重复录入或重复触发有幂等口径。
+- admin 能录入比分、胜平负、首球方、红牌、late goal、点球事件和人工复核证据。
 - 普通客户端不能调用 admin 接口。
-
-派单文本：
-
-```text
-请完成 T08 Admin Result Input + Settlement Trigger Stub。你负责 admin/match/settlement 相关 POC、seed 测试和 admin 工具文档。目标是内部测试可录入假比赛结果并触发结算入口；不要实现完整奖励计算。
-```
-
-### T09 Settlement + Reward Engine
-
-状态：Ready  
-优先级：P0  
-建议截止：5/6  
-依赖：T01、T06A、T08  
-写入范围：`packages/shared/src/rules/`、`cloudbase/functions/settlement/`、`tools/seed/`、`docs/architecture/settlement.md`
-
-任务目标：
-
-实现预测判定、奖励计算、幂等结算和 pending rewards 生成。
-
-交付物：
-
-- shared 中实现 L1/L2/L3/special 的判定函数。
-- 奖励计算 v0：training_point、skill_shard 占位、equipment 占位。
-- `settlement.settleMatch` POC：按 matchId 批量处理 predictions。
-- `settlement.claim` POC：pending reward -> inventory。
-- 本地测试覆盖重复结算不重复发奖、重复领奖返回 `REWARD_ALREADY_CLAIMED`。
-
-验收标准：
-
-- 同一 prediction 多次结算只生成一次 reward。
-- 同一 reward 多次 claim 只入账一次。
-- L1 命中可获得训练点并进入 inventory。
-
-派单文本：
-
-```text
-请完成 T09 Settlement + Reward Engine。你负责 shared 规则、settlement 函数、seed 测试和结算架构文档。目标是完成预测判定、奖励计算、幂等结算和 pending rewards 领取；必须覆盖重复结算和重复领奖测试。
-```
-
-### T10 Player Growth + Resource Allocation
-
-状态：Ready  
-优先级：P0  
-建议截止：5/9  
-依赖：T05、T09  
-写入范围：`cloudbase/functions/player/`、`client/assets/scripts/features/player/`、`client/assets/scripts/features/settlement/`、`docs/product/player-growth.md`
-
-任务目标：
-
-让结算奖励转化为训练点，再由用户分配到 5 项属性，并触发段位变化。
-
-交付物：
-
-- `player.upgrade` POC：扣训练点、加属性、重算段位。
-- 客户端资源分配 view model 和最小控制器。
-- 段位晋升状态：至少返回 oldRank/newRank。
-- `docs/product/player-growth.md`。
-
-验收标准：
-
-- 用户领取 L1 奖励后 inventory 增加训练点。
-- 用户可消耗训练点升级属性。
-- 资源不足返回 `INSUFFICIENT_RESOURCE`。
-- 段位变化可被客户端识别，晋升动画留占位。
-
-派单文本：
-
-```text
-请完成 T10 Player Growth + Resource Allocation。你负责 player 云函数、客户端 player/settlement 功能和成长文档。目标是把结算奖励转为训练点，并能升级 5 项属性、重算段位；动画和最终 UI 可占位。
-```
-
-## 4. 运营线必须并行补齐
-
-### O01 资质、支付与合规清单
-
-状态：Done
-优先级：P0  
-建议截止：4/29  
-写入范围：`ops/compliance/`
-
-当前影响：
-
-- 决定是否能按计划做支付和通行证。
-- 决定对外命名、素材、宣传话术。
-
-### O02 赛事数据源验证
-
-状态：Ready  
-优先级：P0  
-建议截止：4/30  
-写入范围：`ops/data-source/`
-
-当前影响：
-
-- 决定 L3 MVP、特殊事件是否进入阶段 1/2。
-- 决定结算字段和人工校验策略。
-
-### O03 美术资产管线与首包清单
-
-状态：Ready  
-优先级：P0  
-建议截止：4/30  
-写入范围：`ops/art/`、`docs/product/art-scope.md`
-
-当前影响：
-
-- 决定 T10/T13 的外观展示边界。
-- 决定首包和分包策略。
+- 重复录入或重复触发有幂等口径。
+- 新增本地测试脚本通过。
 
 ### O04 冷启动内容与种子用户池
 
-状态：Ready  
-优先级：P1  
-建议截止：5/2  
+状态：Ready
+优先级：P1
 写入范围：`ops/content-calendar/`、`ops/playtest/`
 
-当前影响：
+目标：建立 5/2-5/13 内容预热计划、种子用户池表结构、试玩招募路径和访谈提纲。
 
-- 决定 5/13 内部试玩用户来源。
-- 决定阶段 2 社交方案的真实反馈。
+验收：
 
-## 5. 推荐派单批次
+- 至少 12 条内容选题。
+- 种子用户表包含来源、用户类型、联系方式占位、是否愿意试玩、反馈状态。
+- 访谈问题区分泛用户和球迷。
+- 外宣话术符合 O01 合规红线。
 
-第一批，立刻派发：
+### T07A Match Center + L1 Prediction UI
 
-- O02 赛事数据源验证
-- O03 美术资产管线与首包清单
-- T05A Client Scene Wiring
-- T07A Match Center + L1 Prediction UI
-- T08 Admin Result Input + Settlement Trigger Stub
+状态：Ready
+优先级：P0
+依赖：T05A（已完成）
+写入范围：`client/assets/scripts/features/match/`、`client/assets/scripts/features/prediction/`、`docs/product/prediction-flow.md`
 
-已完成，不再派发：
+目标：用户能从今日赛程进入比赛详情，提交 L1 胜平负，并看到已提交态和锁盘态。
 
-- O01 资质、支付与合规清单
+验收：
 
-第二批，等第一批初版可用后派发：
+- 今日赛程列表展示比赛和锁盘信息。
+- 比赛详情展示 `serverTime`、`lockAt`、`canSubmitPrediction`、`myPredictions`。
+- L1 提交支持 `home_win`、`draw`、`away_win`。
+- `PREDICTION_DUPLICATE`、`MATCH_LOCKED`、`MATCH_NOT_FOUND` 有可理解文案。
 
-- T06A L2/L3/神预测接口与规则扩展
-- O04 冷启动内容与种子用户池
-- T12 最小埋点与错误日志
+### T09 Settlement + Reward Engine
 
-第三批，等 T06A/T08 完成后派发：
+状态：Blocked
+优先级：P0
+依赖：T06A、T08
+写入范围：`packages/shared/src/rules/`、`cloudbase/functions/settlement/`、`tools/seed/`、`docs/architecture/settlement.md`
 
-- T09 Settlement + Reward Engine
-- T10 Player Growth + Resource Allocation
+目标：实现预测判定、奖励计算、幂等结算和 pending rewards 领取 POC。
 
-第四批，5/10-5/13：
+验收：
 
-- T11 阶段 1 内部可玩验收
-- T13 阶段 2 社交功能方案
+- 命中/未命中判定测试通过。
+- 重复结算不重复生成 reward。
+- 重复领奖返回 `REWARD_ALREADY_CLAIMED`。
+- L1 命中可获得训练点并进入 inventory。
 
-## 6. 阶段 1 日期计划
+### T10 Player Growth + Resource Allocation
 
-| 日期 | 开发目标 | 运营目标 |
-| --- | --- | --- |
-| 4/29 | T05A 场景路由初版；T07A 赛程/L1 UI 开始 | O01 合规清单 |
-| 4/30 | T07A L1 提交闭环；T08 admin 结果录入开始 | O02 数据源、O03 美术清单 |
-| 5/1 | T05A 验收；T08 结算触发 stub | O04 种子用户池启动 |
-| 5/2 | T06A L2/L3/special 合同和测试 | 首批 50-100 种子用户 |
-| 5/3 | T07A 完成；T12 埋点开始 | 访谈提纲和试玩名单 |
-| 5/4 | T06A 完成 | 数据源降级方案定稿 |
-| 5/5 | T08 完成 | 内部试玩 SOP 初版 |
-| 5/6 | T09 结算引擎完成本地测试 | 公测群/反馈表准备 |
-| 5/7 | T10 属性升级后端和 view model | 试玩用户预约 |
-| 5/8 | T10 资源分配 UI 初版 | 首批内容预热 |
-| 5/9 | 预测->结算->领奖->升级闭环 | 试玩脚本 |
-| 5/10 | 修 P0、补错误态和空态 | 10 人内部小测 |
-| 5/11 | T12 最小埋点补齐 | 反馈整理 |
-| 5/12 | 阶段 1 QA 和缺陷修复 | 10-20 人试玩 |
-| 5/13 | 内部可玩验收 | 阶段 2 决策输入 |
+状态：Blocked
+优先级：P0
+依赖：T09
+写入范围：`cloudbase/functions/player/`、`client/assets/scripts/features/player/`、`client/assets/scripts/features/settlement/`、`docs/product/player-growth.md`
 
-## 7. 阶段 1 完成标准
+目标：用户领取结算奖励后，能把训练点分配到 5 项属性，并触发段位变化。
 
-5/13 前必须达到：
+验收：
+
+- `player.upgrade` 扣 training_point、加属性、重算段位。
+- 资源不足返回 `INSUFFICIENT_RESOURCE`。
+- 客户端能识别 `oldRank/newRank`。
+- 晋升动画留占位。
+
+### T12 最小埋点与错误日志
+
+状态：Blocked
+优先级：P1
+依赖：T05A、T07A、T08
+写入范围：`client/assets/scripts/services/telemetry/`、`cloudbase/functions/telemetry/`、`docs/architecture/telemetry.md`
+
+目标：记录阶段 1 内部试玩所需的最小漏斗和错误日志。
+
+验收：
+
+- 记录 onboarding、prediction、admin result、settlement、claim、upgrade 核心事件。
+- 不采集不必要个人敏感信息。
+- client typecheck 通过。
+
+### T11 阶段 1 内部可玩验收
+
+状态：Backlog
+优先级：P0
+依赖：T05A、T06A、T07A、T08、T09、T10、O04
+写入范围：`ops/playtest/`、`docs/plans/stage-1-acceptance.md`
+
+目标：组织 10-20 人内部试玩，验证主循环。
+
+验收：
+
+- 新用户 5 分钟内完成创建球员和第一场预测。
+- 一场假比赛可录入结果并结算。
+- 用户可领奖并升级属性。
+- 输出 P0/P1 缺陷和阶段 2 go/no-go 建议。
+
+### T13 阶段 2 社交功能方案
+
+状态：Backlog
+优先级：P1
+依赖：T11、O04
+写入范围：`docs/product/social-v1.md`、`docs/plans/stage-2-social-plan.md`
+
+目标：把阶段 2 的神预测海报、晋升卡、群预测入口、好友 PK 战报拆成可派发任务。
+
+验收：
+
+- 阶段 2 可直接拆出 4-6 张开发任务卡。
+- 每张卡有写入范围、验收标准和风险。
+- 不触碰强制分享、分享得奖励、博彩话术。
+
+## 5. 5/13 完成标准
 
 - 新用户能启动、创建球员、进入今日赛程。
-- 用户能提交 L1/L2/L3 至少一层完整预测；最低要求 L1 端到端稳定。
+- 用户至少能稳定提交 L1；L2/L3/SUPER 至少完成后端提交合同。
 - Admin 能录入假比赛结果。
 - 系统能结算预测并生成 pending reward。
 - 用户能领取训练点并升级属性。
 - 重复提交、锁盘、重复结算、重复领奖都有明确错误码。
-- 至少完成 10 人内部试玩，记录 P0/P1 缺陷和体验卡点。
-
-## 8. 压缩上下文使用原则
-
-后续讨论默认不再展开 T00-T05 细节，只引用：
-
-```text
-阶段 0B 开发主线完成：工程骨架、shared、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
-关键决策：正式项目名为夏日足球杯；模块函数+action；重复预测拒绝；选角路由后续统一接入；支付/通行证默认关闭。
-```
-
-如需追溯具体实现，再打开对应文档或决策记录。
+- 至少完成 10 人内部试玩并记录 P0/P1 问题。

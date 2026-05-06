@@ -4,8 +4,11 @@ import {
   EditBox,
   Label,
 } from "cc";
-import { createApiClient } from "../../services/api/createApiClient";
 import type { ApiClient } from "../../services/api/ApiClient";
+import type {
+  InventoryDto,
+  PlayerDto,
+} from "../../services/api/ApiTypes";
 import {
   HAIR_OPTIONS,
   INITIAL_EQUIPMENT_OPTIONS,
@@ -24,6 +27,16 @@ import {
 
 const { ccclass, property } = _decorator;
 
+export interface OnboardingCompletedPayload {
+  player: PlayerDto;
+  inventory?: InventoryDto;
+}
+
+export interface OnboardingRuntime {
+  api: ApiClient;
+  onCompleted?: (payload: OnboardingCompletedPayload) => void;
+}
+
 @ccclass("OnboardingController")
 export class OnboardingController extends Component {
   @property(Label)
@@ -41,20 +54,22 @@ export class OnboardingController extends Component {
   @property(EditBox)
   public nameInput: EditBox | null = null;
 
-  @property
-  public useMockApi = true;
-
   private state: OnboardingState = createInitialOnboardingState({
     name: "小夏",
   });
 
   private api: ApiClient | null = null;
 
+  private onCompleted: ((payload: OnboardingCompletedPayload) => void) | null =
+    null;
+
   protected onLoad(): void {
-    this.api = createApiClient({
-      useMock: this.useMockApi,
-    });
     this.dispatch({ type: "START_EDITING" });
+  }
+
+  public configure(runtime: OnboardingRuntime): void {
+    this.api = runtime.api;
+    this.onCompleted = runtime.onCompleted ?? null;
   }
 
   public setNameFromInput(): void {
@@ -122,6 +137,10 @@ export class OnboardingController extends Component {
 
   public async submit(): Promise<void> {
     if (!this.api) {
+      this.dispatch({
+        type: "SUBMIT_FAILED",
+        message: "启动中，请稍后再试",
+      });
       return;
     }
 
@@ -142,6 +161,10 @@ export class OnboardingController extends Component {
       player: result.player,
     });
     this.dispatch({ type: "ENTER_HOME" });
+    this.onCompleted?.({
+      player: result.player,
+      inventory: result.inventory,
+    });
   }
 
   private dispatch(event: Parameters<typeof reduceOnboardingState>[1]): void {
@@ -169,4 +192,3 @@ export class OnboardingController extends Component {
     }
   }
 }
-

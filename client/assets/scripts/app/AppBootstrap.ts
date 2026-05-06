@@ -6,13 +6,27 @@ import {
   UITransform,
   Vec3,
 } from "cc";
-import { getPostLoginRoute } from "./AppRouter";
-import { AppStore } from "./AppState";
+import {
+  AppRouter,
+  getPostLoginRoute,
+  type AppMainRouteName,
+  type AppRoute,
+} from "./AppRouter";
+import {
+  AppStore,
+  type AppState,
+} from "./AppState";
 import { getDisplayError, toAppError } from "./AppFeedback";
 import type { ApiClient } from "../services/api/ApiClient";
 import { createApiClient } from "../services/api/createApiClient";
 import type { PlatformAdapter } from "../services/platform/PlatformAdapter";
 import { createPlatformAdapter } from "../services/platform/createPlatformAdapter";
+import {
+  OnboardingController,
+  type OnboardingCompletedPayload,
+} from "../features/onboarding/OnboardingController";
+import { MatchCenterEntry } from "../features/match/MatchCenterEntry";
+import { PlayerHomeController } from "../features/player/PlayerHomeController";
 
 const { ccclass, property } = _decorator;
 
@@ -27,21 +41,53 @@ export class AppBootstrap extends Component {
   @property(Label)
   public routeLabel: Label | null = null;
 
+  @property(Node)
+  public onboardingRoot: Node | null = null;
+
+  @property(Node)
+  public matchCenterRoot: Node | null = null;
+
+  @property(Node)
+  public playerHomeRoot: Node | null = null;
+
+  @property(OnboardingController)
+  public onboardingController: OnboardingController | null = null;
+
+  @property(MatchCenterEntry)
+  public matchCenterEntry: MatchCenterEntry | null = null;
+
+  @property(PlayerHomeController)
+  public playerHomeController: PlayerHomeController | null = null;
+
   @property
   public useMockApi = true;
+
+  @property
+  public defaultReadyRoute = "match_center";
 
   @property
   public autoStart = true;
 
   private readonly store = new AppStore();
 
+  private readonly router = new AppRouter();
+
   private api: ApiClient | null = null;
 
   private platform: PlatformAdapter | null = null;
 
+  private unsubscribeStore: (() => void) | null = null;
+
+  private unsubscribeRoute: (() => void) | null = null;
+
   protected onLoad(): void {
-    this.store.subscribe((state) => {
+    this.unsubscribeStore = this.store.subscribe((state) => {
       this.render(state);
+    });
+    this.unsubscribeRoute = this.router.subscribe((route) => {
+      this.store.patch({
+        route,
+      });
     });
   }
 
@@ -53,19 +99,25 @@ export class AppBootstrap extends Component {
     }
   }
 
+  protected onDestroy(): void {
+    this.unsubscribeStore?.();
+    this.unsubscribeRoute?.();
+  }
+
   public async bootstrap(): Promise<void> {
     this.api = createApiClient({
       useMock: this.useMockApi,
     });
     this.platform = createPlatformAdapter();
+    this.configurePageControllers();
 
+    this.navigate({
+      name: "boot",
+    });
     this.store.patch({
       phase: "booting",
       loading: true,
       error: undefined,
-      route: {
-        name: "boot",
-      },
     });
 
     await this.platform.init();
@@ -99,12 +151,16 @@ export class AppBootstrap extends Component {
       return;
     }
 
-    const route = getPostLoginRoute(loginResponse.data.onboardingCompleted);
+    const hasPlayer = Boolean(
+      profileResponse.data.player ||
+        loginResponse.data.playerId ||
+        loginResponse.data.onboardingCompleted,
+    );
+    const route = getPostLoginRoute(hasPlayer, this.getDefaultReadyRoute());
 
     this.store.patch({
       phase: "ready",
       loading: false,
-      route,
       user: profileResponse.data.user,
       player: profileResponse.data.player,
       inventory: profileResponse.data.inventory,
@@ -112,6 +168,7 @@ export class AppBootstrap extends Component {
       serverTime: matchesResponse.data.serverTime,
       error: undefined,
     });
+    this.navigate(route);
   }
 
   public retryBootstrap(): void {
@@ -130,6 +187,9 @@ export class AppBootstrap extends Component {
 
   private render(state = this.store.getState()): void {
     this.ensureFallbackLabels();
+    this.resolveSceneBindings();
+    this.syncRouteRoots(state.route);
+    this.renderPageControllers(state);
 
     if (this.titleLabel) {
       this.titleLabel.string = "夏日足球杯";
@@ -144,12 +204,145 @@ export class AppBootstrap extends Component {
     }
 
     if (this.routeLabel) {
-      const matchCount = state.todayMatches.length;
-      this.routeLabel.string =
-        state.route.name === "onboarding"
-          ? "创建球员"
-          : `今日赛程 ${matchCount}`;
+      this.routeLabel.string = this.getRouteText(state);
     }
+  }
+
+  private navigate(route: AppRoute): void {
+    this.router.navigate(route);
+  }
+
+  private completeOnboarding(payload: OnboardingCompletedPayload): void {
+    const current = this.store.getState();
+    const user = current.user
+      ? {
+          ...current.user,
+          playerId: payload.player.id,
+          onboardingCompleted: true,
+          updatedAt: payload.player.updatedAt,
+        }
+      : current.user;
+
+    this.store.patch({
+      user,
+      player: payload.player,
+      inventory: payload.inventory,
+      error: undefined,
+    });
+    this.navigate({
+      name: this.getDefaultReadyRoute(),
+    });
+  }
+
+  private configurePageControllers(): void {
+    if (!this.api) {
+      return;
+    }
+
+    this.resolveSceneBindings();
+
+    this.onboardingController?.configure({
+      api: this.api,
+      onCompleted: (payload) => this.completeOnboarding(payload),
+    });
+    this.matchCenterEntry?.configure({
+      api: this.api,
+      onOpenPlayerHome: () => this.navigate({ name: "player_home" }),
+    });
+    this.playerHomeController?.configure({
+      api: this.api,
+      onOpenMatchCenter: () => this.navigate({ name: "match_center" }),
+    });
+  }
+
+  private renderPageControllers(state: AppState): void {
+    this.matchCenterEntry?.setState({
+      loading: state.loading,
+      matches: state.todayMatches,
+      serverTime: state.serverTime,
+      player: state.player,
+    });
+    this.playerHomeController?.setState({
+      player: state.player,
+      inventory: state.inventory,
+    });
+  }
+
+  private syncRouteRoots(route: AppRoute): void {
+    if (this.onboardingRoot) {
+      this.onboardingRoot.active = route.name === "onboarding";
+    }
+
+    if (this.matchCenterRoot) {
+      this.matchCenterRoot.active = route.name === "match_center";
+    }
+
+    if (this.playerHomeRoot) {
+      this.playerHomeRoot.active = route.name === "player_home";
+    }
+  }
+
+  private resolveSceneBindings(): void {
+    this.onboardingRoot =
+      this.onboardingRoot ?? this.findSceneNode("OnboardingRoot");
+    this.matchCenterRoot =
+      this.matchCenterRoot ?? this.findSceneNode("MatchCenterRoot");
+    this.playerHomeRoot =
+      this.playerHomeRoot ?? this.findSceneNode("PlayerHomeRoot");
+
+    this.onboardingController =
+      this.onboardingController ??
+      this.onboardingRoot?.getComponent(OnboardingController) ??
+      this.onboardingRoot?.getComponentInChildren(OnboardingController) ??
+      null;
+    this.matchCenterEntry =
+      this.matchCenterEntry ??
+      this.matchCenterRoot?.getComponent(MatchCenterEntry) ??
+      this.matchCenterRoot?.getComponentInChildren(MatchCenterEntry) ??
+      null;
+    this.playerHomeController =
+      this.playerHomeController ??
+      this.playerHomeRoot?.getComponent(PlayerHomeController) ??
+      this.playerHomeRoot?.getComponentInChildren(PlayerHomeController) ??
+      null;
+  }
+
+  private findSceneNode(name: string): Node | null {
+    let cursor: Node | null = this.node;
+
+    while (cursor) {
+      const node = cursor.getChildByName(name);
+
+      if (node) {
+        return node;
+      }
+
+      cursor = cursor.parent;
+    }
+
+    return null;
+  }
+
+  private getDefaultReadyRoute(): AppMainRouteName {
+    return this.defaultReadyRoute === "player_home"
+      ? "player_home"
+      : "match_center";
+  }
+
+  private getRouteText(state: AppState): string {
+    if (state.route.name === "onboarding") {
+      return "创建球员";
+    }
+
+    if (state.route.name === "player_home") {
+      return state.player ? "球员主页" : "球员主页（未创建）";
+    }
+
+    if (state.route.name === "match_center") {
+      return `今日赛程 ${state.todayMatches.length}`;
+    }
+
+    return "启动中";
   }
 
   private ensureFallbackLabels(): void {

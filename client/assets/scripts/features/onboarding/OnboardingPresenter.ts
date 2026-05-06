@@ -1,7 +1,10 @@
 import type {
   ApiClient,
 } from "../../services/api/ApiClient";
-import type { PlayerDto } from "../../services/api/ApiTypes";
+import type {
+  InventoryDto,
+  PlayerDto,
+} from "../../services/api/ApiTypes";
 import {
   createPlayerRequestFromDraft,
   getDraftSummary,
@@ -25,6 +28,7 @@ export interface OnboardingViewModel {
 export interface SubmitOnboardingResult {
   ok: boolean;
   player?: PlayerDto;
+  inventory?: InventoryDto;
   message?: string;
 }
 
@@ -72,6 +76,6 @@ export async function submitOnboardingDraft(
   return {
     ok: true,
     player: response.data.player,
+    inventory: response.data.inventory,
   };
 }
-

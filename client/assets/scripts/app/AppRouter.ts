@@ -11,6 +11,8 @@ export interface AppRoute {
   params?: Record<string, string>;
 }
 
+export type AppMainRouteName = "match_center" | "player_home";
+
 export type RouteListener = (route: AppRoute) => void;
 
 export class AppRouter {
@@ -38,8 +40,11 @@ export class AppRouter {
   }
 }
 
-export function getPostLoginRoute(onboardingCompleted: boolean): AppRoute {
+export function getPostLoginRoute(
+  onboardingCompleted: boolean,
+  mainRoute: AppMainRouteName = "match_center",
+): AppRoute {
   return {
-    name: onboardingCompleted ? "match_center" : "onboarding",
+    name: onboardingCompleted ? mainRoute : "onboarding",
   };
 }

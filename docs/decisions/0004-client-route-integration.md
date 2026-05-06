@@ -41,3 +41,6 @@ T05 阶段不把 `OnboardingController` 硬接进 `AppBootstrap`。
 - `OnboardingController` 需要支持接收外部注入的 `ApiClient`，避免和 `AppBootstrap` 使用不同 mock store。
 - 没有 Cocos Preview 验证前，不把“完整页面路由”视为完成。
 
+## 后续关闭
+
+2026-05-07 已完成 T05A Client Scene Wiring：`Main.scene` 已创建并保存，Canvas 下 `AppBootstrap`、`OnboardingRoot`、`MatchCenterRoot`、`PlayerHomeRoot` 四个节点和脚本挂载结构正确，Cocos Preview 运行无报错。因此本决策中的路由集成和 Preview 验证要求已关闭；后续 T07A 可直接在该场景结构上继续接比赛详情和 L1 预测 UI。
