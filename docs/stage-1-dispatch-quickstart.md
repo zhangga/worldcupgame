@@ -9,7 +9,7 @@
 后续派单默认只带下面这段，不再复制 T00-T05/O01-O03 的长回报。
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线和 T06A L1/L2/L3/SUPER 预测提交合同。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T08 admin 结果录入和 settlement stub。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
 ```
 
 ## 2. 当前任务波次
@@ -18,15 +18,14 @@
 
 | ID | 任务 | 原因 |
 | --- | --- | --- |
-| T08 | Admin Result Input + Settlement Stub | T06A 已完成，下一步补结算链路入口 |
 | O04 | 冷启动内容与种子用户池 | 5/13 内部试玩需要用户来源 |
 | T07A | Match Center + L1 Prediction UI | T05A 已完成，接上今日赛程和 L1 提交 |
+| T09 | Settlement + Reward Engine | T06A/T08 已完成，后端闭环进入奖励入账 |
 
 ### 等前置完成后派发
 
 | ID | 前置 | 任务 |
 | --- | --- | --- |
-| T09 | T08 | Settlement + Reward Engine |
 | T10 | T09 | Player Growth + Resource Allocation |
 | T12 | T05A + T07A + T08 | 最小埋点与错误日志 |
 | T11 | T05A/T06A/T07A/T08/T09/T10/O04 | 阶段 1 内部可玩验收 |
@@ -44,25 +43,7 @@
 
 ### T08 Admin Result Input + Settlement Trigger Stub
 
-```text
-请完成 T08 Admin Result Input + Settlement Trigger Stub。
-
-上下文：T04 已有 match/prediction 本地 POC 和 in-memory mock-store，但没有 admin 结果录入、比赛结果写入或结算入口。O02 决策要求 admin 可录入比分、首球方、红牌、late goal、点球事件和人工复核证据，不录入官方 MVP/POTM。
-
-写入范围：cloudbase/functions/admin/、cloudbase/functions/match/、cloudbase/functions/settlement/、tools/seed/、docs/api/admin-tools.md。不要实现完整奖励计算。
-
-目标：内部测试可为假比赛录入最终结果，并触发 settlement stub 找到待结算 predictions。
-
-要求：
-1. 新增 admin.setMatchResult POC，校验 admin 权限占位，普通客户端不能调用。
-2. 支持写入 final score、outcome、firstGoalSide、specialEvents、reviewEvidence、resultSource。
-3. 重复录入同一结果保持幂等；不同结果需要返回需要人工确认的错误或覆盖策略说明。
-4. 新增 settlement.enqueue 或 settlement.settleMatch stub，能按 matchId 找到待结算 predictions 并输出待处理列表。
-5. 新增本地测试脚本，跑通“提交预测 -> 录入结果 -> 触发结算 stub”。
-6. 更新 docs/api/admin-tools.md。
-
-验收：运行新增测试脚本；运行 node tools/seed/t04-poc.test.mjs 确认旧 POC 未破；运行 git diff --check。
-```
+已完成。`admin.setMatchResult` 已支持假结果录入、admin/system 权限占位、重复录入幂等、`MATCH_RESULT_CONFLICT` 冲突口径；`settlement.settleMatch/enqueue` stub 已能按 `matchId` 输出待处理 submitted predictions。T09 可基于 `docs/api/admin-tools.md` 和 `tools/seed/t08-admin-settlement.test.mjs` 接真实判定与奖励。
 
 ### O04 冷启动内容与种子用户池
 

@@ -14,11 +14,11 @@
 - O03：首包/分包/占位资产与外包试稿口径。
 - T05A：客户端场景接线、统一 ApiClient/AppStore/AppRouter、Cocos Preview 验证完成。
 - T06A：L1/L2/L3/SUPER 预测提交合同、重复提交拒绝、事件 feature flag 口径和本地契约测试完成。
+- T08：admin 假结果录入、结果冲突幂等口径、settlement trigger stub 和本地端到端测试完成。
 
 仍未完成：
 
 - L1 客户端预测 UI。
-- admin 假结果录入。
 - settlement/reward/inventory 入账。
 - 训练点分配、属性升级、段位变化。
 - 种子用户池、试玩 SOP、内部验收。
@@ -26,7 +26,7 @@
 ## 2. 已完成上下文压缩
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线和 T06A L1/L2/L3/SUPER 预测提交合同。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T08 admin 结果录入和 settlement stub。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
 ```
 
 ## 3. 派发顺序
@@ -35,15 +35,14 @@
 
 | ID | 任务 | 目标 |
 | --- | --- | --- |
-| T08 | Admin Result Input + Settlement Stub | 支持假比赛结果录入和 settlement 入口 |
 | O04 | 冷启动内容与种子用户池 | 为 5/13 内部试玩准备用户和内容 |
 | T07A | Match Center + L1 Prediction UI | T05A 已完成后，接上今日赛程和 L1 预测 UI |
+| T09 | Settlement + Reward Engine | 预测判定、奖励计算、幂等结算、领奖 |
 
 ### Wave 2：前置完成后
 
 | ID | 前置 | 目标 |
 | --- | --- | --- |
-| T09 | T08 | 预测判定、奖励计算、幂等结算、领奖 |
 | T12 | T05A + T07A + T08 | 最小埋点和错误日志 |
 
 ### Wave 3：闭环和验收
@@ -96,7 +95,7 @@
 
 ### T08 Admin Result Input + Settlement Stub
 
-状态：Ready
+状态：Done
 优先级：P0
 写入范围：`cloudbase/functions/admin/`、`cloudbase/functions/match/`、`cloudbase/functions/settlement/`、`tools/seed/`、`docs/api/admin-tools.md`
 
@@ -108,6 +107,14 @@
 - 普通客户端不能调用 admin 接口。
 - 重复录入或重复触发有幂等口径。
 - 新增本地测试脚本通过。
+
+完成记录：
+
+- `admin.setMatchResult` POC 已支持比分、胜平负、首球方、red_card、late_goal、penalty_awarded、人工复核证据和 `resultSource`。
+- 普通客户端无 admin/system 权限会返回 `AUTH_REQUIRED`。
+- 同一结果重复录入返回幂等成功；不同结果返回 `MATCH_RESULT_CONFLICT`，不覆盖原结果。
+- `settlement.settleMatch` / `settlement.enqueue` stub 已能按 `matchId` 输出待处理 submitted predictions。
+- 验收已覆盖 `tools/seed/t08-admin-settlement.test.mjs`、旧 T04 smoke 和 `git diff --check`。
 
 ### O04 冷启动内容与种子用户池
 
@@ -142,9 +149,9 @@
 
 ### T09 Settlement + Reward Engine
 
-状态：Blocked
+状态：Ready
 优先级：P0
-依赖：T08（T06A 已完成）
+依赖：T06A、T08（均已完成）
 写入范围：`packages/shared/src/rules/`、`cloudbase/functions/settlement/`、`tools/seed/`、`docs/architecture/settlement.md`
 
 目标：实现预测判定、奖励计算、幂等结算和 pending rewards 领取 POC。

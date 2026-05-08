@@ -93,6 +93,7 @@ unique(userId, matchId, level)
 | `MATCH_NOT_FOUND` | 比赛不存在 |
 | `MATCH_LOCKED` | 服务端判定比赛已锁盘 |
 | `MATCH_NOT_SETTLED` | 比赛尚未完成结算 |
+| `MATCH_RESULT_CONFLICT` | 已录入比赛结果且新结果不一致 |
 | `PREDICTION_INVALID` | 预测内容不符合层级 schema |
 | `PREDICTION_DUPLICATE` | 同一用户、比赛、层级已提交 |
 | `PREDICTION_NOT_FOUND` | 预测不存在或不归属当前用户 |

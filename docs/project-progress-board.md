@@ -12,7 +12,7 @@
 
 ```text
 阶段 0B 已完成：工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
-阶段 1 已完成：T05A 客户端场景接线；T06A prediction.submit 已支持 L1/L2/L3/SUPER 提交合同。
+阶段 1 已完成：T05A 客户端场景接线；T06A prediction.submit 已支持 L1/L2/L3/SUPER 提交合同；T08 已支持 admin 结果录入和 settlement stub。
 关键决策：正式项目名为夏日足球杯；模块云函数 + action；重复预测提交拒绝；选角路由后续统一接入；支付/通行证默认关闭。
 数据源口径：API-Football 主源；football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算。
 美术资产口径：首包只保留选角、预测、升级基础资产；海报、稀有外观、传奇报告素材走分包；外包先做 balanced_rookie 试稿。
@@ -35,15 +35,15 @@
 | O03 | Done | 首包/分包/占位资产、风格简报、外包询价表完成 |
 | T05A | Done | 客户端统一 ApiClient、AppStore、AppRouter；`Main.scene` 挂载与 Cocos Preview 验证完成 |
 | T06A | Done | `prediction.submit` 支持 L1/L2/L3/SUPER 提交合同、重复提交拒绝、feature flag 事件口径和本地契约测试 |
+| T08 | Done | `admin.setMatchResult`、`settlement.settleMatch/enqueue` stub、结果冲突幂等口径和本地端到端测试完成 |
 
 ## 3. 当前缺口
 
 | 缺口 | 影响 | 对应任务 |
 | --- | --- | --- |
 | 微信开发者工具尚未人工验证 | Cocos Preview 已通过；微信小游戏真机/开发者工具仍需后续验证 | T07A、T11 |
-| CloudBase 尚未真实部署 | 阶段 1 仍以本地 POC/mock 为主 | T08、T09 |
+| CloudBase 尚未真实部署 | 阶段 1 仍以本地 POC/mock 为主 | T09 |
 | T06A 只完成预测提交合同 | 尚未做结算、奖励、事件真实性判断和真实 playerId 归属校验 | T09 |
-| 没有 admin 结果录入 | 无法触发一场假比赛的结算演练 | T08 |
 | 没有 settlement/reward/inventory 入账 | 预测收益无法变成训练点 | T09 |
 | 没有资源分配与升级 UI | 养成闭环未完成 | T10 |
 | 没有种子用户池和试玩 SOP | 5/13 内部试玩缺人和记录结构 | O04、T11 |
@@ -52,6 +52,7 @@
 
 - T05A Cocos 场景挂载：`client/assets/scenes/Main.scene` 已创建并保存；Canvas 下 `AppBootstrap`、`OnboardingRoot`、`MatchCenterRoot`、`PlayerHomeRoot` 节点和脚本挂载结构正确；Cocos Preview 运行无报错。
 - T06A 预测提交层级：`prediction.submit` 已支持 L1/L2/L3/SUPER 提交校验；重复提交、非法比分、非法事件和锁盘测试已覆盖。
+- T08 admin 结果录入：`admin.setMatchResult` 已支持比分、首球方、稳定特殊事件、人工复核证据和结果来源；`settlement.settleMatch/enqueue` stub 已能输出待处理预测列表。
 
 ## 4. 当前任务看板
 
@@ -59,10 +60,10 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | T05A | Client Scene Wiring | 开发/客户端 | P0 | Done | T03/T05 | 已完成 |
 | T06A | L2/L3/SUPER Prediction Contract | 开发/后端 | P0 | Done | T01/T02/T04/O02 | 已完成 |
-| T08 | Admin Result Input + Settlement Stub | 开发/后端 | P0 | Ready | T02/T04/O02 | 立即 |
+| T08 | Admin Result Input + Settlement Stub | 开发/后端 | P0 | Done | T02/T04/O02 | 已完成 |
 | O04 | 冷启动内容与种子用户池 | 运营 | P1 | Ready | O01/O03 | 立即 |
 | T07A | Match Center + L1 Prediction UI | 开发/客户端 | P0 | Ready | T04/T05A | 立即 |
-| T09 | Settlement + Reward Engine | 开发/后端 | P0 | Blocked | T08 | T08 后 |
+| T09 | Settlement + Reward Engine | 开发/后端 | P0 | Ready | T06A/T08 | 立即 |
 | T10 | Player Growth + Resource Allocation | 开发/全链路 | P0 | Blocked | T09/O03 | T09 后 |
 | T12 | 最小埋点与错误日志 | 开发/观测 | P1 | Blocked | T05A/T07A/T08 | 前置初版后 |
 | T11 | 阶段 1 内部可玩验收 | 开发/运营 | P0 | Backlog | T05A/T06A/T07A/T08/T09/T10/O04 | 5/10 后 |
@@ -77,7 +78,7 @@
 观测线：T05A + T07A + T08 -> T12
 ```
 
-当前最该并行推进的是 T07A、T08、O04。T09 必须等 T08。
+当前最该并行推进的是 T07A、T09、O04。T10 必须等 T09。
 
 ## 6. 状态规则
 
