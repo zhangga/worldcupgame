@@ -1,8 +1,12 @@
 import {
   _decorator,
+  Button,
   Component,
   EditBox,
   Label,
+  Node,
+  UITransform,
+  Vec3,
 } from "cc";
 import type { ApiClient } from "../../services/api/ApiClient";
 import type {
@@ -53,6 +57,12 @@ export class OnboardingController extends Component {
 
   @property(EditBox)
   public nameInput: EditBox | null = null;
+
+  private primaryActionLabel: Label | null = null;
+
+  private primaryActionButton: Button | null = null;
+
+  private fallbackUiCreated = false;
 
   private state: OnboardingState = createInitialOnboardingState({
     name: "小夏",
@@ -173,6 +183,8 @@ export class OnboardingController extends Component {
   }
 
   private render(): void {
+    this.ensureFallbackUi();
+
     const viewModel = toOnboardingViewModel(this.state);
 
     if (this.titleLabel) {
@@ -190,5 +202,93 @@ export class OnboardingController extends Component {
     if (this.errorLabel) {
       this.errorLabel.string = viewModel.errorMessage;
     }
+
+    if (this.primaryActionLabel) {
+      this.primaryActionLabel.string = viewModel.primaryActionLabel;
+    }
+
+    if (this.primaryActionButton) {
+      this.primaryActionButton.interactable = viewModel.canSubmit;
+    }
+  }
+
+  private ensureFallbackUi(): void {
+    if (!this.titleLabel) {
+      this.titleLabel = this.createLabel("OnboardingTitleLabel", "", 0, -104, 24, 640);
+    }
+
+    if (!this.subtitleLabel) {
+      this.subtitleLabel = this.createLabel("OnboardingSubtitleLabel", "", 0, -148, 18, 640);
+    }
+
+    if (!this.summaryLabel) {
+      this.summaryLabel = this.createLabel("OnboardingSummaryLabel", "", 0, -214, 18, 680);
+    }
+
+    if (!this.errorLabel) {
+      this.errorLabel = this.createLabel("OnboardingErrorLabel", "", 0, -314, 18, 640);
+    }
+
+    if (this.fallbackUiCreated) {
+      return;
+    }
+
+    const primary = this.createButton("CreatePlayerButton", "创建球员", 0, -270, () => {
+      void this.submit();
+    });
+    this.primaryActionButton = primary.button;
+    this.primaryActionLabel = primary.label;
+    this.fallbackUiCreated = true;
+  }
+
+  private createLabel(
+    name: string,
+    value: string,
+    x: number,
+    y: number,
+    fontSize: number,
+    width: number,
+  ): Label {
+    const labelNode = new Node(name);
+    labelNode.parent = this.node;
+    labelNode.setPosition(new Vec3(x, y, 0));
+    labelNode.addComponent(UITransform).setContentSize(width, 72);
+
+    const label = labelNode.addComponent(Label);
+    label.string = value;
+    label.fontSize = fontSize;
+    label.lineHeight = fontSize + 6;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
+
+    return label;
+  }
+
+  private createButton(
+    name: string,
+    value: string,
+    x: number,
+    y: number,
+    onClick: () => void,
+  ): { button: Button; label: Label } {
+    const buttonNode = new Node(name);
+    buttonNode.parent = this.node;
+    buttonNode.setPosition(new Vec3(x, y, 0));
+    buttonNode.addComponent(UITransform).setContentSize(220, 48);
+
+    const button = buttonNode.addComponent(Button);
+    buttonNode.on(Button.EventType.CLICK, onClick, this);
+
+    const label = buttonNode.addComponent(Label);
+    label.string = value;
+    label.fontSize = 20;
+    label.lineHeight = 26;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
+
+    return {
+      button,
+      label,
+    };
   }
 }

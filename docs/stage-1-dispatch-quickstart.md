@@ -9,7 +9,7 @@
 后续派单默认只带下面这段，不再复制 T00-T05/O01-O03 的长回报。
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T08 admin 结果录入和 settlement stub、T09 settlement/reward/claim POC。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T07A 今日赛程与 L1 预测 UI、T08 admin 结果录入和 settlement stub、T09 settlement/reward/claim POC、T10 player.upgrade 和资源分配 POC、O04 冷启动和试玩准备文档、T11 验收材料。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定；阶段 1 段位分暂用消耗训练点累加。
 ```
 
 ## 2. 当前任务波次
@@ -18,16 +18,13 @@
 
 | ID | 任务 | 原因 |
 | --- | --- | --- |
-| O04 | 冷启动内容与种子用户池 | 5/13 内部试玩需要用户来源 |
-| T07A | Match Center + L1 Prediction UI | T05A 已完成，接上今日赛程和 L1 提交 |
-| T10 | Player Growth + Resource Allocation | T09 已完成，接上训练点分配和段位变化 |
+| T12 | 最小埋点与错误日志 | T07A/T08 可用，内部试玩前补观测 |
+| T11 | 阶段 1 内部可玩验收执行 | 验收材料已完成，需组织真实试玩并填写反馈表 |
 
 ### 等前置完成后派发
 
 | ID | 前置 | 任务 |
 | --- | --- | --- |
-| T12 | T05A + T07A + T08 | 最小埋点与错误日志 |
-| T11 | T05A/T06A/T07A/T08/T09/T10/O04 | 阶段 1 内部可玩验收 |
 | T13 | T11 + O04 | 阶段 2 社交功能方案 |
 
 ## 3. 可复制派单提示词
@@ -46,47 +43,11 @@
 
 ### O04 冷启动内容与种子用户池
 
-```text
-请完成 O04 冷启动内容与种子用户池。
-
-上下文：项目没有现成种子用户池，5/13 需要 10-20 人内部试玩，阶段 2 需要验证海报、群预测、PK 战报是否有分享意愿。正式项目名为“夏日足球杯”，不能使用 FIFA、World Cup 官方表达、真实球星肖像、博彩/投注话术。
-
-写入范围：ops/content-calendar/、ops/playtest/。
-
-目标：建立 5/2-5/13 内容预热计划、种子用户池表结构、试玩招募路径和访谈提纲。
-
-要求：
-1. 输出 ops/content-calendar/2026-05-02-to-2026-05-13.md，至少 12 条内容选题。
-2. 输出 ops/playtest/seed-user-pool.md，包含来源、用户类型、联系方式占位、是否愿意试玩、反馈状态。
-3. 输出 ops/playtest/interview-guide.md，问题区分泛用户和球迷。
-4. 输出 ops/playtest/stage-1-playtest-sop.md，写清 10-20 人试玩流程、记录表和缺陷分级。
-5. 所有外宣话术使用“夏日足球杯”“趣味预测”“我的足球传奇”等合规表达。
-
-验收：检查文档覆盖内容日历、用户池、访谈提纲、试玩 SOP；运行 rg -n "FIFA|World Cup|投注|下注|博彩" ops/content-calendar ops/playtest，若出现必须说明是禁用词检查而不是外宣文案。
-```
+已完成。内容预热计划、种子用户池、访谈提纲和阶段 1 试玩 SOP 均已落到 `ops/content-calendar/` 与 `ops/playtest/`。真实联系方式不进仓库，T11 前需要项目侧指定试玩主持人、观察员、后台操作员、技术值班和私有联系表位置。
 
 ### T07A Match Center + L1 Prediction UI
 
-```text
-请完成 T07A Match Center + L1 Prediction UI。
-
-前置：T05A 已完成或至少已提供统一 ApiClient/route 接入方式。
-
-写入范围：client/assets/scripts/features/match/、client/assets/scripts/features/prediction/、docs/product/prediction-flow.md。不要做 L2/L3/SUPER UI，不做结算。
-
-目标：用户能从今日赛程进入比赛详情，提交 L1 胜平负，并看到已提交态和锁盘态。
-
-要求：
-1. 今日赛程列表 view model 展示队名、开赛时间、锁盘时间、状态。
-2. 比赛详情 view model 展示 serverTime、lockAt、canSubmitPrediction、myPredictions。
-3. L1 控制器支持 home_win/draw/away_win 提交。
-4. PREDICTION_DUPLICATE 展示“该层预测已提交”。
-5. MATCH_LOCKED 展示“比赛已锁盘”。
-6. MATCH_NOT_FOUND 展示“比赛不存在或已下线”。
-7. 更新 docs/product/prediction-flow.md。
-
-验收：运行 npm exec --yes --package typescript@5.4.5 -- tsc -p client/tsconfig.json --noEmit；若无法 Cocos Preview，列出手动验证步骤。
-```
+已完成。今日赛程、比赛详情、L1 控制器、错误码文案和 `docs/product/prediction-flow.md` 手动验证步骤均已完成。终端 typecheck 通过；Cocos Preview/微信开发者工具真实点击路径留给 T11 前确认。
 
 ### T09 Settlement + Reward Engine
 
@@ -94,26 +55,7 @@
 
 ### T10 Player Growth + Resource Allocation
 
-```text
-请完成 T10 Player Growth + Resource Allocation。
-
-前置：T09 已能生成并领取 training_point。
-
-写入范围：cloudbase/functions/player/、client/assets/scripts/features/player/、client/assets/scripts/features/settlement/、docs/product/player-growth.md。
-
-目标：用户领取结算奖励后，能把训练点分配到 5 项属性，并触发段位变化。
-
-要求：
-1. player.upgrade POC 校验属性名、资源余额和升级成本。
-2. 扣 training_point，加对应属性，重算 rank/rankScore。
-3. 返回 oldRank/newRank、oldAttributes/newAttributes、spentTrainingPoints。
-4. 客户端新增资源分配 view model 和最小控制器。
-5. 晋升动画只留事件和占位，不做最终动效。
-6. 对齐 O03：缺正式图时使用占位资产，不阻塞功能。
-7. 写 docs/product/player-growth.md。
-
-验收：测试资源不足返回 INSUFFICIENT_RESOURCE；测试属性升级和段位变化；运行 client/shared typecheck；运行 git diff --check。
-```
+已完成。`player.upgrade` 已能扣训练点、加属性、重算 rankScore/rank；客户端资源分配 view model、最小控制器和晋升占位事件已接入。阶段 1 确认使用 `newRankScore = oldRankScore + spentTrainingPoints` 作为晋升 POC 口径。
 
 ### T12 最小埋点与错误日志
 
@@ -136,25 +78,25 @@
 验收：运行 client TypeScript 检查；新增 telemetry POC 测试或最小脚本；运行 git diff --check。
 ```
 
-### T11 阶段 1 内部可玩验收
+### T11 阶段 1 内部可玩验收执行
 
 ```text
-请完成 T11 阶段 1 内部可玩验收。
+请执行 T11 阶段 1 内部可玩验收。
 
-前置：T05A、T06A、T07A、T08、T09、T10、O04 完成。
+前置：T05A、T06A、T07A、T08、T09、T10、O04 完成；T11 验收计划、试玩脚本、反馈记录模板已完成。
 
-写入范围：ops/playtest/、docs/plans/stage-1-acceptance.md。
+写入范围：ops/playtest/stage-1-feedback-log.md、必要时补充 docs/plans/stage-1-acceptance.md 的执行结论。不要写真实联系方式、微信号、手机号或可识别昵称。
 
-目标：组织 10-20 人内部试玩，验证新用户能完成创建球员、预测、录入假结果、结算、领奖、升级的主循环。
+目标：组织 10-20 人内部试玩，填写反馈记录，并给出 Go / Conditional Go / No-Go 建议。
 
 要求：
-1. 输出 docs/plans/stage-1-acceptance.md，列验收场景、通过标准、阻塞标准。
-2. 输出 ops/playtest/stage-1-test-script.md，给试玩用户和观察者使用。
-3. 输出 ops/playtest/stage-1-feedback-log.md，包含 P0/P1/P2 缺陷表。
-4. 标记不能 GUI 验证或不能 CloudBase 部署验证的风险。
-5. 给出是否进入阶段 2 的 go/no-go 建议。
+1. 按 ops/playtest/stage-1-test-script.md 执行至少 10 人内部试玩。
+2. 填写 ops/playtest/stage-1-feedback-log.md 的完成率、主流程核验、缺陷表、风险记录和 Go/No-Go 记录。
+3. 补一次 Cocos Preview 或微信开发者工具真实点击路径，记录设备、版本和截图/录屏编号。
+4. 记录主持人、观察员、后台操作员、技术值班，但不要写私人联系方式。
+5. 输出 P0/P1 处理结论和阶段 2 Go / Conditional Go / No-Go 建议。
 
-验收：至少覆盖新手 5 分钟内创建球员和第一场预测、一场假比赛录入结果并结算、重复结算不重复发奖、训练点升级属性。
+验收：至少 10 人有记录；至少 8 人 5 分钟内完成创建球员和首预测；至少 1 场假比赛录入结果并结算；重复结算不重复发奖；训练点升级属性跑通；未解决 P0 为 0。
 ```
 
 ### T13 阶段 2 社交功能方案

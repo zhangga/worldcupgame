@@ -12,6 +12,8 @@ import type {
   PlayerCreateResponse,
   PlayerGetMineRequest,
   PlayerGetMineResponse,
+  PlayerUpgradeRequest,
+  PlayerUpgradeResponse,
   PredictionListMineRequest,
   PredictionListMineResponse,
   PredictionSubmitRequest,
@@ -37,6 +39,9 @@ export interface ApiClient {
     getMine(
       request: PlayerGetMineRequest,
     ): Promise<ApiResponse<PlayerGetMineResponse>>;
+    upgrade(
+      request: PlayerUpgradeRequest,
+    ): Promise<ApiResponse<PlayerUpgradeResponse>>;
   };
   match: {
     getToday(

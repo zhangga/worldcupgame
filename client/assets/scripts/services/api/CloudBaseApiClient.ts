@@ -16,6 +16,8 @@ import type {
   PlayerCreateResponse,
   PlayerGetMineRequest,
   PlayerGetMineResponse,
+  PlayerUpgradeRequest,
+  PlayerUpgradeResponse,
   PredictionListMineRequest,
   PredictionListMineResponse,
   PredictionSubmitRequest,
@@ -56,6 +58,8 @@ export class CloudBaseApiClient implements ApiClient {
       this.call<PlayerCreateResponse>("player", "create", request),
     getMine: (request: PlayerGetMineRequest) =>
       this.call<PlayerGetMineResponse>("player", "getMine", request),
+    upgrade: (request: PlayerUpgradeRequest) =>
+      this.call<PlayerUpgradeResponse>("player", "upgrade", request),
   };
 
   public match = {

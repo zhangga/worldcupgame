@@ -52,7 +52,11 @@ v1.0 不做或尽量延后：
 
 阶段 0B 开发主线已完成：工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
 
-阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC。T09 仍是 in-memory POC，正式 CloudBase 事务、唯一索引和真实数据源事件校验留给后续。
+阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T07A 今日赛程与 L1 预测 UI；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC；T10 训练点分配、属性升级、段位变化 POC；O04 内容预热、种子用户池、访谈提纲和试玩 SOP；T11 验收计划、试玩脚本和反馈记录模板。T09/T10 仍是 in-memory POC，正式 CloudBase 事务、唯一索引和真实数据源事件校验留给后续。
+
+T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Conditional Go/No-Go 必须等 10-20 人真实试玩、反馈表和 P0/P1 缺陷结论后判断。
+
+阶段 1 段位分口径：暂用 `newRankScore = oldRankScore + spentTrainingPoints`。后续若启用独立 `rank_score` 资源，必须统一调整 shared 和云函数，不由客户端自行换算。
 
 支付/通行证默认关闭，不作为阶段 1 或 v1.0 首发必达项。
 
@@ -62,7 +66,7 @@ v1.0 不做或尽量延后：
 
 美术资产口径：首包只保留选角、预测、升级基础资产；海报、稀有外观、传奇报告素材走分包；外包先做 `balanced_rookie` 试稿。
 
-后续默认只引用上面六句，不展开 T00-T05/T05A/T06A/T08/T09 的长任务详情。阶段 1 新任务以 `docs/stage-1-next-work-plan.md` 为准。
+后续默认只引用上面八句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11 材料的长任务详情。阶段 1 新任务以 `docs/stage-1-next-work-plan.md` 为准。
 
 ### 阶段 0B：补地基冲刺（4/28-4/30）
 

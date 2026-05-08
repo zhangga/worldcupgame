@@ -14,19 +14,21 @@
 - O03：首包/分包/占位资产与外包试稿口径。
 - T05A：客户端场景接线、统一 ApiClient/AppStore/AppRouter、Cocos Preview 验证完成。
 - T06A：L1/L2/L3/SUPER 预测提交合同、重复提交拒绝、事件 feature flag 口径和本地契约测试完成。
+- T07A：今日赛程 view model、比赛详情、L1 预测控制器、错误码文案和预测流程文档完成。
 - T08：admin 假结果录入、结果冲突幂等口径、settlement trigger stub 和本地端到端测试完成。
 - T09：shared 预测判定、settlement 批量结算、pending reward、claim 入账和幂等测试完成。
+- T10：`player.upgrade`、训练点扣减、属性升级、段位重算、资源分配 view model 和晋升占位事件完成。
+- O04：内容预热计划、种子用户池结构、分层访谈提纲和阶段 1 试玩 SOP 完成。
+- T11 材料：阶段 1 验收计划、试玩脚本、反馈记录模板完成。
 
 仍未完成：
 
-- L1 客户端预测 UI。
-- 训练点分配、属性升级、段位变化。
-- 种子用户池、试玩 SOP、内部验收。
+- 内部验收执行、真实试玩人员确认和 Go/No-Go 判断。
 
 ## 2. 已完成上下文压缩
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T08 admin 结果录入和 settlement stub、T09 settlement/reward/claim POC。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T07A 今日赛程与 L1 预测 UI、T08 admin 结果录入和 settlement stub、T09 settlement/reward/claim POC、T10 player.upgrade 和资源分配 POC、O04 冷启动和试玩准备文档、T11 验收材料。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定；阶段 1 段位分暂用消耗训练点累加。
 ```
 
 ## 3. 派发顺序
@@ -35,22 +37,20 @@
 
 | ID | 任务 | 目标 |
 | --- | --- | --- |
-| O04 | 冷启动内容与种子用户池 | 为 5/13 内部试玩准备用户和内容 |
-| T07A | Match Center + L1 Prediction UI | T05A 已完成后，接上今日赛程和 L1 预测 UI |
-| T10 | Player Growth + Resource Allocation | 训练点分配、属性升级、段位变化 |
+| T12 | 最小埋点与错误日志 | 记录阶段 1 内部试玩所需的最小漏斗和错误日志 |
+| T11 | 阶段 1 内部可玩验收执行 | 10-20 人内部试玩与 Go/No-Go 判断 |
 
 ### Wave 2：前置完成后
 
 | ID | 前置 | 目标 |
 | --- | --- | --- |
-| T12 | T05A + T07A + T08 | 最小埋点和错误日志 |
+| T13 | T11 + O04 | 阶段 2 社交功能方案 |
 
 ### Wave 3：闭环和验收
 
 | ID | 前置 | 目标 |
 | --- | --- | --- |
-| T11 | T05A/T06A/T07A/T08/T09/T10/O04 | 10-20 人内部试玩验收 |
-| T13 | T11 + O04 | 阶段 2 社交功能方案 |
+| 后续 CloudBase 实现 | T09/T10 | 事务、唯一索引、并发扣减、真实集合权限 |
 
 ## 4. 任务卡
 
@@ -117,7 +117,7 @@
 
 ### O04 冷启动内容与种子用户池
 
-状态：Ready
+状态：Done
 优先级：P1
 写入范围：`ops/content-calendar/`、`ops/playtest/`
 
@@ -130,9 +130,17 @@
 - 访谈问题区分泛用户和球迷。
 - 外宣话术符合 O01 合规红线。
 
+完成记录：
+
+- `ops/content-calendar/2026-05-02-to-2026-05-13.md` 已覆盖 12 条每日选题、备用选题池和发布复盘表。
+- `ops/playtest/seed-user-pool.md` 已覆盖来源、用户类型、联系方式占位、试玩意愿、反馈状态、招募路径和私聊/群内模板。
+- `ops/playtest/interview-guide.md` 已覆盖泛用户/球迷分层问题，并包含阶段 2 海报、群预测、PK 战报意愿快测。
+- `ops/playtest/stage-1-playtest-sop.md` 已覆盖 10-20 人试玩流程、记录表、缺陷分级、通过/阻塞标准。
+- 禁用词检查无匹配，`git diff --check` 通过。
+
 ### T07A Match Center + L1 Prediction UI
 
-状态：Ready
+状态：Done
 优先级：P0
 依赖：T05A（已完成）
 写入范围：`client/assets/scripts/features/match/`、`client/assets/scripts/features/prediction/`、`docs/product/prediction-flow.md`
@@ -145,6 +153,14 @@
 - 比赛详情展示 `serverTime`、`lockAt`、`canSubmitPrediction`、`myPredictions`。
 - L1 提交支持 `home_win`、`draw`、`away_win`。
 - `PREDICTION_DUPLICATE`、`MATCH_LOCKED`、`MATCH_NOT_FOUND` 有可理解文案。
+
+完成记录：
+
+- 今日赛程 view model 展示队名、开赛时间、锁盘时间和状态。
+- 比赛详情展示 `serverTime`、`lockAt`、`canSubmitPrediction`、`myPredictions`。
+- L1 控制器支持 `home_win`、`draw`、`away_win`。
+- 错误文案按 `PREDICTION_DUPLICATE`、`MATCH_LOCKED`、`MATCH_NOT_FOUND` 映射。
+- `docs/product/prediction-flow.md` 已包含手动验证步骤；终端 typecheck 等价命令和 `git diff --check` 已通过，Cocos Preview 未跑。
 
 ### T09 Settlement + Reward Engine
 
@@ -173,7 +189,7 @@
 
 ### T10 Player Growth + Resource Allocation
 
-状态：Ready
+状态：Done
 优先级：P0
 依赖：T09、O03（均已完成）
 写入范围：`cloudbase/functions/player/`、`client/assets/scripts/features/player/`、`client/assets/scripts/features/settlement/`、`docs/product/player-growth.md`
@@ -187,10 +203,20 @@
 - 客户端能识别 `oldRank/newRank`。
 - 晋升动画留占位。
 
+完成记录：
+
+- `player.upgrade` POC 已校验属性名、玩家归属、训练点余额和升级成本。
+- 成功后扣 `training_point`、加属性、重算 `rankScore/rank`，并返回 `oldRank/newRank`、`oldAttributes/newAttributes`、`spentTrainingPoints`、`promoted`、`oldRankScore/newRankScore`。
+- 客户端新增资源分配 view model、最小控制器和 `player_growth_promotion_placeholder` 晋升占位事件。
+- 新增结算后训练点分配入口 view model，占位资产不阻塞功能。
+- 阶段 1 确认使用 `newRankScore = oldRankScore + spentTrainingPoints` 作为晋升 POC 口径。
+- 验收已覆盖 T10 主测试、T09 回归、client/shared typecheck 和 `git diff --check`。
+
 ### T12 最小埋点与错误日志
 
-状态：Blocked
+状态：Ready
 优先级：P1
+依赖：T05A、T07A、T08（均已完成）
 依赖：T05A、T07A、T08
 写入范围：`client/assets/scripts/services/telemetry/`、`cloudbase/functions/telemetry/`、`docs/architecture/telemetry.md`
 
@@ -202,14 +228,14 @@
 - 不采集不必要个人敏感信息。
 - client typecheck 通过。
 
-### T11 阶段 1 内部可玩验收
+### T11 阶段 1 内部可玩验收执行
 
-状态：Backlog
+状态：Ready
 优先级：P0
 依赖：T05A、T06A、T07A、T08、T09、T10、O04
 写入范围：`ops/playtest/`、`docs/plans/stage-1-acceptance.md`
 
-目标：组织 10-20 人内部试玩，验证主循环。
+目标：组织 10-20 人内部试玩，验证主循环，并基于反馈表给出 Go / Conditional Go / No-Go。
 
 验收：
 
@@ -217,6 +243,13 @@
 - 一场假比赛可录入结果并结算。
 - 用户可领奖并升级属性。
 - 输出 P0/P1 缺陷和阶段 2 go/no-go 建议。
+
+材料完成记录：
+
+- `docs/plans/stage-1-acceptance.md` 已覆盖验收场景、通过标准、阻塞标准、风险边界和 Go/No-Go 口径。
+- `ops/playtest/stage-1-test-script.md` 已覆盖试玩用户、观察员、后台操作员和技术值班脚本。
+- `ops/playtest/stage-1-feedback-log.md` 已覆盖完成率、主流程核验、P0/P1/P2 缺陷表和阶段 2 建议记录。
+- 当前仍需项目侧指定人员、私有联系方式表和截图/录屏归档位置；最终是否通过必须等真实试玩数据。
 
 ### T13 阶段 2 社交功能方案
 

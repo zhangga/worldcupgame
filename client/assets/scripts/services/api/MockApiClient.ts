@@ -16,8 +16,13 @@ import type {
   MatchGetTodayRequest,
   PlayerCreateResponse,
   PlayerCreateRequest,
+  PlayerAttributeMap,
+  PlayerAttributeName,
   PlayerDto,
   PlayerGetMineResponse,
+  PlayerRank,
+  PlayerUpgradeResponse,
+  PlayerUpgradeRequest,
   PredictionDto,
   PredictionListMineResponse,
   PredictionListMineRequest,
@@ -32,6 +37,50 @@ import type {
 } from "./ApiTypes";
 
 const MOCK_NOW = "2026-04-28T10:00:00.000Z";
+const PLAYER_ATTRIBUTE_NAMES: readonly PlayerAttributeName[] = [
+  "attack",
+  "defense",
+  "technique",
+  "stamina",
+  "mentality",
+];
+const PLAYER_ATTRIBUTE_MAX = 99;
+const PLAYER_RANK_DEFINITIONS: readonly {
+  rank: PlayerRank;
+  minRankScore: number;
+  minOverallAttributes: number;
+}[] = [
+  {
+    rank: "training_camp",
+    minRankScore: 0,
+    minOverallAttributes: 0,
+  },
+  {
+    rank: "reserve",
+    minRankScore: 300,
+    minOverallAttributes: 80,
+  },
+  {
+    rank: "starter",
+    minRankScore: 800,
+    minOverallAttributes: 120,
+  },
+  {
+    rank: "core",
+    minRankScore: 1600,
+    minOverallAttributes: 170,
+  },
+  {
+    rank: "legend",
+    minRankScore: 3000,
+    minOverallAttributes: 230,
+  },
+  {
+    rank: "king",
+    minRankScore: 5000,
+    minOverallAttributes: 300,
+  },
+];
 
 function minutesFromNow(minutes: number): string {
   return new Date(new Date(MOCK_NOW).getTime() + minutes * 60 * 1000).toISOString();
@@ -177,6 +226,105 @@ export class MockApiClient implements ApiClient {
         inventory: this.currentInventory,
       });
     },
+    upgrade: async (request: PlayerUpgradeRequest) => {
+      if (!this.currentPlayer || this.currentPlayer.id !== request.playerId) {
+        return errorResponse<PlayerUpgradeResponse>(
+          "PLAYER_NOT_FOUND",
+          "球员不存在",
+        );
+      }
+
+      if (!this.currentInventory) {
+        return errorResponse<PlayerUpgradeResponse>(
+          "INVENTORY_NOT_FOUND",
+          "库存不存在",
+        );
+      }
+
+      if (PLAYER_ATTRIBUTE_NAMES.indexOf(request.attribute) < 0) {
+        return errorResponse<PlayerUpgradeResponse>(
+          "ATTRIBUTE_INVALID",
+          "属性不符合规则",
+        );
+      }
+
+      const levels = request.levels ?? 1;
+
+      if (
+        !Number.isInteger(levels) ||
+        levels < 1 ||
+        levels > PLAYER_ATTRIBUTE_MAX
+      ) {
+        return errorResponse<PlayerUpgradeResponse>(
+          "ATTRIBUTE_INVALID",
+          "升级等级不符合规则",
+        );
+      }
+
+      const currentValue = this.currentPlayer.attributes[request.attribute];
+      const nextValue = currentValue + levels;
+
+      if (nextValue > PLAYER_ATTRIBUTE_MAX) {
+        return errorResponse<PlayerUpgradeResponse>(
+          "ATTRIBUTE_INVALID",
+          "属性已达到上限",
+        );
+      }
+
+      const spentTrainingPoints = getAttributeUpgradeCost(currentValue, levels);
+      const trainingPoints =
+        this.currentInventory.balances.training_point ?? 0;
+
+      if (trainingPoints < spentTrainingPoints) {
+        return errorResponse<PlayerUpgradeResponse>(
+          "INSUFFICIENT_RESOURCE",
+          "训练点不足",
+        );
+      }
+
+      const oldAttributes = {
+        ...this.currentPlayer.attributes,
+      };
+      const oldRank = this.currentPlayer.rank;
+      const oldRankScore = this.currentPlayer.rankScore;
+      const newAttributes = {
+        ...this.currentPlayer.attributes,
+        [request.attribute]: nextValue,
+      };
+      const newRankScore = oldRankScore + spentTrainingPoints;
+      const newRank = getRankByProgress(newRankScore, newAttributes);
+
+      this.currentInventory = {
+        ...this.currentInventory,
+        balances: {
+          ...this.currentInventory.balances,
+          training_point: trainingPoints - spentTrainingPoints,
+        },
+        updatedAt: MOCK_NOW,
+      };
+      this.currentPlayer = {
+        ...this.currentPlayer,
+        attributes: newAttributes,
+        rank: newRank,
+        rankScore: newRankScore,
+        totalTrainingPointsSpent:
+          this.currentPlayer.totalTrainingPointsSpent + spentTrainingPoints,
+        updatedAt: MOCK_NOW,
+      };
+
+      return okResponse<PlayerUpgradeResponse>({
+        player: this.currentPlayer,
+        inventory: this.currentInventory,
+        oldRank,
+        newRank,
+        oldRankScore,
+        newRankScore,
+        oldAttributes,
+        newAttributes,
+        spentTrainingPoints,
+        promoted: oldRank !== newRank,
+      });
+    },
   };
 
   public match = {
@@ -319,4 +467,41 @@ export class MockApiClient implements ApiClient {
       updatedAt: MOCK_NOW,
     };
   }
+}
+
+function getAttributeUpgradeCost(currentValue: number, levels: number): number {
+  let amount = 0;
+
+  for (let index = 0; index < levels; index += 1) {
+    const normalizedValue = Math.max(1, Math.floor(currentValue + index));
+    amount += 5 + Math.floor(normalizedValue / 10) * 3;
+  }
+
+  return amount;
+}
+
+function calculateOverallAttributes(attributes: PlayerAttributeMap): number {
+  return PLAYER_ATTRIBUTE_NAMES.reduce(
+    (total, attributeName) => total + (attributes[attributeName] ?? 0),
+    0,
+  );
+}
+
+function getRankByProgress(
+  rankScore: number,
+  attributes: PlayerAttributeMap,
+): PlayerRank {
+  let resolvedRank: PlayerRank = "training_camp";
+  const overallAttributes = calculateOverallAttributes(attributes);
+
+  for (const definition of PLAYER_RANK_DEFINITIONS) {
+    if (
+      rankScore >= definition.minRankScore &&
+      overallAttributes >= definition.minOverallAttributes
+    ) {
+      resolvedRank = definition.rank;
+    }
+  }
+
+  return resolvedRank;
 }

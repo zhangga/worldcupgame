@@ -95,7 +95,8 @@ export interface PlayerDto {
 export type InventoryResourceType =
   | "training_point"
   | "coin"
-  | "premium_ticket";
+  | "rank_score"
+  | "equipment_token";
 
 export interface InventoryDto {
   id: EntityId;
@@ -267,6 +268,25 @@ export type PlayerGetMineRequest = Record<string, never>;
 export interface PlayerGetMineResponse {
   player?: PlayerDto;
   inventory?: InventoryDto;
+}
+
+export interface PlayerUpgradeRequest {
+  playerId: EntityId;
+  attribute: PlayerAttributeName;
+  levels?: number;
+}
+
+export interface PlayerUpgradeResponse {
+  player: PlayerDto;
+  inventory: InventoryDto;
+  oldRank: PlayerRank;
+  newRank: PlayerRank;
+  oldRankScore: number;
+  newRankScore: number;
+  oldAttributes: PlayerAttributeMap;
+  newAttributes: PlayerAttributeMap;
+  spentTrainingPoints: number;
+  promoted: boolean;
 }
 
 export interface MatchGetTodayRequest {
