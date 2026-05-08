@@ -4,7 +4,7 @@
 
 项目：夏日足球杯
 当前日期口径：2026-05-08
-目标上线：2026-06-11  
+目标上线：2026-06-11
 当前阶段：MVP 功能完成与测试
 主目标：完成并验证可上线测试的 v1.0 MVP 功能闭环
 
@@ -15,10 +15,9 @@
 1. `docs/2026-football-mini-game-dual-track-plan.md`
 2. `docs/project-progress-board.md`
 3. `docs/plans/mvp-completion-plan.md`
-4. `docs/stage-1-next-work-plan.md`（仅用于阶段 1 历史任务追溯）
-5. `docs/stage-1-dispatch-quickstart.md`（仅用于阶段 1 历史派单追溯）
-6. `docs/subagent-dispatch-quickstart.md`（仅用于追溯阶段 0B 派单）
-7. 本次分配给你的具体任务卡
+4. `docs/subagent-dispatch-quickstart.md`
+5. `docs/archive/README.md`（仅在追溯历史任务时阅读）
+6. 本次分配给你的具体任务卡
 
 如果任务卡和这些文档冲突，以任务卡为准；如果任务卡不清楚，以 `docs/project-progress-board.md` 的写入范围和验收标准为准。
 
@@ -71,50 +70,15 @@ T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Cond
 
 后续默认只引用上面九句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11/T12 材料的长任务详情。MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
 
-### 阶段 0B：补地基冲刺（4/28-4/30）
+### 阶段历史概览
 
-目标：补齐原阶段 0 未完成的工程地基。
+- 阶段 0B（4/28-4/30）已完成工程地基：仓库、shared、CloudBase 合同、Cocos 骨架、假赛程/L1 POC、选角草案、合规/数据源/美术启动。
+- 阶段 1（5/1-5/13）已完成主循环 POC 和验收材料：预测提交合同、L1 UI、admin 录结果、结算/领奖/升级 POC、telemetry POC、试玩 SOP。
+- 上述阶段的长派单材料已归档到 `docs/archive/`，不再作为新任务入口。
 
-必须完成：
+### 当前 MVP 推进方式
 
-- 仓库目录、README、`.gitignore`、协作规则。
-- `packages/shared` 共享类型与核心规则 v0。
-- CloudBase 集合设计、云函数合同和函数目录占位。
-- Cocos Creator 3.x 客户端启动流骨架。
-- 假赛程与 L1 预测 POC。
-- 选角与球员创建流程草案或最小实现。
-- 运营侧资质、合规、数据源、美术资产清单同步启动。
-
-阶段 0B 不追求：
-
-- 完整 UI 动效。
-- 完整三层预测。
-- 真实支付、真实广告、真实赛事同步。
-- 海报生成器。
-
-### 阶段 1：主循环 MVP（5/1-5/13）
-
-目标：用假数据跑通完整可玩闭环。
-
-必须完成：
-
-- 数据模型定稿。
-- L1/L2/L3/神预测提交。
-- Admin 假结果录入。
-- 结算与奖励引擎。
-- 训练点入账、5 项属性升级、段位晋升。
-- 最小外观/装备。
-- 赛后揭晓与资源分配 UI。
-- 最小埋点与错误日志。
-- 10-20 人内部试玩。
-
-阶段 1 验收标准：
-
-- 新用户 5 分钟内完成创建球员和第一场预测。
-- 服务端强制判断预测截止时间。
-- 一场假比赛可录入结果并批量结算。
-- 结算奖励可转化为属性、段位或装备状态。
-- 重复结算不会重复发奖。
+当前只按 `docs/plans/mvp-completion-plan.md` 的 M01-M18 任务推进。短期重点是 M02/M03/M05 并行，随后接 M01/M04 和 T11 复核。
 
 ### 阶段 2：社交与变现（5/14-5/30）
 
@@ -172,7 +136,7 @@ docs/                           # 产品、架构、API、计划、决策文档
 
 每个 subagent 只能修改任务卡指定的写入范围。
 
-常见任务写入范围：
+历史任务写入范围示例：
 
 - T00：`README.md`、`.gitignore`、`docs/`、目录占位文件。
 - T01：`packages/shared/`、`docs/architecture/domain-model.md`。
@@ -184,6 +148,8 @@ docs/                           # 产品、架构、API、计划、决策文档
 - O02：`ops/data-source/`。
 - O03：`ops/art/`、`docs/product/art-scope.md`。
 - O04：`ops/content-calendar/`、`ops/playtest/`。
+
+MVP 当前任务写入范围以 `docs/plans/mvp-completion-plan.md` 的 M01-M18 任务卡为准。
 
 如果你必须改范围外文件：
 
@@ -306,25 +272,17 @@ type ApiResponse<T> = {
 - 风险：
 ```
 
-## 9. 阶段 0B 第一批历史任务
+## 9. 历史任务归档
 
-T00-T05、O01、O02、O03 已完成；阶段 1 新任务以 `docs/stage-1-next-work-plan.md` 为准。
+T00-T05、O01-O04、T05A-T12 已完成或形成阶段材料。历史长任务卡已归档，MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
 
-| ID | 任务 | 优先级 | 截止 | 写入范围 |
-| --- | --- | --- | --- | --- |
-| T00 | 项目目录与协作规范 | P0 | 4/28 | `README.md`、`.gitignore`、`docs/` |
-| T01 | Shared 类型与核心规则 v0 | P0 | 4/29 | `packages/shared/`、`docs/architecture/domain-model.md` |
-| T02 | CloudBase 数据模型与函数合同 | P0 | 4/29 | `cloudbase/`、API/数据库文档 |
-| T03 | Cocos 客户端启动流骨架 | P0 | 4/29 | `client/`、客户端架构文档 |
-| O01 | 资质、支付与合规清单 | P0 | 4/29 | `ops/compliance/` |
-| O02 | 赛事数据源验证 | P0 | 4/30 | `ops/data-source/` |
-| O03 | 美术资产管线与首包清单 | P0 | 4/30 | `ops/art/`、`docs/product/art-scope.md` |
+| 归档 | 内容 |
+| --- | --- |
+| `docs/archive/stage-0b/subagent-dispatch-quickstart.md` | 阶段 0B 第一批派单：T00-T03、O01-O03，以及 T04/T05/O04 派发条件 |
+| `docs/archive/stage-1/stage-1-next-work-plan.md` | 阶段 1 主循环 MVP 历史计划：T05A-T13 |
+| `docs/archive/stage-1/stage-1-dispatch-quickstart.md` | 阶段 1 历史派单提示词 |
 
-第二批在 T00-T03 交付初版后派发：
-
-- T04 假赛程与 L1 预测 POC。
-- T05 选角与球员创建流程。
-- O04 冷启动内容与种子用户池。
+不要把归档文档作为新任务依据。当前派单入口是 `docs/subagent-dispatch-quickstart.md`，当前总计划是 `docs/plans/mvp-completion-plan.md`。
 
 ## 10. 决策优先级
 
@@ -333,7 +291,7 @@ T00-T05、O01、O02、O03 已完成；阶段 1 新任务以 `docs/stage-1-next-w
 1. 合规结论优先于营销表达。
 2. 数据源实际可得字段优先于玩法设想。
 3. 服务端/shared 规则优先于客户端展示。
-4. 阶段 0B/阶段 1 里程碑优先于 v1.1 想象空间。
+4. MVP 里程碑优先于 v1.1/v1.2 想象空间。
 5. 可验收闭环优先于视觉细节。
 
 ## 11. 禁止事项
@@ -343,7 +301,7 @@ T00-T05、O01、O02、O03 已完成；阶段 1 新任务以 `docs/stage-1-next-w
 - 不要引入大型依赖或复杂框架，除非任务明确要求。
 - 不要把密钥、token、账号、私有报价联系人写入公开文档。
 - 不要绕过服务端直接从客户端修改奖励、预测、结算状态。
-- 不要把 v1.1/v1.2 功能混进阶段 0B/1 的 P0 交付。
+- 不要把 v1.1/v1.2 功能混进当前 MVP 交付。
 - 不要在没有新决策记录的情况下实现或展示支付、通行证、充值、商店购买入口。
 
 ## 12. 完成定义

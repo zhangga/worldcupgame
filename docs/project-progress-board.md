@@ -27,7 +27,7 @@
 | 运营/调研 | O01-O04 | 合规、支付关闭策略、数据源口径、美术首包/分包、冷启动和试玩 SOP 已形成文档 |
 | 已确认决策 | 0001-0007 | 项目结构、云函数路由、重复提交、客户端路由、支付关闭、正式名称、数据源/结算口径已记录 |
 
-历史长回报不再复制；追溯看 `docs/subagent-dispatch-quickstart.md` 和 git 历史。
+历史长回报不再复制；追溯看 `docs/archive/` 和 git 历史。当前派单入口是 `docs/subagent-dispatch-quickstart.md`。
 
 ## 3. MVP 范围定义
 

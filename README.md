@@ -59,7 +59,8 @@ MVP 主计划见 `docs/plans/mvp-completion-plan.md`；当前进度看板见 `do
 2. `docs/2026-football-mini-game-dual-track-plan.md`
 3. `docs/project-progress-board.md`
 4. `docs/plans/mvp-completion-plan.md`
-5. 本次分配的具体任务卡
+5. `docs/subagent-dispatch-quickstart.md`
+6. 本次分配的具体任务卡
 
 每个任务只修改任务卡指定的写入范围。必须越界时，在任务回报里说明原因，并保持改动最小。
 

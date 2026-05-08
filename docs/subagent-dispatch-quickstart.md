@@ -1,93 +1,151 @@
 # Subagent 派单速览
 
-创建日期：2026-04-28  
-详细看板：`docs/project-progress-board.md`
+更新日期：2026-05-08
+项目：夏日足球杯
+当前口径：MVP 功能完成与测试
+总看板：`docs/project-progress-board.md`
+主计划：`docs/plans/mvp-completion-plan.md`
 
-## 第一批马上派发
+## 1. 使用方式
 
-这 7 个任务可以并行派发。每个 subagent 只改自己的写入范围，完成后按看板里的“任务回报格式”返回。
+新任务默认只看三个文件：
 
-| 派单顺序 | 任务 ID | 任务名 | 类型 | 截止 | 重点 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | T00 | 项目目录与协作规范 | 工程基础 | 4/28 | 建目录、README、.gitignore、协作规则 |
-| 2 | T01 | Shared 类型与核心规则 v0 | 领域模型 | 4/29 | Player/Match/Prediction/Reward 等共享类型 |
-| 3 | T02 | CloudBase 数据模型与函数合同 | 后端架构 | 4/29 | 集合、索引、云函数请求响应、错误码 |
-| 4 | T03 | Cocos 客户端启动流骨架 | 客户端 | 4/29 | 启动、路由、ApiClient、PlatformAdapter |
-| 5 | O01 | 资质、支付与合规清单 | 运营合规 | 4/29 | 主体、ICP、支付、广告、命名/IP 红线 |
-| 6 | O02 | 赛事数据源验证 | 数据调研 | 4/30 | API-Football/备源字段、延迟、降级 |
-| 7 | O03 | 美术资产管线与首包清单 | 美术管线 | 4/30 | 首包/分包资产、规格、外包试稿 |
+1. `AGENTS.md`
+2. `docs/project-progress-board.md`
+3. `docs/plans/mvp-completion-plan.md`
 
-## 第一批派单文本
+历史派单材料已归档：
 
-### T00
+- 阶段 0B：`docs/archive/stage-0b/subagent-dispatch-quickstart.md`
+- 阶段 1：`docs/archive/stage-1/stage-1-next-work-plan.md`
+- 阶段 1 派单：`docs/archive/stage-1/stage-1-dispatch-quickstart.md`
 
-```text
-请完成 T00 项目目录与协作规范。你负责仓库基础结构，不要实现业务代码。写入范围仅限 README.md、.gitignore、docs/ 和必要目录占位文件。完成后按任务回报格式说明改动文件、目录结构和遗留问题。详细要求见 docs/project-progress-board.md。
-```
+除非追溯历史任务，不要把归档文件作为新任务依据。
 
-### T01
+## 2. 当前压缩上下文
 
 ```text
-请完成 T01 Shared 类型与核心规则 v0。你负责 packages/shared 与领域模型文档，不要改客户端和云函数。范围聚焦阶段 1 主循环：用户、球员、比赛、预测、结算、奖励、库存、战队。完成后列出类型文件、规则文件、尚未确定的字段。详细要求见 docs/project-progress-board.md。
+项目：夏日足球杯。阶段 0B 已完成工程地基；阶段 1 已完成创建球员、假赛程、L1 UI、L1/L2/L3/SUPER 提交合同、admin 录结果、settlement/reward/claim、player.upgrade、T11 试玩材料和 T12 telemetry POC。当前主要缺口是客户端 L2/L3/SUPER UI、赛后揭晓/领奖 UI、CloudBase 持久化、真实数据源适配、社交传播、激励视频、功能开关、自动回归、GUI QA、压测和灰度。支付/通行证默认关闭。
 ```
 
-### T02
+## 3. 派单总原则
+
+- 每个 subagent 只改任务卡指定写入范围。
+- 若必须改范围外文件，回报中说明原因并保持最小改动。
+- 不要实现支付、通行证、商店购买、技能系统、2v2、传奇报告。
+- 不要使用官方赛事/IP/真实球星/博彩彩票表达。
+- 影响奖励、锁盘、结算、升级、广告发奖的逻辑以后端和 shared 为准。
+- 完成后按 `AGENTS.md` 的任务回报格式返回。
+
+统一派单开头：
 
 ```text
-请完成 T02 CloudBase 数据模型与函数合同。你负责 cloudbase 目录和 API/数据库文档，不要实现完整业务逻辑。请重点定义 auth/player/prediction/match/settlement 的接口、集合字段、索引、权限边界和错误码。详细要求见 docs/project-progress-board.md。
+请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
+本任务以 docs/plans/mvp-completion-plan.md 中的任务卡为准。
+不要使用 docs/archive/ 下的历史文件作为新任务依据，归档文件只用于追溯。
+严格遵守任务写入范围，完成后按 AGENTS.md 的任务回报格式返回。
 ```
 
-### T03
+## 4. 推荐派发顺序
+
+### Wave A：核心客户端闭环
+
+| 顺序 | ID | 任务 | 是否可并行 | 备注 |
+| --- | --- | --- | --- | --- |
+| 1 | M02 | L2/L3/SUPER Client Prediction UI | 可与 M03/M05 并行 | 先补预测入口 |
+| 2 | M03 | Settlement Reveal + Reward Claim UI | 可与 M02/M05 并行 | 先补领奖链路 |
+| 3 | M05 | CloudBase Persistent Store v0 | 可与 M02/M03 并行 | 后端长链路，尽早启动 |
+| 4 | M01 | Telemetry Hook Integration | 等 M02/M03 后更稳 | 避免和 UI 控制器冲突 |
+| 5 | M04 | Minimal Inventory + Equipment Display | M03 后更稳 | 接领奖/库存展示 |
+
+### Wave B：后端真实化
+
+| 顺序 | ID | 任务 | 前置 |
+| --- | --- | --- | --- |
+| 1 | M06 | CloudBase Idempotency + Transaction Tests | M05 |
+| 2 | M07 | Fixture Sync + Data Source Adapter | M05 |
+
+### Wave C：社交与广告
+
+| 顺序 | ID | 任务 | 前置 |
+| --- | --- | --- | --- |
+| 1 | M08 | Poster MVP: Promotion + Prediction + PK | M03/M04 |
+| 2 | M09 | Group Prediction Card + Group Rank MVP | M02/M05 |
+| 3 | M10 | Friend PK Simulation MVP | M04/M05 |
+| 4 | M11 | Leaderboard MVP | M05/M07 |
+| 5 | M12 | Rewarded Video Double Reward | M03/M06 |
+| 6 | M13 | Feature Flags + Compliance Gates | O01/M05/M12 |
+
+### Wave D：测试与发布候选
+
+| 顺序 | ID | 任务 | 前置 |
+| --- | --- | --- | --- |
+| 1 | M14 | MVP Automated Regression Suite | M01-M13 |
+| 2 | M15 | Cocos/微信开发者工具 Full QA | M14 |
+| 3 | M16 | Settlement Load Test + Disaster Drill | M06/M07 |
+| 4 | M17 | 100-300 人灰度与问题清零 | M15/M16 |
+| 5 | M18 | Launch RC Checklist | M17 |
+
+## 5. 可复制派单提示词
+
+### M02 L2/L3/SUPER Client Prediction UI
 
 ```text
-请完成 T03 Cocos 客户端启动流骨架。你负责 client 目录和客户端架构文档，不要改 cloudbase 和 packages/shared。目标是能支撑启动、登录态占位、API mock、场景路由、错误提示，为后续选角和预测 UI 留接口。详细要求见 docs/project-progress-board.md。
+请完成 M02 L2/L3/SUPER Client Prediction UI。
+
+请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
+后端 T06A 已支持 L1/L2/L3/SUPER 提交合同，客户端当前只有 L1。请在比赛详情中增加 L2/L3/SUPER 的最小提交入口，使用稳定事件 clean_sheet/red_card/late_goal，保持锁盘态、已提交态和错误文案一致。
+
+写入范围：client/assets/scripts/features/prediction/、client/assets/scripts/features/match/、docs/product/prediction-flow.md。
+验收：运行 client TypeScript 检查和 git diff --check，并说明 Cocos 手动验证步骤。
 ```
 
-### O01
+### M03 Settlement Reveal + Reward Claim UI
 
 ```text
-请完成 O01 资质、支付与合规清单。你负责 ops/compliance 目录，不要改产品和代码文档。请整理微信小游戏上线、支付、广告、类目、ICP、命名/IP 红线，并给出负责人待填表格和风险级别。详细要求见 docs/project-progress-board.md。
+请完成 M03 Settlement Reveal + Reward Claim UI。
+
+请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
+现有 T09 有 settlement.claim POC，T10 有资源分配控制器，但客户端缺赛后揭晓和领奖入口。请在 settlement/player 功能下补最小 UI 控制器和 mock 数据路径，让用户能看到待领取奖励、领取训练点、刷新 inventory 并进入属性升级。
+
+写入范围：client/assets/scripts/features/settlement/、client/assets/scripts/features/player/、client/assets/scripts/services/api/、docs/product/player-growth.md。
+验收：运行 client TypeScript 检查和 git diff --check。
 ```
 
-### O02
+### M05 CloudBase Persistent Store v0
 
 ```text
-请完成 O02 赛事数据源验证。你负责 ops/data-source 目录。请调研 API-Football 和至少一个备源，整理字段映射、价格/调用限制、结果延迟、MVP 和特殊事件字段风险，以及结算降级建议。详细要求见 docs/project-progress-board.md。
+请完成 M05 CloudBase Persistent Store v0。
+
+请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
+目标是把当前 in-memory POC 迁移到 CloudBase dev/staging 可持久化实现，同时保留本地 mock 测试。请优先抽象 store 边界，覆盖 prediction.submit、settlement.settleMatch、settlement.claim、player.upgrade。
+
+写入范围：cloudbase/functions/、cloudbase/database/、docs/api/cloud-functions.md、docs/architecture/database.md。
+验收：本地 POC 测试保留并通过；新增 CloudBase smoke 验收脚本；更新 database/API 文档。
 ```
 
-### O03
+### M01 Telemetry Hook Integration
 
 ```text
-请完成 O03 美术资产管线与首包清单。你负责 ops/art 和 art-scope 文档。请拆分首包/分包/占位资产，给出 Q 版球员风格简报、资产规格、外包询价表和优先级。详细要求见 docs/project-progress-board.md。
+请完成 M01 Telemetry Hook Integration。
+
+请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
+基于已完成的 T12 telemetry 服务，把 telemetry.track 接入 onboarding_start、player_created、match_viewed、prediction_submitted、prediction_error、attribute_upgraded。
+
+写入范围：client/assets/scripts/features/onboarding/、client/assets/scripts/features/match/、client/assets/scripts/features/prediction/、client/assets/scripts/features/player/，必要时最小补充 client/assets/scripts/services/api/。
+验收：运行 client TypeScript 检查、telemetry 测试和 git diff --check；不要新增敏感字段。
 ```
 
-## 第二批派发条件
+### M04 Minimal Inventory + Equipment Display
 
-当 T00-T03 至少交付初版后，派发：
+```text
+请完成 M04 Minimal Inventory + Equipment Display。
 
-- T04 假赛程与 L1 预测 POC
-- T05 选角与球员创建流程
-- O04 冷启动内容与种子用户池
+请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
+基于 O03 美术范围，只做玩家主页里的基础外观和装备展示：发型、队服色、boots_basic、guard_basic/gloves_basic 占位。不接付费、不新增商店。若 inventory 只有 itemIds 或 token，先做只读展示。
 
-T04 依赖 T01/T02 的字段命名。T05 依赖 T01/T03 的 Player 类型和客户端启动流。
-
-## 回传给主线程时请带这些信息
-
-每个 subagent 完成后，把下面信息贴回来：
-
-```markdown
-任务 ID：
-状态：
-改动文件：
-验收方式：
-测试结果或调研证据：
-遗留问题：
-需要主线程决策：
+写入范围：client/assets/scripts/features/player/、client/assets/scripts/services/api/、docs/product/player-growth.md、docs/product/art-scope.md。
+验收：运行 client TypeScript 检查和 git diff --check。
 ```
 
-主线程收到后会做三件事：
-
-1. 验收任务是否完整。
-2. 整合命名、接口和目录冲突。
-3. 更新看板状态并开放下一批任务。
-
+后续 M06-M18 的完整任务卡和派单提示词见 `docs/plans/mvp-completion-plan.md`。

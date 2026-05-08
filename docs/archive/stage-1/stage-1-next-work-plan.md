@@ -1,5 +1,7 @@
 # 阶段 1 主循环 MVP 任务计划 v2
 
+> 已归档：本文件只用于追溯阶段 1 历史任务。当前任务入口请看 `docs/project-progress-board.md`、`docs/plans/mvp-completion-plan.md`、`docs/subagent-dispatch-quickstart.md`。
+
 更新日期：2026-05-08
 阶段窗口：2026-05-01 至 2026-05-13
 目标：完成内部可玩的预测-结算-养成闭环

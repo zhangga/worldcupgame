@@ -1,7 +1,9 @@
 # 阶段 1 派单速览 v2
 
+> 已归档：本文件只用于追溯阶段 1 历史派单。当前派单入口请看 `docs/subagent-dispatch-quickstart.md`。
+
 更新日期：2026-05-08
-详细计划：`docs/stage-1-next-work-plan.md`
+详细计划：`docs/archive/stage-1/stage-1-next-work-plan.md`
 总看板：`docs/project-progress-board.md`
 
 ## 1. 压缩上下文
