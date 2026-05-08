@@ -9,7 +9,7 @@
 后续派单默认只带下面这段，不再复制 T00-T05/O01-O03 的长回报。
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T08 admin 结果录入和 settlement stub。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T08 admin 结果录入和 settlement stub、T09 settlement/reward/claim POC。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
 ```
 
 ## 2. 当前任务波次
@@ -20,13 +20,12 @@
 | --- | --- | --- |
 | O04 | 冷启动内容与种子用户池 | 5/13 内部试玩需要用户来源 |
 | T07A | Match Center + L1 Prediction UI | T05A 已完成，接上今日赛程和 L1 提交 |
-| T09 | Settlement + Reward Engine | T06A/T08 已完成，后端闭环进入奖励入账 |
+| T10 | Player Growth + Resource Allocation | T09 已完成，接上训练点分配和段位变化 |
 
 ### 等前置完成后派发
 
 | ID | 前置 | 任务 |
 | --- | --- | --- |
-| T10 | T09 | Player Growth + Resource Allocation |
 | T12 | T05A + T07A + T08 | 最小埋点与错误日志 |
 | T11 | T05A/T06A/T07A/T08/T09/T10/O04 | 阶段 1 内部可玩验收 |
 | T13 | T11 + O04 | 阶段 2 社交功能方案 |
@@ -91,27 +90,7 @@
 
 ### T09 Settlement + Reward Engine
 
-```text
-请完成 T09 Settlement + Reward Engine。
-
-前置：T06A 完成 L2/L3/SUPER 提交合同；T08 完成 admin 结果录入和 settlement stub。
-
-写入范围：packages/shared/src/rules/、cloudbase/functions/settlement/、tools/seed/、docs/architecture/settlement.md。
-
-目标：实现预测判定、奖励计算、幂等结算和 pending rewards 领取 POC。
-
-要求：
-1. 在 shared rules 中实现 L1/L2/L3/SUPER 判定函数。
-2. L1/L2 淘汰赛使用常规时间 + 加时赛，不含点球大战。
-3. L3/SUPER 自动事件只默认处理 clean_sheet、red_card、late_goal。
-4. 奖励计算 v0 至少产出 training_point；skill_shard/equipment 可保留占位但字段要稳定。
-5. settlement.settleMatch 按 matchId 批量处理 submitted predictions。
-6. settlement.claim 把 pending reward 入账 inventory。
-7. 重复结算不重复生成 reward；重复领奖返回 REWARD_ALREADY_CLAIMED。
-8. 写 docs/architecture/settlement.md，说明幂等 key、状态流转和降级。
-
-验收：新增测试覆盖命中/未命中、重复结算、重复领奖、锁盘后结算；运行 shared typecheck；运行 git diff --check。
-```
+已完成。shared 已有 L1/L2/L3/SUPER 命中判定；`settlement.settleMatch` 已能批量生成 settlement 和 pending reward；`settlement.claim` 已能入账 inventory；重复结算和重复领奖有幂等测试。T10 可基于 `docs/architecture/settlement.md`、`cloudbase/functions/settlement/index.js` 和 `tools/seed/t09-settlement-reward.test.mjs` 接训练点分配。
 
 ### T10 Player Growth + Resource Allocation
 

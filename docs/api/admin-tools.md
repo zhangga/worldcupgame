@@ -165,7 +165,7 @@ type SettlementSettleMatchResponse = {
 
 - 首次触发创建 `settlement_job_${matchId}`。
 - 重复触发返回同一 job，`idempotent: true`。
-- T09 会替换为真实 `settlements`、`rewards` 和 prediction 状态更新。
+- T09 已在 settlement POC 中补充 `settlements`、`rewards` 和 prediction 状态更新；T08 文档仍保留 admin 触发入口说明。
 
 错误：
 

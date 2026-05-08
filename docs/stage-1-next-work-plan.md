@@ -15,18 +15,18 @@
 - T05A：客户端场景接线、统一 ApiClient/AppStore/AppRouter、Cocos Preview 验证完成。
 - T06A：L1/L2/L3/SUPER 预测提交合同、重复提交拒绝、事件 feature flag 口径和本地契约测试完成。
 - T08：admin 假结果录入、结果冲突幂等口径、settlement trigger stub 和本地端到端测试完成。
+- T09：shared 预测判定、settlement 批量结算、pending reward、claim 入账和幂等测试完成。
 
 仍未完成：
 
 - L1 客户端预测 UI。
-- settlement/reward/inventory 入账。
 - 训练点分配、属性升级、段位变化。
 - 种子用户池、试玩 SOP、内部验收。
 
 ## 2. 已完成上下文压缩
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T08 admin 结果录入和 settlement stub。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T08 admin 结果录入和 settlement stub、T09 settlement/reward/claim POC。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
 ```
 
 ## 3. 派发顺序
@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | O04 | 冷启动内容与种子用户池 | 为 5/13 内部试玩准备用户和内容 |
 | T07A | Match Center + L1 Prediction UI | T05A 已完成后，接上今日赛程和 L1 预测 UI |
-| T09 | Settlement + Reward Engine | 预测判定、奖励计算、幂等结算、领奖 |
+| T10 | Player Growth + Resource Allocation | 训练点分配、属性升级、段位变化 |
 
 ### Wave 2：前置完成后
 
@@ -49,7 +49,6 @@
 
 | ID | 前置 | 目标 |
 | --- | --- | --- |
-| T10 | T09 | 训练点分配、属性升级、段位变化 |
 | T11 | T05A/T06A/T07A/T08/T09/T10/O04 | 10-20 人内部试玩验收 |
 | T13 | T11 + O04 | 阶段 2 社交功能方案 |
 
@@ -149,7 +148,7 @@
 
 ### T09 Settlement + Reward Engine
 
-状态：Ready
+状态：Done
 优先级：P0
 依赖：T06A、T08（均已完成）
 写入范围：`packages/shared/src/rules/`、`cloudbase/functions/settlement/`、`tools/seed/`、`docs/architecture/settlement.md`
@@ -163,11 +162,20 @@
 - 重复领奖返回 `REWARD_ALREADY_CLAIMED`。
 - L1 命中可获得训练点并进入 inventory。
 
+完成记录：
+
+- shared 新增 L1/L2/L3/SUPER 命中判定，默认事件只处理 `clean_sheet`、`red_card`、`late_goal`。
+- `settlement.settleMatch` 可批量处理 submitted predictions，生成 settlement 和 pending reward。
+- 命中/未命中都会至少产出 `training_point`，并复用 shared 奖励规则。
+- `settlement.claim` 可把 pending reward 入账 inventory；重复领奖返回 `REWARD_ALREADY_CLAIMED`。
+- 重复结算按 `settlement:${matchId}:${predictionId}` 幂等跳过，不重复发奖。
+- 验收已覆盖 T09 主测试、T08/T06A/T04 回归、shared typecheck 和 `git diff --check`。
+
 ### T10 Player Growth + Resource Allocation
 
-状态：Blocked
+状态：Ready
 优先级：P0
-依赖：T09
+依赖：T09、O03（均已完成）
 写入范围：`cloudbase/functions/player/`、`client/assets/scripts/features/player/`、`client/assets/scripts/features/settlement/`、`docs/product/player-growth.md`
 
 目标：用户领取结算奖励后，能把训练点分配到 5 项属性，并触发段位变化。

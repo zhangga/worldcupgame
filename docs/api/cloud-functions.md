@@ -699,7 +699,7 @@ type SettlementSettleMatchResponse = {
 - 对每条预测使用稳定 `idempotencyKey = settlement:${matchId}:${predictionId}`。
 - 若 `idempotencyKey` 已存在，跳过并计入 `skippedCount`。
 - 成功结算后创建 `settlements` 与 `rewards`，并更新 `predictions.settlementResult`。
-- 是否推进 `matches.status = settled` 由 T09 结算任务最终定稿。
+- T09 POC 结算成功后推进本地 `matches.status = settled`；正式 CloudBase 需在事务中同步完成。
 
 错误：
 

@@ -236,10 +236,11 @@ const settlement = await settlementFunction.main(
 
 assert.equal(settlement.ok, true);
 assert.equal(settlement.data.matchId, "match_mock_001");
-assert.equal(settlement.data.pendingCount, 1);
-assert.equal(settlement.data.pendingPredictions.length, 1);
-assert.equal(settlement.data.pendingPredictions[0].id, submit.data.prediction.id);
-assert.equal(settlement.data.rewardCount, 0);
+assert.equal(settlement.data.settledCount, 1);
+assert.equal(settlement.data.pendingCount, 0);
+assert.equal(settlement.data.pendingPredictions.length, 0);
+assert.equal(settlement.data.settlements[0].predictionId, submit.data.prediction.id);
+assert.equal(settlement.data.rewardCount, 1);
 assert.equal(settlement.data.idempotent, false);
 
 const repeatedSettlement = await settlementFunction.main(
@@ -255,6 +256,7 @@ const repeatedSettlement = await settlementFunction.main(
 
 assert.equal(repeatedSettlement.ok, true);
 assert.equal(repeatedSettlement.data.idempotent, true);
-assert.equal(repeatedSettlement.data.pendingCount, 1);
+assert.equal(repeatedSettlement.data.skippedCount, 1);
+assert.equal(repeatedSettlement.data.pendingCount, 0);
 
 console.log("T08 admin settlement stub passed");
