@@ -20,15 +20,17 @@
 - T10：`player.upgrade`、训练点扣减、属性升级、段位重算、资源分配 view model 和晋升占位事件完成。
 - O04：内容预热计划、种子用户池结构、分层访谈提纲和阶段 1 试玩 SOP 完成。
 - T11 材料：阶段 1 验收计划、试玩脚本、反馈记录模板完成。
+- T12：`telemetry.track` mock 服务、`telemetry.log` 云函数 POC、9 个阶段 1 事件、字段白名单和敏感字段过滤完成。
 
 仍未完成：
 
+- T12A 实际页面触发点接入；若不做，可用观察员手工记录降级。
 - 内部验收执行、真实试玩人员确认和 Go/No-Go 判断。
 
 ## 2. 已完成上下文压缩
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T07A 今日赛程与 L1 预测 UI、T08 admin 结果录入和 settlement stub、T09 settlement/reward/claim POC、T10 player.upgrade 和资源分配 POC、O04 冷启动和试玩准备文档、T11 验收材料。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定；阶段 1 段位分暂用消耗训练点累加。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线、T06A L1/L2/L3/SUPER 预测提交合同、T07A 今日赛程与 L1 预测 UI、T08 admin 结果录入和 settlement stub、T09 settlement/reward/claim POC、T10 player.upgrade 和资源分配 POC、O04 冷启动和试玩准备文档、T11 验收材料、T12 最小埋点服务与云函数 POC。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定；阶段 1 段位分暂用消耗训练点累加。
 ```
 
 ## 3. 派发顺序
@@ -37,7 +39,7 @@
 
 | ID | 任务 | 目标 |
 | --- | --- | --- |
-| T12 | 最小埋点与错误日志 | 记录阶段 1 内部试玩所需的最小漏斗和错误日志 |
+| T12A | Telemetry Hook Integration | 把 T12 埋点服务接入关键页面触发点 |
 | T11 | 阶段 1 内部可玩验收执行 | 10-20 人内部试玩与 Go/No-Go 判断 |
 
 ### Wave 2：前置完成后
@@ -214,10 +216,9 @@
 
 ### T12 最小埋点与错误日志
 
-状态：Ready
+状态：Done
 优先级：P1
 依赖：T05A、T07A、T08（均已完成）
-依赖：T05A、T07A、T08
 写入范围：`client/assets/scripts/services/telemetry/`、`cloudbase/functions/telemetry/`、`docs/architecture/telemetry.md`
 
 目标：记录阶段 1 内部试玩所需的最小漏斗和错误日志。
@@ -227,6 +228,37 @@
 - 记录 onboarding、prediction、admin result、settlement、claim、upgrade 核心事件。
 - 不采集不必要个人敏感信息。
 - client typecheck 通过。
+
+完成记录：
+
+- 客户端新增 `telemetry.track(eventName, payload)` mock-first 占位服务，支持 console 输出和内存缓冲。
+- 覆盖 9 个阶段 1 事件名，并实现事件级字段白名单与敏感字段过滤。
+- 云函数 `telemetry.log` POC 可接收事件、过滤敏感字段并返回 `requestId`。
+- `docs/architecture/telemetry.md` 已列出事件名、触发点、字段、隐私边界和 T12A 接入建议。
+- 验收已覆盖 client typecheck、telemetry 云函数 POC、客户端 telemetry POC 和 `git diff --check`。
+
+遗留：
+
+- 当前严格遵守写入范围，未自动修改 onboarding、match、prediction、player 等既有控制器；真实触发点接入拆到 T12A。
+
+### T12A Telemetry Hook Integration
+
+状态：Ready
+优先级：P1
+依赖：T12、T07A、T10（均已完成）
+写入范围：`client/assets/scripts/features/onboarding/`、`client/assets/scripts/features/match/`、`client/assets/scripts/features/prediction/`、`client/assets/scripts/features/player/`、必要时最小补充 `client/assets/scripts/services/api/`。
+
+目标：在 T11 前把 `telemetry.track` 接到真实试玩关键触发点，降低观察员手工记录压力。
+
+验收：
+
+- 进入选角流程触发 `onboarding_start`。
+- `player.create` 成功触发 `player_created`。
+- 打开比赛详情触发 `match_viewed`。
+- 预测提交成功触发 `prediction_submitted`，失败触发 `prediction_error`。
+- 属性升级成功触发 `attribute_upgraded`。
+- 不新增敏感字段，不记录 openid、unionid、手机号、真实姓名、位置。
+- client typecheck、telemetry 测试和 `git diff --check` 通过。
 
 ### T11 阶段 1 内部可玩验收执行
 

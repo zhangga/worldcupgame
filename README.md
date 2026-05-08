@@ -1,6 +1,6 @@
 # 夏日足球杯
 
-这是一个绑定真实足球赛事节奏的微信小游戏项目。当前仓库处于阶段 0B 补地基冲刺，目标是在 2026-04-30 前补齐工程骨架，并在 2026-05-13 前完成内部可玩的预测、结算、养成主循环 MVP。
+这是一个绑定真实足球赛事节奏的微信小游戏项目。当前仓库已完成阶段 0B 工程地基和阶段 1 主循环 POC，正在推进可上线测试的 v1.0 MVP 功能完成与测试。
 
 正式项目名：夏日足球杯。
 
@@ -14,7 +14,7 @@ v1.0 优先跑通下面的核心闭环：
 赛前预测 -> 服务端锁盘 -> 赛后结算 -> 资源入账 -> 单主角球员养成 -> 海报/群分享
 ```
 
-阶段 0B 只做地基和最小可运行闭环，不追求完整 UI 动效、真实支付、真实广告、真实赛事同步或完整海报系统。
+当前 MVP 计划优先补齐 L2/L3/SUPER 客户端 UI、赛后揭晓/领奖、CloudBase 持久化、社交海报、群预测、好友 PK、排行榜、激励视频双倍资源、功能开关、自动回归、GUI QA 和压测。支付/通行证默认关闭。
 
 ## 技术栈
 
@@ -39,16 +39,17 @@ docs/
   product/                      # 产品流程、合规口径、美术范围
 ```
 
-当前 T00 只建立目录边界和文档入口，业务代码由后续任务在各自写入范围内补齐。
+MVP 主计划见 `docs/plans/mvp-completion-plan.md`；当前进度看板见 `docs/project-progress-board.md`。
 
-## 启动方式占位
+## 启动与验证
 
-当前仓库还没有可运行客户端或云函数，实现任务将在 T01-T05 中补齐。
+当前客户端和云函数仍以 mock/POC 为主，真实 CloudBase 持久化将在 M05-M06 补齐。
 
-- 客户端：T03 完成后，用 Cocos Creator 3.x 打开 `client/`。
-- CloudBase：T02 完成后，按 `cloudbase/` 和 `docs/api/` 的说明配置 dev 环境。
-- shared 包：T01 完成后，按 `packages/shared/` 的说明安装依赖并运行类型检查。
-- seed 与工具：T04 及后续任务完成后，按 `tools/` 内说明执行。
+- 客户端：用 Cocos Creator 3.8.x 打开 `client/`。
+- CloudBase：按 `cloudbase/`、`docs/api/`、`docs/architecture/database.md` 的说明配置 dev/staging。
+- shared 包：运行 `npm exec --yes --package=typescript -- tsc -p packages/shared/tsconfig.json --noEmit`。
+- 客户端类型检查：运行 `npm exec --yes --package typescript@5.4.5 -- tsc -p client/tsconfig.json --noEmit`。
+- seed 与 POC 测试：按 `tools/seed/README.md` 执行。
 
 ## 协作规范
 
@@ -57,24 +58,24 @@ docs/
 1. `AGENTS.md`
 2. `docs/2026-football-mini-game-dual-track-plan.md`
 3. `docs/project-progress-board.md`
-4. `docs/subagent-dispatch-quickstart.md`
+4. `docs/plans/mvp-completion-plan.md`
 5. 本次分配的具体任务卡
 
 每个任务只修改任务卡指定的写入范围。必须越界时，在任务回报里说明原因，并保持改动最小。
 
 ## 交付规则
 
-- 每次任务完成后，按 `docs/project-progress-board.md` 第 4 节的任务回报格式说明状态、改动文件、验收方式和遗留问题。
-- 阶段 0B 优先建立稳定边界，不提前实现未分配的业务逻辑。
+- 每次任务完成后，按 `docs/project-progress-board.md` 的任务回报格式说明状态、改动文件、验收方式和遗留问题。
+- MVP 阶段优先补齐可测试闭环，不提前实现未分配的 v1.1/v1.2 功能。
 - 影响奖励、锁盘、结算、升级、支付、广告的规则以后端和 shared 为准。
 - 客户端可以 mock 数据，但不要新增后端合同里不存在的奖励字段。
 - 本地密钥、环境变量和构建产物不得提交。
 
 ## 下一步
 
-T00 完成后，建议并行推进：
+按 `docs/plans/mvp-completion-plan.md` 推进 M01-M18。短期优先级：
 
-- T01：Shared 类型与核心规则 v0。
-- T02：CloudBase 数据模型与函数合同。
-- T03：Cocos 客户端启动流骨架。
-- O01-O03：合规、数据源、美术资产管线调研。
+- M01：Telemetry Hook Integration。
+- M02：L2/L3/SUPER Client Prediction UI。
+- M03：Settlement Reveal + Reward Claim UI。
+- M05-M06：CloudBase 持久化、事务和幂等测试。

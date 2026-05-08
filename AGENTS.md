@@ -5,8 +5,8 @@
 项目：夏日足球杯
 当前日期口径：2026-05-08
 目标上线：2026-06-11  
-当前阶段：阶段 1 主循环 MVP
-主目标：5/13 前完成内部可玩的预测-结算-养成闭环
+当前阶段：MVP 功能完成与测试
+主目标：完成并验证可上线测试的 v1.0 MVP 功能闭环
 
 ## 1. 必读顺序
 
@@ -14,10 +14,11 @@
 
 1. `docs/2026-football-mini-game-dual-track-plan.md`
 2. `docs/project-progress-board.md`
-3. `docs/stage-1-next-work-plan.md`
-4. `docs/stage-1-dispatch-quickstart.md`
-5. `docs/subagent-dispatch-quickstart.md`（仅用于追溯阶段 0B 派单）
-6. 本次分配给你的具体任务卡
+3. `docs/plans/mvp-completion-plan.md`
+4. `docs/stage-1-next-work-plan.md`（仅用于阶段 1 历史任务追溯）
+5. `docs/stage-1-dispatch-quickstart.md`（仅用于阶段 1 历史派单追溯）
+6. `docs/subagent-dispatch-quickstart.md`（仅用于追溯阶段 0B 派单）
+7. 本次分配给你的具体任务卡
 
 如果任务卡和这些文档冲突，以任务卡为准；如果任务卡不清楚，以 `docs/project-progress-board.md` 的写入范围和验收标准为准。
 
@@ -52,9 +53,11 @@ v1.0 不做或尽量延后：
 
 阶段 0B 开发主线已完成：工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
 
-阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T07A 今日赛程与 L1 预测 UI；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC；T10 训练点分配、属性升级、段位变化 POC；O04 内容预热、种子用户池、访谈提纲和试玩 SOP；T11 验收计划、试玩脚本和反馈记录模板。T09/T10 仍是 in-memory POC，正式 CloudBase 事务、唯一索引和真实数据源事件校验留给后续。
+阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T07A 今日赛程与 L1 预测 UI；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC；T10 训练点分配、属性升级、段位变化 POC；O04 内容预热、种子用户池、访谈提纲和试玩 SOP；T11 验收计划、试玩脚本和反馈记录模板；T12 telemetry 服务、telemetry.log 云函数 POC、事件白名单和敏感字段过滤。T09/T10 仍是 in-memory POC，正式 CloudBase 事务、唯一索引和真实数据源事件校验留给后续。
 
-T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Conditional Go/No-Go 必须等 10-20 人真实试玩、反馈表和 P0/P1 缺陷结论后判断。
+T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Conditional Go/No-Go 必须等 10-20 人真实试玩、反馈表和 P0/P1 缺陷结论后判断。T12 当前尚未接入页面控制器，T11 前允许派发小范围 T12A，把 `telemetry.track` 接到选角、比赛详情、预测提交、奖励领取和属性升级等实际触发点。
+
+当前 MVP 主计划已迁移到 `docs/plans/mvp-completion-plan.md`。接下来默认使用 M01-M18 任务推进，目标是补齐 L2/L3/SUPER 客户端 UI、赛后揭晓/领奖 UI、最小装备展示、CloudBase 持久化、数据源适配、社交海报、群预测、PK、排行榜、激励视频、功能开关、自动回归、GUI QA、压测、灰度和发布候选检查。
 
 阶段 1 段位分口径：暂用 `newRankScore = oldRankScore + spentTrainingPoints`。后续若启用独立 `rank_score` 资源，必须统一调整 shared 和云函数，不由客户端自行换算。
 
@@ -66,7 +69,7 @@ T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Cond
 
 美术资产口径：首包只保留选角、预测、升级基础资产；海报、稀有外观、传奇报告素材走分包；外包先做 `balanced_rookie` 试稿。
 
-后续默认只引用上面八句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11 材料的长任务详情。阶段 1 新任务以 `docs/stage-1-next-work-plan.md` 为准。
+后续默认只引用上面九句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11/T12 材料的长任务详情。MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
 
 ### 阶段 0B：补地基冲刺（4/28-4/30）
 

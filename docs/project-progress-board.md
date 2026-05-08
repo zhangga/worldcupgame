@@ -3,106 +3,127 @@
 更新日期：2026-05-08
 项目：夏日足球杯
 目标上线：2026-06-11
-当前阶段：阶段 1 主循环 MVP
-阶段 1 目标：2026-05-13 前完成内部可玩的预测-结算-养成闭环
+当前规划口径：MVP 功能完成与测试
+主计划：`docs/plans/mvp-completion-plan.md`
 
-## 1. 压缩上下文
+## 1. 当前压缩上下文
 
 后续讨论和派单默认只引用下面这段。
 
 ```text
-阶段 0B 已完成：工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
-阶段 1 已完成：T05A 客户端场景接线；T06A prediction.submit 已支持 L1/L2/L3/SUPER 提交合同；T07A 已支持今日赛程与 L1 预测 UI；T08 已支持 admin 结果录入和 settlement stub；T09 已跑通结算、pending reward 和 claim 入账 POC；T10 已跑通训练点分配、属性升级和段位变化 POC；O04 已完成内容预热和内部试玩准备文档；T11 已完成验收计划、试玩脚本和反馈模板。
-关键决策：正式项目名为夏日足球杯；模块云函数 + action；重复预测提交拒绝；选角路由后续统一接入；支付/通行证默认关闭。
-数据源口径：API-Football 主源；football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算。
-美术资产口径：首包只保留选角、预测、升级基础资产；海报、稀有外观、传奇报告素材走分包；外包先做 balanced_rookie 试稿。
-阶段 1 段位分口径：`newRankScore = oldRankScore + spentTrainingPoints`。
+阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、假赛程、L1 POC、选角流程、合规/数据源/美术/冷启动文档。
+阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、T11 试玩材料、T12 telemetry POC。
+当前主要缺口：客户端只有 L1 预测 UI；领奖/赛后揭晓未形成完整页面；后端仍是 in-memory POC；CloudBase 真实集合/事务/唯一索引未落地；社交海报、群入口、PK、排行榜、激励视频尚未实现；T11 真实试玩未执行。
+关键决策：项目名为夏日足球杯；支付/通行证默认关闭；重复预测提交拒绝；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；阶段 1 段位分暂用消耗训练点累加。
 ```
 
-历史长任务卡不再复制到新上下文，需要追溯时看 `docs/subagent-dispatch-quickstart.md`。
+## 2. 已完成任务压缩
 
-## 2. 已完成记录压缩
-
-| ID | 状态 | 压缩记录 |
+| 分组 | 覆盖任务 | 压缩结论 |
 | --- | --- | --- |
-| T00 | Done | 仓库目录、README、`.gitignore`、docs 占位、协作规则完成 |
-| T01 | Done | `packages/shared` 类型、常量、规则、schema v0 完成 |
-| T02 | Done | CloudBase 集合、权限、云函数合同、幂等原则完成 |
-| T03 | Done | Cocos 启动骨架、ApiClient、MockApiClient、PlatformAdapter 完成 |
-| T04 | Done | 假赛程、match POC、L1 prediction POC、本地测试完成 |
-| T05 | Done | 选角数据、状态机、校验、`player.create` 映射、玩家主页最小展示完成 |
-| O01 | Done | 合规、支付/通行证风险、命名/IP 红线完成；支付/通行证默认关闭 |
-| O02 | Done | 数据源字段、价格、风险、结算口径完成；MVP/POTM 不自动结算 |
-| O03 | Done | 首包/分包/占位资产、风格简报、外包询价表完成 |
-| T05A | Done | 客户端统一 ApiClient、AppStore、AppRouter；`Main.scene` 挂载与 Cocos Preview 验证完成 |
-| T06A | Done | `prediction.submit` 支持 L1/L2/L3/SUPER 提交合同、重复提交拒绝、feature flag 事件口径和本地契约测试 |
-| T07A | Done | 今日赛程 view model、比赛详情、L1 预测控制器、错误码文案和预测流程文档完成 |
-| T08 | Done | `admin.setMatchResult`、`settlement.settleMatch/enqueue` stub、结果冲突幂等口径和本地端到端测试完成 |
-| T09 | Done | shared 预测判定、`settlement.settleMatch`、pending reward、`settlement.claim` 入账和幂等测试完成 |
-| T10 | Done | `player.upgrade`、训练点扣减、属性升级、段位重算、资源分配 view model 和晋升占位事件完成 |
-| O04 | Done | 5/2-5/13 内容预热计划、种子用户池、访谈提纲和阶段 1 试玩 SOP 完成 |
-| T11 材料 | Done | 阶段 1 验收计划、内部试玩脚本和反馈记录模板完成；真实试玩和 Go/No-Go 未执行 |
+| 工程地基 | T00-T03 | 仓库、文档、shared 包、CloudBase 合同、Cocos 启动骨架和 mock API 边界已建立 |
+| 核心闭环 POC | T04-T05、T05A-T10 | 创建球员、假赛程、预测提交、假结果录入、结算、领奖、训练点升级、段位变化均有本地 POC |
+| 阶段 1 观测与验收 | T11、T12 | 内部试玩材料已齐；telemetry 服务和 `telemetry.log` POC 已完成，但真实触发点待 T12A |
+| 运营/调研 | O01-O04 | 合规、支付关闭策略、数据源口径、美术首包/分包、冷启动和试玩 SOP 已形成文档 |
+| 已确认决策 | 0001-0007 | 项目结构、云函数路由、重复提交、客户端路由、支付关闭、正式名称、数据源/结算口径已记录 |
 
-## 3. 当前缺口
+历史长回报不再复制；追溯看 `docs/subagent-dispatch-quickstart.md` 和 git 历史。
+
+## 3. MVP 范围定义
+
+### 必须完成
+
+- 新用户启动、登录、创建单主角球员。
+- 今日赛程、比赛详情、L1/L2/L3/SUPER 预测提交与锁盘。
+- Admin 录入赛果，系统结算预测并生成奖励。
+- 用户领取奖励，训练点升级 5 项属性，段位变化可见。
+- 最小装备/外观库存展示，不做付费商店。
+- 三类静态传播物：晋升卡、神预测卡、PK 战报。
+- 微信群预测入口的 MVP 形态：分享卡参数、进群回流、本场群榜或本地 mock 群榜。
+- 好友 PK AI 模拟 MVP。
+- 简版排行榜：好友/全服/战队至少保留一种可用榜，其他可用 mock 或关闭。
+- 激励视频只保留“结算双倍资源”，支付/通行证继续关闭。
+- telemetry 关键路径、错误日志、功能开关、合规检查、内部试玩、灰度测试、结算压测。
+
+### 明确不进 MVP
+
+- 技能系统、2v2 搭档、复杂战队群链接、资源互赠。
+- 通行证、充值、付费商店、皮肤购买。
+- 传奇报告长图生成器。
+- 真实球星、官方赛事/IP 素材。
+- 实时操作型 PK。
+
+## 4. 当前风险与缺口
 
 | 缺口 | 影响 | 对应任务 |
 | --- | --- | --- |
-| T07A 真实点击路径尚未人工验证 | TypeScript 已通过；Cocos Preview/微信开发者工具仍需真实点击确认 | T11 |
-| CloudBase 尚未真实部署 | 阶段 1 仍以本地 POC/mock 为主 | T11 |
-| T09 仍是 in-memory POC | 正式事务、唯一索引、真实数据源事件缺失降级还未落库 | 后续 CloudBase 实现 |
-| T10 仍是 in-memory POC | 正式并发扣减、集合权限和 CloudBase 事务还未落库 | 后续 CloudBase 实现 |
-| 试玩真实人员和私有联系表未确认 | 5/13 内部试玩执行仍需负责人和通讯录权限 | T11 |
-| 阶段 1 Go/No-Go 未判断 | 需要 10-20 人真实试玩、反馈表和 P0/P1 缺陷结论 | T11 |
+| T12 未接真实触发点 | 试玩时无法自动沉淀漏斗，只能手工记录 | M01 |
+| 客户端只支持 L1 预测 UI | 设计文档里的 L2/L3/SUPER 无法给用户测试 | M02 |
+| 赛后揭晓和领奖 UI 不完整 | 用户无法顺滑完成“结算 -> 领奖 -> 升级” | M03 |
+| 装备/外观只有资料和占位 | MVP 的外观养成和晒图素材不足 | M04 |
+| 后端仍是 in-memory POC | 刷新/并发/多人测试会丢状态，不能灰度 | M05 |
+| CloudBase 事务与唯一索引未验证 | 重复发奖、重复升级、并发扣减仍有正式风险 | M06 |
+| 真实赛事数据源未接入 | 只能跑假赛程，无法进入公开赛事节奏 | M07 |
+| 社交传播功能未实现 | v1.0 增长核心缺失 | M08-M11 |
+| 激励视频奖励未实现 | MVP 变现主入口缺失，广告发奖未校验 | M12 |
+| 自动化与 GUI 验证不足 | 只能证明局部 POC，不能证明完整 MVP | M13-M16 |
 
-已关闭缺口：
+## 5. MVP 任务看板
 
-- T05A Cocos 场景挂载：`client/assets/scenes/Main.scene` 已创建并保存；Canvas 下 `AppBootstrap`、`OnboardingRoot`、`MatchCenterRoot`、`PlayerHomeRoot` 节点和脚本挂载结构正确；Cocos Preview 运行无报错。
-- T06A 预测提交层级：`prediction.submit` 已支持 L1/L2/L3/SUPER 提交校验；重复提交、非法比分、非法事件和锁盘测试已覆盖。
-- T07A 今日赛程和 L1 预测：列表/详情 view model、L1 提交控制器、错误码文案和预测流程文档已完成；终端 typecheck 通过，Cocos Preview 真实点击待 T11 前确认。
-- T08 admin 结果录入：`admin.setMatchResult` 已支持比分、首球方、稳定特殊事件、人工复核证据和结果来源；`settlement.settleMatch/enqueue` stub 已能输出待处理预测列表。
-- T09 结算奖励：`settlement.settleMatch` 已能批量判定 submitted predictions 并生成 pending reward；`settlement.claim` 已能入账 inventory；重复结算和重复领奖已有测试。
-- T10 养成分配：`player.upgrade` 已能校验归属、属性、训练点和升级成本；成功后扣 training_point、加属性、重算 rankScore/rank，并返回晋升占位事件所需字段。
-- O04 冷启动准备：内容日历、种子用户池结构、访谈提纲和 10-20 人试玩 SOP 已覆盖；真实联系方式应放私有表格，不进仓库。
-- T11 验收材料：`docs/plans/stage-1-acceptance.md`、`ops/playtest/stage-1-test-script.md`、`ops/playtest/stage-1-feedback-log.md` 已完成，可直接支撑 10-20 人内部试玩执行和复盘。
-
-## 4. 当前任务看板
-
-| ID | 任务 | 线 | 优先级 | 状态 | 依赖 | 建议派发 |
+| ID | 任务 | 线 | 优先级 | 状态 | 目标日期 | 依赖 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T05A | Client Scene Wiring | 开发/客户端 | P0 | Done | T03/T05 | 已完成 |
-| T06A | L2/L3/SUPER Prediction Contract | 开发/后端 | P0 | Done | T01/T02/T04/O02 | 已完成 |
-| T08 | Admin Result Input + Settlement Stub | 开发/后端 | P0 | Done | T02/T04/O02 | 已完成 |
-| O04 | 冷启动内容与种子用户池 | 运营 | P1 | Done | O01/O03 | 已完成 |
-| T07A | Match Center + L1 Prediction UI | 开发/客户端 | P0 | Done | T04/T05A | 已完成 |
-| T09 | Settlement + Reward Engine | 开发/后端 | P0 | Done | T06A/T08 | 已完成 |
-| T10 | Player Growth + Resource Allocation | 开发/全链路 | P0 | Done | T09/O03 | 已完成 |
-| T12 | 最小埋点与错误日志 | 开发/观测 | P1 | Ready | T05A/T07A/T08 | 立即 |
-| T11 | 阶段 1 内部可玩验收执行 | 开发/运营 | P0 | Ready | T05A/T06A/T07A/T08/T09/T10/O04 | 指定人员后 |
-| T13 | 阶段 2 社交功能方案 | 产品/运营 | P1 | Backlog | T11/O04 | 5/13 后 |
+| M01 | Telemetry Hook Integration | 开发/观测 | P0 | Ready | 5/09 | T12 |
+| M02 | L2/L3/SUPER Client Prediction UI | 开发/客户端 | P0 | Ready | 5/10 | T06A/T07A |
+| M03 | Settlement Reveal + Reward Claim UI | 开发/客户端 | P0 | Ready | 5/10 | T09/T10 |
+| M04 | Minimal Inventory + Equipment Display | 开发/客户端 | P1 | Ready | 5/11 | O03/T10 |
+| M05 | CloudBase Persistent Store v0 | 开发/后端 | P0 | Ready | 5/13 | T02/T09/T10 |
+| M06 | CloudBase Idempotency + Transaction Tests | 开发/后端 | P0 | Ready | 5/14 | M05 |
+| M07 | Fixture Sync + Data Source Adapter | 开发/数据 | P0 | Ready | 5/15 | O02/M05 |
+| M08 | Poster MVP: Promotion + Prediction + PK | 开发/社交 | P0 | Ready | 5/18 | O03/M03/M04 |
+| M09 | Group Prediction Card + Group Rank MVP | 开发/社交 | P0 | Ready | 5/20 | M02/M05 |
+| M10 | Friend PK Simulation MVP | 开发/社交 | P1 | Ready | 5/21 | M04/M05 |
+| M11 | Leaderboard MVP | 开发/社交 | P1 | Ready | 5/22 | M05/M07 |
+| M12 | Rewarded Video Double Reward | 开发/变现 | P0 | Ready | 5/24 | M03/M06 |
+| M13 | Feature Flags + Compliance Gates | 开发/合规 | P0 | Ready | 5/24 | O01/M05/M12 |
+| M14 | MVP Automated Regression Suite | 测试 | P0 | Ready | 5/25 | M01-M13 |
+| M15 | Cocos/微信开发者工具 Full QA | 测试 | P0 | Ready | 5/27 | M14 |
+| M16 | Settlement Load Test + Disaster Drill | 测试/后端 | P0 | Ready | 5/29 | M06/M07 |
+| M17 | 100-300 人灰度与问题清零 | 运营/测试 | P0 | Ready | 5/31 | M15/M16 |
+| M18 | Launch RC Checklist | 发布 | P0 | Ready | 6/05 | M17 |
 
-## 5. 关键路径
+## 6. 推荐推进顺序
 
 ```text
-客户端线：T05A -> T07A -> T10 -> T11
-后端线：T08 -> T09 -> T10 -> T11
-运营线：O04 -> T11 -> T13
-观测线：T05A + T07A + T08 -> T12
+Wave A：5/08-5/13
+M01 -> M02 -> M03 -> M04 -> T11 内部试玩复核
+
+Wave B：5/13-5/17
+M05 -> M06 -> M07，补齐真实 CloudBase 与赛事数据基础
+
+Wave C：5/18-5/24
+M08 -> M09 -> M10 -> M11 -> M12 -> M13，补齐 MVP 传播和广告奖励
+
+Wave D：5/25-6/05
+M14 -> M15 -> M16 -> M17 -> M18，完成自动回归、GUI QA、压测、灰度、RC
 ```
 
-当前最该推进的是 T12 和 T11。T11 开始前需指定试玩主持人、观察员、后台操作员、技术值班，并补一次 Cocos Preview/微信开发者工具真实点击验证。
+## 7. MVP 完成门禁
 
-## 6. 状态规则
+MVP 只能在同时满足下列条件后标记完成：
 
-| 状态 | 含义 |
-| --- | --- |
-| Ready | 可派发 |
-| In Progress | 已派发，等待回报 |
-| Needs Review | 已回报，等待主线程验收 |
-| Blocked | 前置未完成或外部条件未满足 |
-| Done | 已验收 |
-| Backlog | 先不派发 |
+- 新用户 5 分钟内完成创建球员、查看赛程、提交至少 L1 预测。
+- L2/L3/SUPER 至少可在客户端完成表单提交，并有错误提示和锁盘态。
+- 一场比赛可完成：录结果 -> 结算 -> pending reward -> claim -> inventory -> 属性升级。
+- 重复提交、重复结算、重复领奖、并发升级均不会重复发奖或扣错资源。
+- CloudBase dev/staging 具备真实集合、索引、权限和事务验证记录。
+- 三类静态海报和群预测卡片至少有一条完整分享回流路径。
+- 激励视频完整观看才发奖，中途退出不发奖，发奖幂等。
+- 支付/通行证入口在所有环境默认关闭。
+- Cocos Preview 和微信开发者工具完成主流程手工 QA。
+- 自动回归、CloudBase smoke、结算压测、合规检查均有记录。
+- 灰度未解决 P0 为 0，P1 均有负责人和降级方案。
 
-## 7. 回报格式
+## 8. 回报格式
 
 ```markdown
 ## 任务回报
@@ -131,13 +152,4 @@
 
 ### 需要主线程决策
 - 
-```
-
-调研类任务额外补：
-
-```markdown
-### 证据与来源
-- 链接/截图/联系人/报价/官方文档：
-- 判断结论：
-- 风险：
 ```
