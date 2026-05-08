@@ -1,6 +1,6 @@
 # 阶段 1 派单速览 v2
 
-更新日期：2026-05-02
+更新日期：2026-05-08
 详细计划：`docs/stage-1-next-work-plan.md`
 总看板：`docs/project-progress-board.md`
 
@@ -9,7 +9,7 @@
 后续派单默认只带下面这段，不再复制 T00-T05/O01-O03 的长回报。
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。关键决策：模块云函数 + action；重复预测提交拒绝；选角路由后续统一接入；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线和 T06A L1/L2/L3/SUPER 预测提交合同。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
 ```
 
 ## 2. 当前任务波次
@@ -18,8 +18,7 @@
 
 | ID | 任务 | 原因 |
 | --- | --- | --- |
-| T06A | L2/L3/SUPER Prediction Contract | 后端预测层级扩展，可与客户端并行 |
-| T08 | Admin Result Input + Settlement Stub | 结算链路入口，可与 T06A 并行 |
+| T08 | Admin Result Input + Settlement Stub | T06A 已完成，下一步补结算链路入口 |
 | O04 | 冷启动内容与种子用户池 | 5/13 内部试玩需要用户来源 |
 | T07A | Match Center + L1 Prediction UI | T05A 已完成，接上今日赛程和 L1 提交 |
 
@@ -27,7 +26,7 @@
 
 | ID | 前置 | 任务 |
 | --- | --- | --- |
-| T09 | T06A + T08 | Settlement + Reward Engine |
+| T09 | T08 | Settlement + Reward Engine |
 | T10 | T09 | Player Growth + Resource Allocation |
 | T12 | T05A + T07A + T08 | 最小埋点与错误日志 |
 | T11 | T05A/T06A/T07A/T08/T09/T10/O04 | 阶段 1 内部可玩验收 |
@@ -41,25 +40,7 @@
 
 ### T06A L2/L3/SUPER Prediction Contract
 
-```text
-请完成 T06A L2/L3/SUPER Prediction Contract。
-
-上下文：shared 已有 L1/L2/L3/SUPER 的初步类型和 schema；CloudBase prediction POC 目前只支持 L1，match/mock-store 里的 VALID_LEVELS 也只有 L1。O02 决策已落地：MVP/POTM 不自动结算；稳定特殊事件优先 clean_sheet、red_card、late_goal；penalty_awarded/comeback 默认 feature flag 关闭；L1/L2 淘汰赛不含点球大战。
-
-写入范围：packages/shared/、cloudbase/functions/prediction/、cloudbase/functions/match/mock-store.js、tools/seed/、docs/api/cloud-functions.md、docs/product/prediction-rules.md。
-
-目标：让 prediction.submit POC 支持 L1/L2/L3/SUPER 的提交校验和重复提交拒绝，但不做结算。
-
-要求：
-1. 先检查 shared 中已有 PredictionPick 和 validateSubmitPredictionInput，复用或小幅修正，不要重复造一套类型。
-2. 扩展 cloudbase/functions/prediction/index.js，支持 L2/L3/SUPER pick 校验。
-3. 扩展 mock-store VALID_LEVELS 和必要常量。
-4. 保持重复提交策略：同 userId + matchId + level 直接返回 PREDICTION_DUPLICATE。
-5. 为 penalty_awarded/comeback/MVP/POTM 写清 feature flag 或关闭口径。
-6. 新增本地测试脚本，覆盖 L1/L2/L3/SUPER 成功、非法比分、非法事件、重复提交、锁盘。
-
-验收：运行新增测试脚本；运行 npm exec --yes --package=typescript -- tsc -p packages/shared/tsconfig.json --noEmit；运行 git diff --check。
-```
+已完成。提交合同已覆盖 L1/L2/L3/SUPER、重复提交拒绝、比分/outcome 一致性、默认特殊事件和 feature flag 关闭口径。T09 可以基于 `docs/product/prediction-rules.md` 和 `tools/seed/t06a-prediction-contract.test.mjs` 接结算判定。
 
 ### T08 Admin Result Input + Settlement Trigger Stub
 

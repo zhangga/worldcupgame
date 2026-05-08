@@ -1,6 +1,10 @@
 const {
+  DEFAULT_ENABLED_SPECIAL_EVENTS,
+  PREDICTION_SCORE_MAX,
+  PREDICTION_SCORE_MIN,
   VALID_LEVELS,
   VALID_OUTCOMES,
+  VALID_SPECIAL_EVENTS,
   addPrediction,
   fail,
   findDuplicatePrediction,
@@ -47,13 +51,14 @@ function submit(event, context) {
     return fail("AUTH_REQUIRED", "需要登录后继续", context);
   }
 
-  const validationError = validateL1Request(payload);
+  const validation = validateSubmitPredictionRequest(payload);
 
-  if (validationError) {
-    return fail("PREDICTION_INVALID", validationError, context);
+  if (!validation.ok) {
+    return fail("PREDICTION_INVALID", validation.message, context);
   }
 
-  const match = findMatch(payload.matchId);
+  const input = validation.value;
+  const match = findMatch(input.matchId);
 
   if (!match) {
     return fail("MATCH_NOT_FOUND", "比赛不存在", context);
@@ -66,7 +71,7 @@ function submit(event, context) {
   }
 
   const userId = userIdFromOpenId(openid);
-  const duplicate = findDuplicatePrediction(userId, payload.matchId, payload.level);
+  const duplicate = findDuplicatePrediction(userId, input.matchId, input.level);
 
   if (duplicate) {
     return fail("PREDICTION_DUPLICATE", "该比赛已提交预测", context);
@@ -74,15 +79,12 @@ function submit(event, context) {
 
   const submittedAt = toIso(now);
   const prediction = {
-    id: makePredictionId(payload.matchId, userId, payload.level),
+    id: makePredictionId(input.matchId, userId, input.level),
     userId,
-    playerId: payload.playerId,
-    matchId: payload.matchId,
-    level: payload.level,
-    pick: {
-      level: "L1",
-      outcome: payload.pick.outcome,
-    },
+    playerId: input.playerId,
+    matchId: input.matchId,
+    level: input.level,
+    pick: input.pick,
     status: "submitted",
     submittedAt,
     createdAt: submittedAt,
@@ -150,32 +152,169 @@ function getMineForMatch(event, context) {
   );
 }
 
-function validateL1Request(payload) {
+function validateSubmitPredictionRequest(payload) {
   if (!payload.matchId) {
-    return "matchId is required";
+    return validationFailure("matchId is required");
   }
 
   if (!payload.playerId) {
-    return "playerId is required";
+    return validationFailure("playerId is required");
   }
 
   if (!VALID_LEVELS.has(payload.level)) {
-    return "T04 POC only supports level L1";
+    return validationFailure("level must be L1, L2, L3, or SUPER");
   }
 
-  if (!payload.pick || payload.pick.level !== "L1") {
-    return "pick.level must be L1";
+  const level = payload.level;
+  const pick = payload.pick;
+
+  if (!isRecord(pick)) {
+    return validationFailure("pick must be an object");
   }
 
-  if (!VALID_OUTCOMES.has(payload.pick.outcome)) {
-    return "pick.outcome must be home_win, draw, or away_win";
+  if (pick.level !== level) {
+    return validationFailure("pick.level must match level");
   }
 
-  return "";
+  if (!VALID_OUTCOMES.has(pick.outcome)) {
+    return validationFailure("pick.outcome must be home_win, draw, or away_win");
+  }
+
+  if (level === "L1") {
+    return validationSuccess({
+      matchId: payload.matchId,
+      playerId: payload.playerId,
+      level,
+      pick: {
+        level,
+        outcome: pick.outcome,
+      },
+    });
+  }
+
+  const homeScore = readScore(pick.homeScore, "pick.homeScore");
+
+  if (!homeScore.ok) {
+    return homeScore;
+  }
+
+  const awayScore = readScore(pick.awayScore, "pick.awayScore");
+
+  if (!awayScore.ok) {
+    return awayScore;
+  }
+
+  const outcomeFromScore = getOutcomeFromScore(
+    homeScore.value,
+    awayScore.value,
+  );
+
+  if (outcomeFromScore !== pick.outcome) {
+    return validationFailure("pick.outcome must match homeScore and awayScore");
+  }
+
+  if (level === "L2") {
+    return validationSuccess({
+      matchId: payload.matchId,
+      playerId: payload.playerId,
+      level,
+      pick: {
+        level,
+        outcome: pick.outcome,
+        homeScore: homeScore.value,
+        awayScore: awayScore.value,
+      },
+    });
+  }
+
+  const specialEvent = readSpecialEvent(pick.specialEvent);
+
+  if (!specialEvent.ok) {
+    return specialEvent;
+  }
+
+  const normalizedPick = {
+    level,
+    outcome: pick.outcome,
+    homeScore: homeScore.value,
+    awayScore: awayScore.value,
+    specialEvent: specialEvent.value,
+  };
+
+  if (
+    level === "SUPER" &&
+    typeof pick.confidenceTag === "string" &&
+    pick.confidenceTag.trim().length > 0
+  ) {
+    normalizedPick.confidenceTag = pick.confidenceTag.trim();
+  }
+
+  return validationSuccess({
+    matchId: payload.matchId,
+    playerId: payload.playerId,
+    level,
+    pick: normalizedPick,
+  });
+}
+
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function readScore(value, fieldName) {
+  if (
+    typeof value !== "number" ||
+    !Number.isInteger(value) ||
+    value < PREDICTION_SCORE_MIN ||
+    value > PREDICTION_SCORE_MAX
+  ) {
+    return validationFailure(
+      `${fieldName} must be ${PREDICTION_SCORE_MIN}-${PREDICTION_SCORE_MAX}`,
+    );
+  }
+
+  return validationSuccess(value);
+}
+
+function readSpecialEvent(value) {
+  if (!VALID_SPECIAL_EVENTS.has(value)) {
+    return validationFailure("pick.specialEvent is invalid");
+  }
+
+  if (!DEFAULT_ENABLED_SPECIAL_EVENTS.has(value)) {
+    return validationFailure(`${value} is disabled by feature flag`);
+  }
+
+  return validationSuccess(value);
+}
+
+function getOutcomeFromScore(homeScore, awayScore) {
+  if (homeScore > awayScore) {
+    return "home_win";
+  }
+
+  if (awayScore > homeScore) {
+    return "away_win";
+  }
+
+  return "draw";
+}
+
+function validationSuccess(value) {
+  return {
+    ok: true,
+    value,
+  };
+}
+
+function validationFailure(message) {
+  return {
+    ok: false,
+    message,
+  };
 }
 
 exports.main = main;
 exports.submit = submit;
 exports.listMine = listMine;
 exports.getMineForMatch = getMineForMatch;
-

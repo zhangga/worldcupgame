@@ -1,6 +1,6 @@
 # 阶段 1 主循环 MVP 任务计划 v2
 
-更新日期：2026-05-02
+更新日期：2026-05-08
 阶段窗口：2026-05-01 至 2026-05-13
 目标：完成内部可玩的预测-结算-养成闭环
 
@@ -12,12 +12,12 @@
 - O01：合规与支付口径，支付/通行证默认关闭。
 - O02：数据源与结算口径，MVP/POTM 不自动结算。
 - O03：首包/分包/占位资产与外包试稿口径。
+- T05A：客户端场景接线、统一 ApiClient/AppStore/AppRouter、Cocos Preview 验证完成。
+- T06A：L1/L2/L3/SUPER 预测提交合同、重复提交拒绝、事件 feature flag 口径和本地契约测试完成。
 
 仍未完成：
 
-- 客户端统一路由和共享 ApiClient 接入。
 - L1 客户端预测 UI。
-- L2/L3/SUPER 云函数提交 POC。
 - admin 假结果录入。
 - settlement/reward/inventory 入账。
 - 训练点分配、属性升级、段位变化。
@@ -26,7 +26,7 @@
 ## 2. 已完成上下文压缩
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。关键决策：模块云函数 + action；重复预测提交拒绝；选角路由后续统一接入；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
+项目：夏日足球杯。阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。阶段 1 已完成 T05A 客户端场景接线和 T06A L1/L2/L3/SUPER 预测提交合同。关键决策：模块云函数 + action；重复预测提交拒绝；支付/通行证默认关闭；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；美术首包/分包口径已定。
 ```
 
 ## 3. 派发顺序
@@ -35,7 +35,6 @@
 
 | ID | 任务 | 目标 |
 | --- | --- | --- |
-| T06A | L2/L3/SUPER Prediction Contract | 让 prediction POC 支持 L2/L3/SUPER 提交 |
 | T08 | Admin Result Input + Settlement Stub | 支持假比赛结果录入和 settlement 入口 |
 | O04 | 冷启动内容与种子用户池 | 为 5/13 内部试玩准备用户和内容 |
 | T07A | Match Center + L1 Prediction UI | T05A 已完成后，接上今日赛程和 L1 预测 UI |
@@ -44,7 +43,7 @@
 
 | ID | 前置 | 目标 |
 | --- | --- | --- |
-| T09 | T06A + T08 | 预测判定、奖励计算、幂等结算、领奖 |
+| T09 | T08 | 预测判定、奖励计算、幂等结算、领奖 |
 | T12 | T05A + T07A + T08 | 最小埋点和错误日志 |
 
 ### Wave 3：闭环和验收
@@ -74,7 +73,7 @@
 
 ### T06A L2/L3/SUPER Prediction Contract
 
-状态：Ready
+状态：Done
 优先级：P0
 写入范围：`packages/shared/`、`cloudbase/functions/prediction/`、`cloudbase/functions/match/mock-store.js`、`tools/seed/`、`docs/api/cloud-functions.md`、`docs/product/prediction-rules.md`
 
@@ -86,6 +85,14 @@
 - 非法比分、非法事件、重复提交、锁盘测试通过。
 - MVP/POTM 默认关闭，penalty_awarded/comeback 默认 feature flag 关闭。
 - shared typecheck 通过。
+
+完成记录：
+
+- `prediction.submit` POC 已支持 L1/L2/L3/SUPER 提交校验和写入。
+- 同一 `userId + matchId + level` 重复提交返回 `PREDICTION_DUPLICATE`。
+- L2/L3/SUPER 校验比分范围和 `outcome` 一致性。
+- 默认开放 `clean_sheet`、`red_card`、`late_goal`；`penalty_awarded`、`comeback`、`no_special_event` 默认 feature flag 关闭；MVP/POTM 不进合法事件口径。
+- 验收已覆盖 `tools/seed/t06a-prediction-contract.test.mjs`、shared typecheck、`git diff --check` 和旧 T04 smoke。
 
 ### T08 Admin Result Input + Settlement Stub
 
@@ -137,7 +144,7 @@
 
 状态：Blocked
 优先级：P0
-依赖：T06A、T08
+依赖：T08（T06A 已完成）
 写入范围：`packages/shared/src/rules/`、`cloudbase/functions/settlement/`、`tools/seed/`、`docs/architecture/settlement.md`
 
 目标：实现预测判定、奖励计算、幂等结算和 pending rewards 领取 POC。

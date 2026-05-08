@@ -3,7 +3,27 @@ const path = require("path");
 
 const DEFAULT_TIMEZONE = "Asia/Shanghai";
 const VALID_OUTCOMES = new Set(["home_win", "draw", "away_win"]);
-const VALID_LEVELS = new Set(["L1"]);
+const VALID_LEVELS = new Set(["L1", "L2", "L3", "SUPER"]);
+const VALID_SPECIAL_EVENTS = new Set([
+  "clean_sheet",
+  "comeback",
+  "penalty_awarded",
+  "red_card",
+  "late_goal",
+  "no_special_event",
+]);
+const DEFAULT_ENABLED_SPECIAL_EVENTS = new Set([
+  "clean_sheet",
+  "red_card",
+  "late_goal",
+]);
+const FEATURE_FLAGGED_SPECIAL_EVENTS = new Set([
+  "comeback",
+  "penalty_awarded",
+  "no_special_event",
+]);
+const PREDICTION_SCORE_MIN = 0;
+const PREDICTION_SCORE_MAX = 20;
 
 const seedPath = path.resolve(__dirname, "../../../tools/seed/mock-matches.json");
 
@@ -15,11 +35,13 @@ function loadSeedMatches() {
 const state = {
   matches: loadSeedMatches(),
   predictions: [],
+  settlementJobs: [],
 };
 
 function resetMockStore() {
   state.matches = loadSeedMatches();
   state.predictions = [];
+  state.settlementJobs = [];
 }
 
 function getAction(event) {
@@ -129,6 +151,10 @@ function listPredictionsForUser(userId, matchId) {
   );
 }
 
+function listPredictionsForMatch(matchId) {
+  return state.predictions.filter((prediction) => prediction.matchId === matchId);
+}
+
 function addPrediction(prediction) {
   state.predictions = [...state.predictions, prediction];
 }
@@ -146,22 +172,65 @@ function isLocked(match, now) {
   return now.getTime() >= new Date(match.lockAt).getTime();
 }
 
+function isAdminRequest(event, context) {
+  const payload = getPayload(event);
+  return (
+    payload.__mockAdmin === true ||
+    context?.ADMIN === true ||
+    context?.admin === true ||
+    context?.role === "admin"
+  );
+}
+
+function isSystemRequest(event, context) {
+  const payload = getPayload(event);
+  return (
+    payload.__mockSystem === true ||
+    context?.SYSTEM === true ||
+    context?.system === true ||
+    context?.role === "system"
+  );
+}
+
+function makeSettlementJobId(matchId) {
+  return `settlement_job_${matchId}`;
+}
+
+function findSettlementJob(matchId) {
+  return state.settlementJobs.find((job) => job.matchId === matchId);
+}
+
+function addSettlementJob(job) {
+  state.settlementJobs = [...state.settlementJobs, job];
+}
+
 module.exports = {
   DEFAULT_TIMEZONE,
+  DEFAULT_ENABLED_SPECIAL_EVENTS,
+  FEATURE_FLAGGED_SPECIAL_EVENTS,
   VALID_LEVELS,
   VALID_OUTCOMES,
+  VALID_SPECIAL_EVENTS,
+  PREDICTION_SCORE_MAX,
+  PREDICTION_SCORE_MIN,
   addPrediction,
   fail,
   findDuplicatePrediction,
   findMatch,
+  findSettlementJob,
+  addSettlementJob,
   getAction,
   getDateKey,
   getPayload,
   getServerNow,
+  isAdminRequest,
   isLocked,
+  isSystemRequest,
   listMatchesByDate,
+  listPredictionsForMatch,
   listPredictionsForUser,
   makePredictionId,
+  makeSettlementJobId,
   ok,
   resetMockStore,
   resolveOpenId,
@@ -169,4 +238,3 @@ module.exports = {
   toIso,
   userIdFromOpenId,
 };
-

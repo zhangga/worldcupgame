@@ -417,9 +417,9 @@ type MatchGetDetailResponse = {
 
 ## 6. prediction
 
-### T04 POC 状态
+### T06A POC 状态
 
-T04 已在 `cloudbase/functions/prediction/index.js` 提供本地可运行 POC。当前只实现 L1 胜平负提交，不实现 L2/L3/SUPER，不做结算。
+T06A 已在 `cloudbase/functions/prediction/index.js` 扩展本地可运行 POC。当前支持 L1/L2/L3/SUPER 提交校验、服务端锁盘判断和重复提交拒绝；仍不做结算、不查询真实 `players` 集合。
 
 本地 POC 可传：
 
@@ -434,6 +434,27 @@ T04 已在 `cloudbase/functions/prediction/index.js` 提供本地可运行 POC�
   pick: {
     level: "L1",
     outcome: "home_win"
+  }
+}
+```
+
+L2/L3/SUPER 示例：
+
+```ts
+{
+  __mockOpenid: "openid_t06a_user",
+  __mockNow: "2026-04-28T02:00:00.000Z",
+  action: "submit",
+  matchId: "match_mock_001",
+  playerId: "player_t06a_user",
+  level: "SUPER",
+  pick: {
+    level: "SUPER",
+    outcome: "away_win",
+    homeScore: 0,
+    awayScore: 2,
+    specialEvent: "late_goal",
+    confidenceTag: "last_10_minutes"
   }
 }
 ```
@@ -501,6 +522,11 @@ type PredictionSubmitResponse = {
 - `matchId` 必须存在。
 - 服务端当前时间必须早于 `match.lockAt`。
 - `pick.level` 必须与 `level` 一致。
+- L2/L3/SUPER 的 `homeScore`、`awayScore` 必须是 0-20 的整数。
+- L2/L3/SUPER 的 `outcome` 必须与比分一致。
+- L3/SUPER 默认只接受 `clean_sheet`、`red_card`、`late_goal`。
+- `penalty_awarded`、`comeback`、`no_special_event` 保留在 shared union 中，但默认 feature flag 关闭，提交时返回 `PREDICTION_INVALID`。
+- MVP/POTM 不进入 v1.0 自动结算，也不属于 T06A `specialEvent` 合法值。
 - 同一 `userId + matchId + level` 只能提交一次。
 
 错误：
@@ -513,12 +539,10 @@ type PredictionSubmitResponse = {
 - `PREDICTION_DUPLICATE`
 - `REQUEST_INVALID`
 
-T04 POC 限定：
+T06A POC 限定：
 
-- 只接受 `level = "L1"`。
-- `pick` 只接受 `{ level: "L1", outcome: "home_win" | "draw" | "away_win" }`。
-- L2/L3/SUPER 在 POC 中返回 `PREDICTION_INVALID`，后续阶段 1 再补。
 - 暂不查询真实 `players` 集合，只校验 `playerId` 非空并写入预测记录；正式实现必须校验 `playerId` 属于当前用户。
+- 只做提交合同，不做预测判定、奖励结算或事件真实性校验。
 
 ### prediction.listMine
 
@@ -719,7 +743,30 @@ T04 POC passed
 
 - `match.getToday` 能读取 2026-04-28 的 4 场假比赛。
 - 未锁盘比赛可提交 L1 预测。
+- T06A 扩展后，旧 smoke 也确认 L2 可提交。
 - 同一用户同一比赛同一层级重复提交返回 `PREDICTION_DUPLICATE`。
 - 已锁盘比赛返回 `MATCH_LOCKED`。
-- 非 L1 层级返回 `PREDICTION_INVALID`。
 - 不存在比赛返回 `MATCH_NOT_FOUND`。
+
+## 10. T06A 本地验收
+
+从仓库根目录运行：
+
+```bash
+node tools/seed/t06a-prediction-contract.test.mjs
+```
+
+预期输出：
+
+```text
+T06A prediction contract passed
+```
+
+该脚本覆盖：
+
+- L1/L2/L3/SUPER 成功提交。
+- 非法比分和非法事件返回 `PREDICTION_INVALID`。
+- `penalty_awarded` 默认 feature flag 关闭。
+- MVP/POTM 类事件不属于合法 `specialEvent`。
+- 同一用户同一比赛同一层级重复提交返回 `PREDICTION_DUPLICATE`。
+- 已锁盘比赛返回 `MATCH_LOCKED`。

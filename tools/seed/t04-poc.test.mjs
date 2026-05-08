@@ -100,7 +100,7 @@ const locked = await predictionFunction.main(
 assert.equal(locked.ok, false);
 assert.equal(locked.errorCode, "MATCH_LOCKED");
 
-const unsupportedLevel = await predictionFunction.main(
+const l2Submit = await predictionFunction.main(
   {
     ...baseEvent,
     action: "submit",
@@ -117,8 +117,14 @@ const unsupportedLevel = await predictionFunction.main(
   mockContext,
 );
 
-assert.equal(unsupportedLevel.ok, false);
-assert.equal(unsupportedLevel.errorCode, "PREDICTION_INVALID");
+assert.equal(l2Submit.ok, true);
+assert.equal(l2Submit.data.prediction.level, "L2");
+assert.deepEqual(l2Submit.data.prediction.pick, {
+  level: "L2",
+  outcome: "home_win",
+  homeScore: 2,
+  awayScore: 1,
+});
 
 const missingMatch = await predictionFunction.main(
   {
@@ -147,6 +153,6 @@ const mine = await predictionFunction.main(
 );
 
 assert.equal(mine.ok, true);
-assert.equal(mine.data.predictions.length, 1);
+assert.equal(mine.data.predictions.length, 2);
 
 console.log("T04 POC passed");

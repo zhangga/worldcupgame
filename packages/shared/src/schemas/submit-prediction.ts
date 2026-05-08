@@ -1,6 +1,9 @@
 import {
+  DEFAULT_ENABLED_PREDICTION_SPECIAL_EVENTS,
   MATCH_OUTCOMES,
   PREDICTION_LEVELS,
+  PREDICTION_SCORE_MAX,
+  PREDICTION_SCORE_MIN,
   PREDICTION_SPECIAL_EVENTS,
   type MatchOutcome,
   type PredictionLevel,
@@ -26,10 +29,17 @@ export interface SubmitPredictionInput {
   pick: PredictionPick;
 }
 
+export interface SubmitPredictionValidationOptions {
+  enabledSpecialEvents?: readonly PredictionSpecialEvent[];
+}
+
 export function validateSubmitPredictionInput(
   input: unknown,
+  options: SubmitPredictionValidationOptions = {},
 ): ValidationResult<SubmitPredictionInput> {
   const issues: ValidationIssue[] = [];
+  const enabledSpecialEvents =
+    options.enabledSpecialEvents ?? DEFAULT_ENABLED_PREDICTION_SPECIAL_EVENTS;
 
   if (!isRecord(input)) {
     return failure([
@@ -48,7 +58,7 @@ export function validateSubmitPredictionInput(
   }
 
   const level = isOneOf(rawLevel, PREDICTION_LEVELS) ? rawLevel : "L1";
-  const pick = validatePick(input.pick, level, issues);
+  const pick = validatePick(input.pick, level, issues, enabledSpecialEvents);
 
   return issues.length > 0
     ? failure(issues)
@@ -77,6 +87,7 @@ function validatePick(
   value: unknown,
   level: PredictionLevel,
   issues: ValidationIssue[],
+  enabledSpecialEvents: readonly PredictionSpecialEvent[],
 ): PredictionPick {
   if (!isRecord(value)) {
     issues.push(issue("pick", "PREDICTION_INVALID", "pick must be an object"));
@@ -103,6 +114,7 @@ function validatePick(
 
   const homeScore = readScore(value.homeScore, "pick.homeScore", issues);
   const awayScore = readScore(value.awayScore, "pick.awayScore", issues);
+  validateOutcomeMatchesScore(outcome, homeScore, awayScore, issues);
 
   if (level === "L2") {
     return {
@@ -113,7 +125,11 @@ function validatePick(
     };
   }
 
-  const specialEvent = readSpecialEvent(value.specialEvent, issues);
+  const specialEvent = readSpecialEvent(
+    value.specialEvent,
+    enabledSpecialEvents,
+    issues,
+  );
 
   if (level === "L3") {
     return {
@@ -159,6 +175,7 @@ function readOutcome(
 
 function readSpecialEvent(
   value: unknown,
+  enabledSpecialEvents: readonly PredictionSpecialEvent[],
   issues: ValidationIssue[],
 ): PredictionSpecialEvent {
   if (!isOneOf(value, PREDICTION_SPECIAL_EVENTS)) {
@@ -172,6 +189,16 @@ function readSpecialEvent(
     return "no_special_event";
   }
 
+  if (!enabledSpecialEvents.includes(value)) {
+    issues.push(
+      issue(
+        "pick.specialEvent",
+        "PREDICTION_INVALID",
+        `${value} is disabled by feature flag`,
+      ),
+    );
+  }
+
   return value;
 }
 
@@ -180,10 +207,48 @@ function readScore(
   path: string,
   issues: ValidationIssue[],
 ): number {
-  if (!isIntegerInRange(value, 0, 20)) {
-    issues.push(issue(path, "PREDICTION_INVALID", `${path} must be 0-20`));
+  if (!isIntegerInRange(value, PREDICTION_SCORE_MIN, PREDICTION_SCORE_MAX)) {
+    issues.push(
+      issue(
+        path,
+        "PREDICTION_INVALID",
+        `${path} must be ${PREDICTION_SCORE_MIN}-${PREDICTION_SCORE_MAX}`,
+      ),
+    );
     return 0;
   }
 
   return value;
+}
+
+function validateOutcomeMatchesScore(
+  outcome: MatchOutcome,
+  homeScore: number,
+  awayScore: number,
+  issues: ValidationIssue[],
+): void {
+  if (getOutcomeFromScore(homeScore, awayScore) !== outcome) {
+    issues.push(
+      issue(
+        "pick.outcome",
+        "PREDICTION_INVALID",
+        "outcome must match homeScore and awayScore",
+      ),
+    );
+  }
+}
+
+function getOutcomeFromScore(
+  homeScore: number,
+  awayScore: number,
+): MatchOutcome {
+  if (homeScore > awayScore) {
+    return "home_win";
+  }
+
+  if (awayScore > homeScore) {
+    return "away_win";
+  }
+
+  return "draw";
 }
