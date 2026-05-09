@@ -1,0 +1,121 @@
+{
+  "version": "m05-persistent-store-v0",
+  "updatedAt": "2026-05-09",
+  "notes": [
+    "This is an operator checklist for CloudBase dev/staging index setup.",
+    "Business id is written to both _id and id by the M05 CloudBase store where possible.",
+    "Create unique indexes before running the cloudbase smoke script."
+  ],
+  "collections": [
+    {
+      "name": "matches",
+      "indexes": [
+        {
+          "name": "idx_matches_kickoffAt",
+          "fields": ["kickoffAt"],
+          "unique": false
+        },
+        {
+          "name": "idx_matches_status_kickoffAt",
+          "fields": ["status", "kickoffAt"],
+          "unique": false
+        },
+        {
+          "name": "idx_matches_source_provider_sourceMatchId",
+          "fields": ["source.provider", "source.sourceMatchId"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "players",
+      "indexes": [
+        {
+          "name": "uniq_players_userId",
+          "fields": ["userId"],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "inventories",
+      "indexes": [
+        {
+          "name": "uniq_inventories_userId",
+          "fields": ["userId"],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "predictions",
+      "indexes": [
+        {
+          "name": "uniq_predictions_user_match_level",
+          "fields": ["userId", "matchId", "level"],
+          "unique": true
+        },
+        {
+          "name": "idx_predictions_match_level",
+          "fields": ["matchId", "level"],
+          "unique": false
+        },
+        {
+          "name": "idx_predictions_user_submittedAt",
+          "fields": ["userId", "submittedAt"],
+          "unique": false
+        },
+        {
+          "name": "idx_predictions_status_match",
+          "fields": ["status", "matchId"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "settlements",
+      "indexes": [
+        {
+          "name": "uniq_settlements_idempotencyKey",
+          "fields": ["idempotencyKey"],
+          "unique": true
+        },
+        {
+          "name": "uniq_settlements_predictionId",
+          "fields": ["predictionId"],
+          "unique": true
+        },
+        {
+          "name": "idx_settlements_match_status",
+          "fields": ["matchId", "status"],
+          "unique": false
+        },
+        {
+          "name": "idx_settlements_user_settledAt",
+          "fields": ["userId", "settledAt"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "rewards",
+      "indexes": [
+        {
+          "name": "uniq_rewards_source_user",
+          "fields": ["sourceType", "sourceId", "userId"],
+          "unique": true
+        },
+        {
+          "name": "idx_rewards_user_status",
+          "fields": ["userId", "status"],
+          "unique": false
+        },
+        {
+          "name": "idx_rewards_expiresAt",
+          "fields": ["expiresAt"],
+          "unique": false
+        }
+      ]
+    }
+  ]
+}

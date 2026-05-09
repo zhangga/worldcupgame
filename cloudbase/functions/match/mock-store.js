@@ -36,12 +36,20 @@ const state = {
   matches: loadSeedMatches(),
   predictions: [],
   settlementJobs: [],
+  settlements: [],
+  rewards: [],
+  players: [],
+  inventories: [],
 };
 
 function resetMockStore() {
   state.matches = loadSeedMatches();
   state.predictions = [];
   state.settlementJobs = [];
+  state.settlements = [];
+  state.rewards = [];
+  state.players = [];
+  state.inventories = [];
 }
 
 function getAction(event) {

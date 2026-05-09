@@ -5,10 +5,11 @@ const {
   getServerNow,
   ok,
   resolveOpenId,
-  state,
   toIso,
   userIdFromOpenId,
 } = require("../match/mock-store");
+const { createStore } = require("../_shared/store");
+const { ensureInventoryBalances } = require("../_shared/inventory");
 const {
   PLAYER_ATTRIBUTE_MAX,
   PLAYER_ATTRIBUTE_NAMES,
@@ -33,7 +34,7 @@ async function main(event = {}, context = {}) {
   );
 }
 
-function upgrade(event, context) {
+async function upgrade(event, context) {
   const payload = getPayload(event);
   const openid = resolveOpenId(event, context);
 
@@ -49,16 +50,36 @@ function upgrade(event, context) {
 
   const input = validation.value;
   const userId = userIdFromOpenId(openid);
-  const player = findPlayer(userId, input.playerId);
+  const upgradedAt = toIso(getServerNow(event));
+  const upgradeResult = await createStore(event, context).upgradePlayer({
+    userId,
+    playerId: input.playerId,
+    applyUpgrade: ({ player, inventory }) =>
+      buildUpgradeResult({
+        player,
+        inventory,
+        input,
+        upgradedAt,
+      }),
+  });
 
-  if (!player) {
-    return fail("PLAYER_NOT_FOUND", "球员不存在", context);
+  if (!upgradeResult.ok) {
+    return fail(upgradeResult.errorCode, upgradeResult.message, context);
   }
 
-  const inventory = findInventory(userId);
+  return ok(
+    upgradeResult.data,
+    context,
+  );
+}
+
+function buildUpgradeResult({ player, inventory, input, upgradedAt }) {
+  if (!player) {
+    return validationFailure("PLAYER_NOT_FOUND", "球员不存在");
+  }
 
   if (!inventory) {
-    return fail("INVENTORY_NOT_FOUND", "库存不存在", context);
+    return validationFailure("INVENTORY_NOT_FOUND", "库存不存在");
   }
 
   ensureInventoryBalances(inventory);
@@ -67,7 +88,7 @@ function upgrade(event, context) {
   const nextValue = currentValue + input.levels;
 
   if (nextValue > PLAYER_ATTRIBUTE_MAX) {
-    return fail("ATTRIBUTE_INVALID", "属性已达到上限", context);
+    return validationFailure("ATTRIBUTE_INVALID", "属性已达到上限");
   }
 
   const cost = getAttributeUpgradeCost(currentValue, input.levels);
@@ -75,10 +96,9 @@ function upgrade(event, context) {
     inventory.balances[cost.resourceType] || 0;
 
   if (availableTrainingPoints < cost.amount) {
-    return fail("INSUFFICIENT_RESOURCE", "训练点不足", context);
+    return validationFailure("INSUFFICIENT_RESOURCE", "训练点不足");
   }
 
-  const upgradedAt = toIso(getServerNow(event));
   const oldAttributes = {
     ...player.attributes,
   };
@@ -105,8 +125,11 @@ function upgrade(event, context) {
     (player.totalTrainingPointsSpent || 0) + cost.amount;
   player.updatedAt = upgradedAt;
 
-  return ok(
-    {
+  return {
+    ok: true,
+    player,
+    inventory,
+    data: {
       player,
       inventory,
       oldRank,
@@ -118,8 +141,7 @@ function upgrade(event, context) {
       spentTrainingPoints: cost.amount,
       promoted: oldRank !== newRank,
     },
-    context,
-  );
+  };
 }
 
 function validateUpgradeInput(payload) {
@@ -159,40 +181,6 @@ function validateUpgradeInput(payload) {
       levels,
     },
   };
-}
-
-function findPlayer(userId, playerId) {
-  return ensurePlayerState().players.find(
-    (player) => player.id === playerId && player.userId === userId,
-  );
-}
-
-function findInventory(userId) {
-  return ensurePlayerState().inventories.find(
-    (inventory) => inventory.userId === userId,
-  );
-}
-
-function ensurePlayerState() {
-  if (!Array.isArray(state.players)) {
-    state.players = [];
-  }
-
-  if (!Array.isArray(state.inventories)) {
-    state.inventories = [];
-  }
-
-  return state;
-}
-
-function ensureInventoryBalances(inventory) {
-  if (!inventory.balances || typeof inventory.balances !== "object") {
-    inventory.balances = {};
-  }
-
-  if (typeof inventory.balances.training_point !== "number") {
-    inventory.balances.training_point = 0;
-  }
 }
 
 function getAttributeUpgradeCost(currentValue, levels) {

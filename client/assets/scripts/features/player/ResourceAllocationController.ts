@@ -12,6 +12,10 @@ import {
   toResourceAllocationViewModel,
   type PlayerUpgradeResultViewModel,
 } from "./ResourceAllocationViewModel";
+import {
+  trackAttributeUpgraded,
+  type PlayerTelemetryTracker,
+} from "./PlayerTelemetry";
 
 const { ccclass, property } = _decorator;
 
@@ -24,6 +28,7 @@ export interface ResourceAllocationRuntime {
   api: ApiClient;
   onUpdated?: (payload: PlayerUpgradeResponse) => void;
   onPromotionEvent?: (payload: PlayerUpgradeResultViewModel) => void;
+  telemetry?: PlayerTelemetryTracker;
 }
 
 export interface ResourceAllocationState {
@@ -50,6 +55,8 @@ export class ResourceAllocationController extends Component {
     | ((payload: PlayerUpgradeResultViewModel) => void)
     | null = null;
 
+  private telemetry: PlayerTelemetryTracker | undefined;
+
   private state: ResourceAllocationState = {};
 
   private busy = false;
@@ -62,6 +69,7 @@ export class ResourceAllocationController extends Component {
     this.api = runtime.api;
     this.onUpdated = runtime.onUpdated ?? null;
     this.onPromotionEvent = runtime.onPromotionEvent ?? null;
+    this.telemetry = runtime.telemetry;
   }
 
   public setState(state: ResourceAllocationState): void {
@@ -136,6 +144,12 @@ export class ResourceAllocationController extends Component {
     const resultViewModel = toPlayerUpgradeResultViewModel(response.data);
     this.resultMessage = formatUpgradeResult(resultViewModel);
     this.errorMessage = "";
+    void trackAttributeUpgraded(
+      response.data,
+      attribute,
+      response.requestId,
+      this.telemetry,
+    );
     this.onUpdated?.(response.data);
 
     if (resultViewModel.promoted) {

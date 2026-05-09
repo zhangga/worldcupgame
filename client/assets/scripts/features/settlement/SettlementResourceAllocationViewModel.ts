@@ -32,5 +32,5 @@ export function toSettlementResourceAllocationViewModel(
 function isSettlementClaimResponse(
   input?: InventoryDto | SettlementClaimResponse,
 ): input is SettlementClaimResponse {
-  return Boolean(input && "settlement" in input && "inventory" in input);
+  return Boolean(input && "reward" in input && "inventory" in input);
 }

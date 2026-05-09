@@ -11,6 +11,9 @@
 - 关键写入必须走云函数，客户端只能读取经过权限允许的公开或本人数据。
 - 服务端锁盘时间：`lockAt = kickoffAt - 15min`。最终判断以服务端当前时间和 `matches.lockAt` 为准。
 - 索引字段命名按业务字段记录，实际 CloudBase 控制台配置时按同名字段创建。
+- M05 持久化实现通过 `cloudbase/functions/_shared/store.js` 抽象 store；本地 `__mock*` 默认走 memory store，dev/staging 可用 `M05_STORE_MODE=cloudbase` 或事件 `__store: "cloudbase"` 走 CloudBase 集合。
+- M05 CloudBase store 创建文档时尽量让业务 `id` 与 `_id` 相同，便于 smoke 脚本重复清理和人工排查；已有历史数据只要求业务 `id` 可查询。
+- M05 索引验收清单见 `cloudbase/database/m05-indexes.json`，先在 dev/staging 创建唯一索引，再运行 CloudBase smoke。
 
 ## 2. 权限总览
 
@@ -255,3 +258,4 @@
 - 数据源字段映射和外部比赛 ID 唯一性：等待 O02。
 - `rank_score` 是否保留为库存余额或仅作为 Player 字段：等待 T09 数值设计。
 - 是否需要单独 `teams` 集合：阶段 1 非关键路径，等待社交任务。
+- M06 需要补充重复提交、重复结算、重复领奖和并发升级的 CloudBase 事务/唯一索引实测记录；M05 只提供事务调用边界和 smoke 链路。

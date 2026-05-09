@@ -80,6 +80,27 @@ unique(userId, matchId, level)
 
 同一用户对同一比赛同一预测层级重复提交，返回 `PREDICTION_DUPLICATE`。后续如产品需要赛前改预测，可新增 `prediction.update`，不要改变 `prediction.submit` 的语义。
 
+### 1.6 M05 持久化 store 模式
+
+M05 已把核心 POC 的直接内存读写抽象为 `cloudbase/functions/_shared/store.js`：
+
+- 本地 `__mockOpenid`、`__mockNow` 和现有 POC 测试默认使用 `memory` store。
+- dev/staging 可设置 `M05_STORE_MODE=cloudbase` 或 `CLOUDBASE_STORE=cloudbase`，也可在 smoke 事件里传 `__store: "cloudbase"`。
+- CloudBase store 使用真实 `matches`、`predictions`、`settlements`、`rewards`、`players`、`inventories` 集合。
+- `prediction.submit`、`settlement.settleMatch`、`settlement.claim`、`player.upgrade` 不再直接依赖内存状态。
+
+CloudBase smoke：
+
+```bash
+# 本地 dry-run，验证脚本与函数链路
+node cloudbase/functions/m05-cloudbase-smoke.test.mjs
+
+# dev/staging，需先安装/内置 @cloudbase/node-sdk 或 wx-server-sdk，并创建索引
+M05_STORE_MODE=cloudbase TCB_ENV=<dev-or-staging-env> node cloudbase/functions/m05-cloudbase-smoke.test.mjs
+```
+
+索引清单：`cloudbase/database/m05-indexes.json`。
+
 ## 2. 错误码
 
 | 错误码 | 使用场景 |
@@ -296,11 +317,14 @@ type PlayerUpgradeRequest = {
 type PlayerUpgradeResponse = {
   player: Player
   inventory: Inventory
-  spent: {
-    resourceType: "training_point"
-    amount: number
-  }
-  rankChanged: boolean
+  oldRank: string
+  newRank: string
+  oldRankScore: number
+  newRankScore: number
+  oldAttributes: Player["attributes"]
+  newAttributes: Player["attributes"]
+  spentTrainingPoints: number
+  promoted: boolean
 }
 ```
 
@@ -418,9 +442,9 @@ type MatchGetDetailResponse = {
 
 ## 6. prediction
 
-### T06A POC 状态
+### T06A/M05 POC 状态
 
-T06A 已在 `cloudbase/functions/prediction/index.js` 扩展本地可运行 POC。当前支持 L1/L2/L3/SUPER 提交校验、服务端锁盘判断和重复提交拒绝；仍不做结算、不查询真实 `players` 集合。
+T06A 已在 `cloudbase/functions/prediction/index.js` 扩展本地可运行 POC。M05 后，提交逻辑通过 store 读取 `matches`、写入 `predictions`：本地 memory store 继续兼容旧脚本；CloudBase store 会额外查询 `players` 校验 `playerId` 属于当前用户。
 
 本地 POC 可传：
 
@@ -540,9 +564,10 @@ type PredictionSubmitResponse = {
 - `PREDICTION_DUPLICATE`
 - `REQUEST_INVALID`
 
-T06A POC 限定：
+M05 限定：
 
-- 暂不查询真实 `players` 集合，只校验 `playerId` 非空并写入预测记录；正式实现必须校验 `playerId` 属于当前用户。
+- 本地 memory store 仍只校验 `playerId` 非空，避免破坏历史 POC 脚本。
+- CloudBase store 查询真实 `players` 集合，`playerId` 不属于当前用户时返回 `PLAYER_NOT_FOUND`。
 - 只做提交合同，不做预测判定、奖励结算或事件真实性校验。
 
 ### prediction.listMine
@@ -659,6 +684,7 @@ type SettlementClaimResponse = {
 - 只有 `pending` 奖励可领取。
 - 原子更新 `rewards.status = claimed`、`claimedAt`，并增量更新 `inventories`。
 - 重复领取返回 `REWARD_ALREADY_CLAIMED`，不得重复入账。
+- CloudBase store 要求用户已有 `inventories` 记录；缺失返回 `INVENTORY_NOT_FOUND`。本地 memory store 为兼容 T09 POC 可临时创建库存。
 
 错误：
 
@@ -686,10 +712,21 @@ type SettlementSettleMatchRequest = {
 ```ts
 type SettlementSettleMatchResponse = {
   matchId: string
+  job: {
+    id: string
+    matchId: string
+    status: "queued"
+    predictionIds: string[]
+  }
   settledCount: number
   skippedCount: number
   failedCount: number
   rewardCount: number
+  settlements: Settlement[]
+  rewards: Reward[]
+  pendingCount: number
+  pendingPredictions: Prediction[]
+  idempotent: boolean
 }
 ```
 
@@ -700,6 +737,7 @@ type SettlementSettleMatchResponse = {
 - 若 `idempotencyKey` 已存在，跳过并计入 `skippedCount`。
 - 成功结算后创建 `settlements` 与 `rewards`，并更新 `predictions.settlementResult`。
 - T09 POC 结算成功后推进本地 `matches.status = settled`；正式 CloudBase 需在事务中同步完成。
+- M05 CloudBase store 通过真实 `predictions` 集合读取待结算记录，并写入真实 `settlements`、`rewards`；M06 继续补唯一索引冲突和并发事务测试。
 
 错误：
 
@@ -771,3 +809,34 @@ T06A prediction contract passed
 - MVP/POTM 类事件不属于合法 `specialEvent`。
 - 同一用户同一比赛同一层级重复提交返回 `PREDICTION_DUPLICATE`。
 - 已锁盘比赛返回 `MATCH_LOCKED`。
+
+## 11. M05 持久化 store 验收
+
+本地 POC 回归：
+
+```bash
+node tools/seed/t04-poc.test.mjs
+node tools/seed/t06a-prediction-contract.test.mjs
+node tools/seed/t08-admin-settlement.test.mjs
+node tools/seed/t09-settlement-reward.test.mjs
+node cloudbase/functions/player/player-upgrade.test.mjs
+node cloudbase/functions/m05-store-boundary.test.mjs
+```
+
+CloudBase smoke 脚本：
+
+```bash
+# 本地 memory dry-run
+node cloudbase/functions/m05-cloudbase-smoke.test.mjs
+
+# dev/staging 持久化 smoke
+M05_STORE_MODE=cloudbase TCB_ENV=<dev-or-staging-env> node cloudbase/functions/m05-cloudbase-smoke.test.mjs
+```
+
+CloudBase smoke 会清理同名 smoke 数据，重建 `matches`、`players`、`inventories`，再走：
+
+```text
+prediction.submit -> admin.setMatchResult -> settlement.settleMatch -> settlement.listMine -> settlement.claim -> player.upgrade
+```
+
+通过标准：脚本输出 `M05 cloudbase smoke passed`，且 `predictions`、`settlements`、`rewards`、`inventories`、`players` 中能看到对应 smoke 记录和状态变化。

@@ -28,6 +28,8 @@ import type {
   PredictionListMineRequest,
   PredictionSubmitResponse,
   PredictionSubmitRequest,
+  RewardDto,
+  RewardItemDto,
   SettlementDto,
   SettlementClaimResponse,
   SettlementClaimRequest,
@@ -118,6 +120,8 @@ export class MockApiClient implements ApiClient {
 
   private settlements: SettlementDto[] = [];
 
+  private rewards: RewardDto[] = [];
+
   public auth = {
     login: async (request: AuthLoginRequest) => {
       this.user = {
@@ -195,11 +199,13 @@ export class MockApiClient implements ApiClient {
         balances: {
           training_point: 0,
           coin: 0,
+          equipment_token: 1,
         },
-        itemIds: [],
+        itemIds: ["boots_basic", "guard_basic", "gloves_basic"],
         createdAt: now,
         updatedAt: now,
       };
+      this.ensureStarterSettlementReward(now);
 
       this.user = {
         ...this.user,
@@ -424,17 +430,75 @@ export class MockApiClient implements ApiClient {
   };
 
   public settlement = {
-    listMine: async (request: SettlementListMineRequest) =>
-      okResponse<SettlementListMineResponse>({
-        settlements: request.matchId
-          ? this.settlements.filter((item) => item.matchId === request.matchId)
-          : this.settlements,
-      }),
-    claim: async (_request: SettlementClaimRequest) =>
-      errorResponse<SettlementClaimResponse>(
-        "SETTLEMENT_NOT_READY",
-        "结算尚未准备好",
-      ),
+    listMine: async (request: SettlementListMineRequest) => {
+      const settlements = request.matchId
+        ? this.settlements.filter((item) => item.matchId === request.matchId)
+        : this.settlements;
+      const settlementIds = new Set(settlements.map((item) => item.id));
+
+      return okResponse<SettlementListMineResponse>({
+        settlements,
+        rewards: this.rewards.filter((reward) =>
+          settlementIds.has(reward.sourceId),
+        ),
+      });
+    },
+    claim: async (request: SettlementClaimRequest) => {
+      const reward = this.rewards.find((item) => item.id === request.rewardId);
+
+      if (!reward) {
+        return errorResponse<SettlementClaimResponse>(
+          "SETTLEMENT_NOT_READY",
+          "奖励不存在或尚不可领取",
+        );
+      }
+
+      if (reward.status === "claimed") {
+        return errorResponse<SettlementClaimResponse>(
+          "REWARD_ALREADY_CLAIMED",
+          "奖励已领取",
+        );
+      }
+
+      if (reward.status !== "pending") {
+        return errorResponse<SettlementClaimResponse>(
+          "SETTLEMENT_NOT_READY",
+          "奖励尚不可领取",
+        );
+      }
+
+      if (!this.currentInventory) {
+        return errorResponse<SettlementClaimResponse>(
+          "INVENTORY_NOT_FOUND",
+          "库存不存在",
+        );
+      }
+
+      const claimedAt = MOCK_NOW;
+      this.currentInventory = applyRewardItems(
+        this.currentInventory,
+        reward.items,
+        claimedAt,
+      );
+      reward.status = "claimed";
+      reward.claimedAt = claimedAt;
+      reward.updatedAt = claimedAt;
+      this.settlements = this.settlements.map((settlement) =>
+        settlement.id === reward.sourceId
+          ? {
+              ...settlement,
+              status: "claimed",
+              claimedAt,
+              updatedAt: claimedAt,
+            }
+          : settlement,
+      );
+
+      return okResponse<SettlementClaimResponse>({
+        reward,
+        inventory: this.currentInventory,
+      });
+    },
   };
 
   private createMatch(
@@ -467,6 +531,80 @@ export class MockApiClient implements ApiClient {
       updatedAt: MOCK_NOW,
     };
   }
+
+  private ensureStarterSettlementReward(now: string): void {
+    if (!this.currentPlayer || this.rewards.length > 0) {
+      return;
+    }
+
+    const settlementId = "settlement_mock_pending_001";
+    const rewardItems: RewardItemDto[] = [
+      {
+        resourceType: "training_point",
+        amount: 18,
+      },
+    ];
+
+    this.settlements = [
+      ...this.settlements,
+      {
+        id: settlementId,
+        userId: this.user.id,
+        playerId: this.currentPlayer.id,
+        matchId: "match_mock_001",
+        predictionId: "prediction_mock_settled_001",
+        status: "settled",
+        rewardSummary: {
+          trainingPoint: 18,
+        },
+        idempotencyKey: "settlement:match_mock_001:prediction_mock_settled_001",
+        settledAt: now,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ];
+    this.rewards = [
+      ...this.rewards,
+      {
+        id: "reward_mock_pending_001",
+        userId: this.user.id,
+        sourceType: "prediction_settlement",
+        sourceId: settlementId,
+        items: rewardItems,
+        status: "pending",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ];
+  }
+}
+
+function applyRewardItems(
+  inventory: InventoryDto,
+  rewardItems: readonly RewardItemDto[],
+  updatedAt: string,
+): InventoryDto {
+  const balances = {
+    ...inventory.balances,
+  };
+  const itemIds = [...inventory.itemIds];
+
+  rewardItems.forEach((item) => {
+    if (item.itemId) {
+      itemIds.push(item.itemId);
+      return;
+    }
+
+    balances[item.resourceType] =
+      (balances[item.resourceType] ?? 0) + item.amount;
+  });
+
+  return {
+    ...inventory,
+    balances,
+    itemIds,
+    updatedAt,
+  };
 }
 
 function getAttributeUpgradeCost(currentValue: number, levels: number): number {

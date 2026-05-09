@@ -1,39 +1,30 @@
 import type { ApiClient } from "../../services/api/ApiClient";
-import type {
-  ApiResponse,
-  MatchOutcome,
-  PredictionDto,
-  PredictionSubmitResponse,
-  SharedErrorCode,
-} from "../../services/api/ApiTypes";
+import type { MatchOutcome } from "../../services/api/ApiTypes";
+import {
+  L1_OUTCOME_OPTIONS,
+  MatchPredictionController,
+  type PredictionSubmitResult,
+  type PredictionTelemetryTracker,
+  getPredictionErrorMessage,
+  toPredictionSubmitResult,
+} from "./MatchPredictionController";
 
-export const L1_OUTCOME_OPTIONS: readonly MatchOutcome[] = [
-  "home_win",
-  "draw",
-  "away_win",
-];
+export { L1_OUTCOME_OPTIONS, getPredictionErrorMessage, toPredictionSubmitResult };
 
-export interface L1PredictionSubmitResult {
-  ok: boolean;
-  prediction?: PredictionDto;
-  message: string;
-  errorCode?: SharedErrorCode;
-  requestId?: string;
-}
+export type L1PredictionSubmitResult = PredictionSubmitResult;
 
 export interface L1PredictionControllerRuntime {
   api: ApiClient;
+  getUserId?: () => string | undefined;
   getPlayerId: () => string | undefined;
+  telemetry?: PredictionTelemetryTracker;
 }
 
 export class L1PredictionController {
-  private api: ApiClient | null = null;
-
-  private getPlayerId: (() => string | undefined) | null = null;
+  private readonly matchPredictionController = new MatchPredictionController();
 
   public configure(runtime: L1PredictionControllerRuntime): void {
-    this.api = runtime.api;
-    this.getPlayerId = runtime.getPlayerId;
+    this.matchPredictionController.configure(runtime);
   }
 
   public submitHomeWin(matchId: string): Promise<L1PredictionSubmitResult> {
@@ -52,71 +43,8 @@ export class L1PredictionController {
     matchId: string,
     outcome: MatchOutcome,
   ): Promise<L1PredictionSubmitResult> {
-    if (!this.api) {
-      return {
-        ok: false,
-        message: "启动中，请稍后再试",
-      };
-    }
-
-    const playerId = this.getPlayerId?.();
-
-    if (!playerId) {
-      return {
-        ok: false,
-        message: "请先创建球员",
-      };
-    }
-
-    const response = await this.api.prediction.submit({
-      matchId,
-      playerId,
-      level: "L1",
-      pick: {
-        level: "L1",
-        outcome,
-      },
-    });
-
-    return toL1PredictionSubmitResult(response);
+    return this.matchPredictionController.submitL1Outcome(matchId, outcome);
   }
 }
 
-export function toL1PredictionSubmitResult(
-  response: ApiResponse<PredictionSubmitResponse>,
-): L1PredictionSubmitResult {
-  if (response.ok && response.data) {
-    return {
-      ok: true,
-      prediction: response.data.prediction,
-      message: "预测已提交",
-      requestId: response.requestId,
-    };
-  }
-
-  return {
-    ok: false,
-    message: getPredictionErrorMessage(response.errorCode, response.message),
-    errorCode: response.errorCode,
-    requestId: response.requestId,
-  };
-}
-
-export function getPredictionErrorMessage(
-  errorCode?: SharedErrorCode,
-  fallbackMessage?: string,
-): string {
-  if (errorCode === "PREDICTION_DUPLICATE") {
-    return "该层预测已提交";
-  }
-
-  if (errorCode === "MATCH_LOCKED") {
-    return "比赛已锁盘";
-  }
-
-  if (errorCode === "MATCH_NOT_FOUND") {
-    return "比赛不存在或已下线";
-  }
-
-  return fallbackMessage || "预测提交失败";
-}
+export const toL1PredictionSubmitResult = toPredictionSubmitResult;

@@ -1,6 +1,6 @@
 # MVP Completion Plan
 
-更新日期：2026-05-08
+更新日期：2026-05-09
 项目：夏日足球杯
 目标：在 2026-06-05 前完成并验证 MVP 全功能，进入发布候选阶段。
 
@@ -19,16 +19,17 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 ### 已具备
 
 - 工程结构、shared 类型规则、CloudBase 合同、Cocos 启动和 mock API。
-- 选角、今日赛程、L1 预测 UI、L1/L2/L3/SUPER 后端提交合同。
+- 选角、今日赛程、L1/L2/L3/SUPER 最小预测 UI、L1/L2/L3/SUPER 后端提交合同。
 - admin 假结果录入、settlement/reward/claim POC、player.upgrade POC。
-- telemetry 服务与 telemetry.log POC。
+- 玩家主页最小外观/装备只读展示，覆盖发型、队服色、基础装备 itemIds 和装备券占位。
+- telemetry 服务、telemetry.log POC 与关键客户端触发点。
 - 合规、数据源、美术范围、冷启动、试玩 SOP 文档。
 
 ### 不足以称为 MVP 的部分
 
-- 客户端缺 L2/L3/SUPER 表单。
-- 客户端缺完整赛后揭晓、奖励领取、奖励到属性升级的页面链路。
-- 后端 POC 仍依赖 in-memory store，未接 CloudBase 真实集合、事务和唯一索引。
+- M02 已补 L2/L3/SUPER 最小 fallback UI，但 Cocos/微信开发者工具 GUI 仍待 T11/M15 验收。
+- M03 已补赛后奖励列表、领取奖励、训练点刷新到属性升级的 fallback UI，但 Cocos/微信开发者工具 GUI 仍待 T11/M15 验收，最终视觉待后续美术任务替换。
+- M05 已补 memory/cloudbase store 边界、CloudBase smoke 脚本和索引清单；真实 dev/staging live smoke、唯一索引和并发事务实测仍待 M06。
 - 真实赛事数据同步和字段降级没有代码实现。
 - 社交传播、群入口、PK、排行榜、激励视频尚未实现。
 - 只有局部脚本测试，缺完整自动回归、GUI QA、压测和灰度记录。
@@ -38,117 +39,23 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 | Wave | 日期 | 目标 | 必须产出 |
 | --- | --- | --- | --- |
 | A | 5/08-5/13 | 补齐核心客户端闭环并执行内部试玩 | M01-M04、T11 反馈表 |
-| B | 5/13-5/17 | 把 in-memory POC 迁到 CloudBase dev/staging | M05-M07 |
+| B | 5/13-5/17 | 验证 CloudBase 幂等事务并接入赛事数据 | M06-M07 |
 | C | 5/18-5/24 | 补齐 MVP 社交传播与广告奖励 | M08-M13 |
 | D | 5/25-6/05 | 完整测试、压测、灰度、发布候选 | M14-M18 |
 
 ## 4. 任务卡
 
-### M01 Telemetry Hook Integration
+### 已完成任务压缩索引
 
-优先级：P0
-写入范围：`client/assets/scripts/features/onboarding/`、`client/assets/scripts/features/match/`、`client/assets/scripts/features/prediction/`、`client/assets/scripts/features/player/`，必要时最小补充 `client/assets/scripts/services/api/`
+M01-M05 已完成，不再作为派单入口。详细文档索引见 `docs/project-progress-board.md` 第 2 节。
 
-目标：把 T12 的 `telemetry.track` 接到真实试玩触发点。
-
-验收：
-
-- 进入选角触发 `onboarding_start`。
-- 创建球员成功触发 `player_created`。
-- 打开比赛详情触发 `match_viewed`。
-- 预测成功触发 `prediction_submitted`，失败触发 `prediction_error`。
-- 属性升级成功触发 `attribute_upgraded`。
-- 不记录 openid、unionid、手机号、真实姓名、位置。
-- client typecheck、telemetry 测试、`git diff --check` 通过。
-
-派单提示词：
-
-```text
-请完成 M01 Telemetry Hook Integration。基于已完成的 T12 telemetry 服务，把 telemetry.track 接入 onboarding_start、player_created、match_viewed、prediction_submitted、prediction_error、attribute_upgraded。写入范围限定在 client/assets/scripts/features/onboarding/、match/、prediction/、player/，必要时最小补充 services/api/。不要新增敏感字段。验收运行 client TypeScript 检查、telemetry 测试和 git diff --check。
-```
-
-### M02 L2/L3/SUPER Client Prediction UI
-
-优先级：P0
-写入范围：`client/assets/scripts/features/prediction/`、`client/assets/scripts/features/match/`、`docs/product/prediction-flow.md`
-
-目标：让用户可在比赛详情里提交 L2/L3/SUPER，先用最小控件和预设选项，不追求最终视觉。
-
-验收：
-
-- L2 支持比分输入或预设比分，并校验比分范围。
-- L3 支持比分 + `clean_sheet`、`red_card`、`late_goal` 三个稳定事件。
-- SUPER 复用 L3 表单但显示更高风险/高奖励文案。
-- `PREDICTION_DUPLICATE`、`MATCH_LOCKED`、`PREDICTION_INVALID` 有明确文案。
-- client typecheck 通过；新增最小 view model/控制器测试或手动验证脚本。
-
-派单提示词：
-
-```text
-请完成 M02 L2/L3/SUPER Client Prediction UI。后端 T06A 已支持提交合同，客户端当前只有 L1。请在比赛详情中增加 L2/L3/SUPER 的最小提交入口，使用稳定事件 clean_sheet/red_card/late_goal，保持锁盘态、已提交态和错误文案一致。更新 docs/product/prediction-flow.md。验收运行 client TypeScript 检查和 git diff --check，并说明 Cocos 手动验证步骤。
-```
-
-### M03 Settlement Reveal + Reward Claim UI
-
-优先级：P0
-写入范围：`client/assets/scripts/features/settlement/`、`client/assets/scripts/features/player/`、`client/assets/scripts/services/api/`、`docs/product/player-growth.md`
-
-目标：把 settlement list/claim、奖励揭晓、训练点升级串成用户可操作链路。
-
-验收：
-
-- 用户可看到待领取奖励列表。
-- 领取成功后 inventory 更新。
-- 领取后可跳到资源分配/球员主页。
-- 重复领取展示 `REWARD_ALREADY_CLAIMED` 文案。
-- client typecheck 通过；MockApiClient 可跑通至少 1 条 pending reward。
-
-派单提示词：
-
-```text
-请完成 M03 Settlement Reveal + Reward Claim UI。现有 T09 有 settlement.claim POC，T10 有资源分配控制器，但客户端缺赛后揭晓和领奖入口。请在 settlement/player 功能下补最小 UI 控制器和 mock 数据路径，让用户能看到待领取奖励、领取训练点、刷新 inventory 并进入属性升级。验收运行 client TypeScript 检查和 git diff --check。
-```
-
-### M04 Minimal Inventory + Equipment Display
-
-优先级：P1
-写入范围：`client/assets/scripts/features/player/`、`client/assets/scripts/services/api/`、`docs/product/player-growth.md`、`docs/product/art-scope.md`
-
-目标：MVP 至少展示基础装备/外观库存，不接付费、不做复杂换装。
-
-验收：
-
-- 玩家主页展示当前队服色、发型、基础装备占位。
-- inventory 支持展示 `equipment_token` 或 itemIds。
-- 缺图时展示统一占位文本或占位图，不出现空白/破图。
-- client typecheck 通过。
-
-派单提示词：
-
-```text
-请完成 M04 Minimal Inventory + Equipment Display。基于 O03 美术范围，只做玩家主页里的基础外观和装备展示：发型、队服色、boots_basic、guard_basic/gloves_basic 占位。不接付费、不新增商店。若 inventory 只有 itemIds 或 token，先做只读展示。验收运行 client TypeScript 检查和 git diff --check。
-```
-
-### M05 CloudBase Persistent Store v0
-
-优先级：P0
-写入范围：`cloudbase/functions/`、`cloudbase/database/`、`docs/api/cloud-functions.md`、`docs/architecture/database.md`
-
-目标：把 match/prediction/settlement/player 的 in-memory POC 抽象为可替换 store，并落地 CloudBase dev/staging 持久化版本。
-
-验收：
-
-- `prediction.submit` 从真实集合读写 matches/predictions。
-- `settlement.settleMatch` 从真实集合读取 predictions，写 settlements/rewards。
-- `settlement.claim` 原子更新 reward 与 inventory。
-- `player.upgrade` 原子扣减训练点并更新 player。
-- 本地 POC 测试保留，CloudBase smoke 脚本新增。
-
-派单提示词：
-
-```text
-请完成 M05 CloudBase Persistent Store v0。目标是把当前 in-memory POC 迁移到 CloudBase dev/staging 可持久化实现，同时保留本地 mock 测试。请优先抽象 store 边界，覆盖 prediction.submit、settlement.settleMatch、settlement.claim、player.upgrade。更新 database/API 文档，新增 CloudBase smoke 验收脚本。
-```
+| ID | 压缩结论 | 主文档 | 后续归属 |
+| --- | --- | --- | --- |
+| M01 | telemetry 已接入选角、创建球员、比赛详情、预测成功/失败、属性升级；敏感字段过滤测试通过 | `docs/architecture/telemetry.md` | GUI 触发确认并入 M15 |
+| M02 | 比赛详情已有 L2/L3/SUPER 最小预测 UI、稳定事件、锁盘和错误文案 | `docs/product/prediction-flow.md`、`docs/product/prediction-rules.md` | GUI 回归并入 M15 |
+| M03 | 赛后奖励列表、领奖、inventory 刷新、训练点升级链路已跑通 | `docs/product/player-growth.md`、`docs/architecture/settlement.md` | 幂等/事务实测并入 M06 |
+| M04 | 玩家主页已有发型、队服色、基础装备 itemIds、装备券占位的只读展示 | `docs/product/player-growth.md`、`docs/product/art-scope.md` | 正式视觉替换进入后续美术/海报任务 |
+| M05 | memory/cloudbase store 边界、CloudBase smoke 脚本和索引清单已完成 | `docs/api/cloud-functions.md`、`docs/architecture/database.md`、`cloudbase/database/m05-indexes.json` | live smoke、唯一索引和事务实测并入 M06 |
 
 ### M06 CloudBase Idempotency + Transaction Tests
 

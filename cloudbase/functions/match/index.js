@@ -1,19 +1,17 @@
 const {
   DEFAULT_TIMEZONE,
   fail,
-  findMatch,
   getAction,
   getDateKey,
   getPayload,
   getServerNow,
   isLocked,
-  listMatchesByDate,
-  listPredictionsForUser,
   ok,
   resolveOpenId,
   toIso,
   userIdFromOpenId,
 } = require("./mock-store");
+const { createStore } = require("../_shared/store");
 
 async function main(event = {}, context = {}) {
   const action = getAction(event);
@@ -33,22 +31,23 @@ async function main(event = {}, context = {}) {
   return fail("REQUEST_INVALID", `Unsupported match action: ${action || "empty"}`, context);
 }
 
-function getToday(event, context) {
+async function getToday(event, context) {
   const payload = getPayload(event);
   const timezone = payload.timezone || DEFAULT_TIMEZONE;
   const now = getServerNow(event);
   const today = getDateKey(now, timezone);
+  const store = createStore(event, context);
 
   return ok(
     {
-      matches: listMatchesByDate(today, timezone),
+      matches: await store.listMatchesByDate(today, timezone),
       serverTime: toIso(now),
     },
     context,
   );
 }
 
-function listByDate(event, context) {
+async function listByDate(event, context) {
   const payload = getPayload(event);
   const timezone = payload.timezone || DEFAULT_TIMEZONE;
 
@@ -58,21 +57,25 @@ function listByDate(event, context) {
 
   return ok(
     {
-      matches: listMatchesByDate(payload.date, timezone),
+      matches: await createStore(event, context).listMatchesByDate(
+        payload.date,
+        timezone,
+      ),
       serverTime: toIso(getServerNow(event)),
     },
     context,
   );
 }
 
-function getDetail(event, context) {
+async function getDetail(event, context) {
   const payload = getPayload(event);
 
   if (!payload.matchId) {
     return fail("REQUEST_INVALID", "matchId is required", context);
   }
 
-  const match = findMatch(payload.matchId);
+  const store = createStore(event, context);
+  const match = await store.findMatch(payload.matchId);
 
   if (!match) {
     return fail("MATCH_NOT_FOUND", "比赛不存在", context);
@@ -85,7 +88,9 @@ function getDetail(event, context) {
   return ok(
     {
       match,
-      myPredictions: userId ? listPredictionsForUser(userId, match.id) : [],
+      myPredictions: userId
+        ? await store.listPredictionsForUser(userId, match.id)
+        : [],
       serverTime: toIso(now),
       canSubmitPrediction: !isLocked(match, now),
     },
@@ -97,4 +102,3 @@ exports.main = main;
 exports.getToday = getToday;
 exports.listByDate = listByDate;
 exports.getDetail = getDetail;
-

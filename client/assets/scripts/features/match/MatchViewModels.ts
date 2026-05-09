@@ -4,6 +4,7 @@ import type {
   MatchOutcome,
   MatchStatus,
   PredictionDto,
+  PredictionLevel,
 } from "../../services/api/ApiTypes";
 
 export interface MatchListItemViewModel {
@@ -34,6 +35,9 @@ export interface MatchDetailViewModel {
   canSubmitPrediction: boolean;
   myPredictions: readonly PredictionDto[];
   l1Prediction?: PredictionDto;
+  l2Prediction?: PredictionDto;
+  l3Prediction?: PredictionDto;
+  superPrediction?: PredictionDto;
 }
 
 export function toMatchListItemViewModel(
@@ -64,6 +68,15 @@ export function toMatchDetailViewModel(
   const l1Prediction = detail.myPredictions.find(
     (prediction) => prediction.level === "L1",
   );
+  const l2Prediction = detail.myPredictions.find(
+    (prediction) => prediction.level === "L2",
+  );
+  const l3Prediction = detail.myPredictions.find(
+    (prediction) => prediction.level === "L3",
+  );
+  const superPrediction = detail.myPredictions.find(
+    (prediction) => prediction.level === "SUPER",
+  );
 
   return {
     id: detail.match.id,
@@ -79,6 +92,9 @@ export function toMatchDetailViewModel(
     canSubmitPrediction: detail.canSubmitPrediction,
     myPredictions: detail.myPredictions,
     l1Prediction,
+    l2Prediction,
+    l3Prediction,
+    superPrediction,
   };
 }
 
@@ -92,6 +108,54 @@ export function getOutcomeLabel(outcome: MatchOutcome): string {
   }
 
   return "平局";
+}
+
+export function getPredictionLevelLabel(level: PredictionLevel): string {
+  if (level === "L1") {
+    return "L1 胜平负";
+  }
+
+  if (level === "L2") {
+    return "L2 比分";
+  }
+
+  if (level === "L3") {
+    return "L3 事件";
+  }
+
+  return "SUPER 神预测";
+}
+
+export function getSpecialEventLabel(event: string): string {
+  if (event === "clean_sheet") {
+    return "零封";
+  }
+
+  if (event === "red_card") {
+    return "红牌";
+  }
+
+  if (event === "late_goal") {
+    return "80 分钟后进球";
+  }
+
+  return event;
+}
+
+export function getPredictionPickSummary(prediction: PredictionDto): string {
+  const pick = prediction.pick;
+
+  if (pick.level === "L1") {
+    return getOutcomeLabel(pick.outcome);
+  }
+
+  const scoreText = `${pick.homeScore}-${pick.awayScore}`;
+
+  if (pick.level === "L2") {
+    return `${scoreText} ${getOutcomeLabel(pick.outcome)}`;
+  }
+
+  return `${scoreText} ${getOutcomeLabel(pick.outcome)} ${getSpecialEventLabel(pick.specialEvent)}`;
 }
 
 export function isMatchLocked(match: MatchDto, serverTime: string): boolean {

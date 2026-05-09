@@ -12,15 +12,27 @@ import type {
   MatchGetDetailResponse,
   MatchOutcome,
   PlayerDto,
+  PredictionDto,
+  PredictionLevel,
 } from "../../services/api/ApiTypes";
 import {
-  getOutcomeLabel,
+  getPredictionLevelLabel,
+  getPredictionPickSummary,
   toMatchDetailViewModel,
   toMatchListItemViewModel,
   type MatchDetailViewModel,
   type MatchListItemViewModel,
 } from "./MatchViewModels";
-import { L1PredictionController } from "../prediction/L1PredictionController";
+import {
+  MatchPredictionController,
+  type PredictionSubmitResult,
+  type StablePredictionEvent,
+  type PredictionTelemetryTracker,
+} from "../prediction/MatchPredictionController";
+import {
+  trackMatchViewed,
+  type MatchTelemetryTracker,
+} from "./MatchTelemetry";
 
 const { ccclass, property } = _decorator;
 
@@ -35,6 +47,11 @@ interface MatchButtonBinding {
   label: Label;
 }
 
+interface MatchDetailButtonBinding extends MatchButtonBinding {
+  alwaysVisible?: boolean;
+  level?: PredictionLevel;
+}
+
 interface MatchDetailState {
   loading: boolean;
   submitting: boolean;
@@ -45,6 +62,7 @@ interface MatchDetailState {
 export interface MatchCenterRuntime {
   api: ApiClient;
   onOpenPlayerHome?: () => void;
+  telemetry?: MatchTelemetryTracker & PredictionTelemetryTracker;
 }
 
 export interface MatchCenterState {
@@ -73,9 +91,13 @@ export class MatchCenterEntry extends Component {
 
   private api: ApiClient | null = null;
 
+  private telemetry:
+    | (MatchTelemetryTracker & PredictionTelemetryTracker)
+    | undefined;
+
   private onOpenPlayerHome: (() => void) | null = null;
 
-  private readonly l1PredictionController = new L1PredictionController();
+  private readonly predictionController = new MatchPredictionController();
 
   private state: MatchCenterState = {
     loading: true,
@@ -91,14 +113,17 @@ export class MatchCenterEntry extends Component {
 
   private matchButtons: MatchButtonBinding[] = [];
 
-  private detailButtons: MatchButtonBinding[] = [];
+  private detailButtons: MatchDetailButtonBinding[] = [];
 
   public configure(runtime: MatchCenterRuntime): void {
     this.api = runtime.api;
+    this.telemetry = runtime.telemetry;
     this.onOpenPlayerHome = runtime.onOpenPlayerHome ?? null;
-    this.l1PredictionController.configure({
+    this.predictionController.configure({
       api: runtime.api,
+      getUserId: () => this.state.player?.userId,
       getPlayerId: () => this.state.player?.id,
+      telemetry: runtime.telemetry,
     });
   }
 
@@ -172,6 +197,7 @@ export class MatchCenterEntry extends Component {
       submitting: false,
       detail: response.data,
     };
+    void trackMatchViewed(response.data, this.state.player, this.telemetry);
     this.render();
   }
 
@@ -195,11 +221,95 @@ export class MatchCenterEntry extends Component {
     void this.submitL1Prediction("away_win");
   }
 
+  public submitL2HomeScore(): void {
+    void this.submitL2Prediction(1, 0);
+  }
+
+  public submitL2DrawScore(): void {
+    void this.submitL2Prediction(1, 1);
+  }
+
+  public submitL2AwayScore(): void {
+    void this.submitL2Prediction(0, 1);
+  }
+
+  public submitL3CleanSheet(): void {
+    void this.submitL3Prediction(1, 0, "clean_sheet");
+  }
+
+  public submitL3RedCard(): void {
+    void this.submitL3Prediction(1, 1, "red_card");
+  }
+
+  public submitL3LateGoal(): void {
+    void this.submitL3Prediction(2, 1, "late_goal");
+  }
+
+  public submitSuperCleanSheet(): void {
+    void this.submitSuperPrediction(1, 0, "clean_sheet");
+  }
+
+  public submitSuperRedCard(): void {
+    void this.submitSuperPrediction(1, 1, "red_card");
+  }
+
+  public submitSuperLateGoal(): void {
+    void this.submitSuperPrediction(2, 1, "late_goal");
+  }
+
   protected start(): void {
     this.render();
   }
 
   private async submitL1Prediction(outcome: MatchOutcome): Promise<void> {
+    await this.submitPrediction("L1", (matchId) =>
+      this.predictionController.submitL1Outcome(matchId, outcome),
+    );
+  }
+
+  private async submitL2Prediction(
+    homeScore: number,
+    awayScore: number,
+  ): Promise<void> {
+    await this.submitPrediction("L2", (matchId) =>
+      this.predictionController.submitL2Score(matchId, homeScore, awayScore),
+    );
+  }
+
+  private async submitL3Prediction(
+    homeScore: number,
+    awayScore: number,
+    specialEvent: StablePredictionEvent,
+  ): Promise<void> {
+    await this.submitPrediction("L3", (matchId) =>
+      this.predictionController.submitL3Event(
+        matchId,
+        homeScore,
+        awayScore,
+        specialEvent,
+      ),
+    );
+  }
+
+  private async submitSuperPrediction(
+    homeScore: number,
+    awayScore: number,
+    specialEvent: StablePredictionEvent,
+  ): Promise<void> {
+    await this.submitPrediction("SUPER", (matchId) =>
+      this.predictionController.submitSuperEvent(
+        matchId,
+        homeScore,
+        awayScore,
+        specialEvent,
+      ),
+    );
+  }
+
+  private async submitPrediction(
+    level: PredictionLevel,
+    submitter: (matchId: string) => Promise<PredictionSubmitResult>,
+  ): Promise<void> {
     const detail = this.detailState.detail;
 
     if (!detail) {
@@ -214,7 +324,7 @@ export class MatchCenterEntry extends Component {
       return;
     }
 
-    if (viewModel.l1Prediction) {
+    if (this.getSubmittedPrediction(viewModel, level)) {
       this.setDetailError("该层预测已提交");
       return;
     }
@@ -226,7 +336,7 @@ export class MatchCenterEntry extends Component {
     };
     this.render();
 
-    const result = await this.l1PredictionController.submit(detail.match.id, outcome);
+    const result = await submitter(detail.match.id);
 
     if (!result.ok || !result.prediction) {
       this.detailState = {
@@ -340,16 +450,21 @@ export class MatchCenterEntry extends Component {
     }
 
     const viewModel = toMatchDetailViewModel(detail);
-    const l1Text = viewModel.l1Prediction
-      ? `L1 已提交：${getOutcomeLabel(viewModel.l1Prediction.pick.outcome)}`
-      : viewModel.canSubmitPrediction
-        ? "L1 可提交"
-        : "L1 已锁盘";
+    const levelTexts = [
+      this.getLevelStateText("L1", viewModel.l1Prediction, viewModel.canSubmitPrediction),
+      this.getLevelStateText("L2", viewModel.l2Prediction, viewModel.canSubmitPrediction),
+      this.getLevelStateText("L3", viewModel.l3Prediction, viewModel.canSubmitPrediction),
+      this.getLevelStateText(
+        "SUPER",
+        viewModel.superPrediction,
+        viewModel.canSubmitPrediction,
+      ),
+    ];
     const predictionsText =
       viewModel.myPredictions.length > 0
         ? viewModel.myPredictions
             .map((prediction) => {
-              return `${prediction.level} ${getOutcomeLabel(prediction.pick.outcome)} ${prediction.status}`;
+              return `${getPredictionLevelLabel(prediction.level)} ${getPredictionPickSummary(prediction)} ${prediction.status}`;
             })
             .join("，")
         : "暂无";
@@ -361,8 +476,30 @@ export class MatchCenterEntry extends Component {
       `canSubmitPrediction ${viewModel.canSubmitPrediction ? "true" : "false"}`,
       `状态 ${viewModel.statusLabel}`,
       `myPredictions ${predictionsText}`,
-      l1Text,
+      ...levelTexts,
     ].join("\n");
+  }
+
+  private getLevelStateText(
+    level: PredictionLevel,
+    prediction: PredictionDto | undefined,
+    canSubmitPrediction: boolean,
+  ): string {
+    const levelLabel = getPredictionLevelLabel(level);
+
+    if (prediction) {
+      return `${levelLabel} 已提交：${getPredictionPickSummary(prediction)}`;
+    }
+
+    if (!canSubmitPrediction) {
+      return `${levelLabel} 已锁盘`;
+    }
+
+    if (level === "SUPER") {
+      return `${levelLabel} 可提交：高风险高奖励`;
+    }
+
+    return `${levelLabel} 可提交`;
   }
 
   private renderMatchButtons(showingDetail: boolean): void {
@@ -383,16 +520,40 @@ export class MatchCenterEntry extends Component {
   private renderDetailButtons(showingDetail: boolean): void {
     const detail = this.detailState.detail;
     const viewModel = detail ? toMatchDetailViewModel(detail) : undefined;
-    const canSubmit =
-      showingDetail &&
-      Boolean(viewModel?.canSubmitPrediction) &&
-      !viewModel?.l1Prediction &&
-      !this.detailState.submitting;
 
-    this.detailButtons.forEach((button, index) => {
-      const isBackButton = index === 0;
-      button.node.active = showingDetail && (isBackButton || canSubmit);
+    this.detailButtons.forEach((button) => {
+      const canSubmitLevel =
+        Boolean(viewModel?.canSubmitPrediction) &&
+        Boolean(button.level) &&
+        !this.getSubmittedPrediction(viewModel, button.level) &&
+        !this.detailState.submitting;
+
+      button.node.active =
+        showingDetail && Boolean(button.alwaysVisible || canSubmitLevel);
     });
+  }
+
+  private getSubmittedPrediction(
+    viewModel: MatchDetailViewModel | undefined,
+    level: PredictionLevel | undefined,
+  ): PredictionDto | undefined {
+    if (!viewModel || !level) {
+      return undefined;
+    }
+
+    if (level === "L1") {
+      return viewModel.l1Prediction;
+    }
+
+    if (level === "L2") {
+      return viewModel.l2Prediction;
+    }
+
+    if (level === "L3") {
+      return viewModel.l3Prediction;
+    }
+
+    return viewModel.superPrediction;
   }
 
   private ensureFallbackUi(): void {
@@ -406,6 +567,7 @@ export class MatchCenterEntry extends Component {
 
     if (!this.detailLabel) {
       this.detailLabel = this.createLabel("MatchDetailLabel", "", 0, -190, 18, 680);
+      this.detailLabel.node.getComponent(UITransform)?.setContentSize(680, 260);
     }
 
     if (!this.emptyLabel) {
@@ -413,7 +575,7 @@ export class MatchCenterEntry extends Component {
     }
 
     if (!this.errorLabel) {
-      this.errorLabel = this.createLabel("MatchErrorLabel", "", 0, -344, 18, 640);
+      this.errorLabel = this.createLabel("MatchErrorLabel", "", 0, -502, 18, 640);
     }
 
     if (this.fallbackUiCreated) {
@@ -435,18 +597,96 @@ export class MatchCenterEntry extends Component {
       }),
     ];
     this.detailButtons = [
-      this.createButton("BackToMatchListButton", "返回赛程", -225, -304, () => {
-        this.backToMatchList();
-      }),
-      this.createButton("SubmitHomeWinButton", "主胜", -75, -304, () => {
-        this.submitHomeWin();
-      }),
-      this.createButton("SubmitDrawButton", "平局", 75, -304, () => {
-        this.submitDraw();
-      }),
-      this.createButton("SubmitAwayWinButton", "客胜", 225, -304, () => {
-        this.submitAwayWin();
-      }),
+      {
+        ...this.createButton("BackToMatchListButton", "返回赛程", -225, -304, () => {
+          this.backToMatchList();
+        }),
+        alwaysVisible: true,
+      },
+      {
+        ...this.createButton("SubmitHomeWinButton", "主胜", -75, -304, () => {
+          this.submitHomeWin();
+        }),
+        level: "L1",
+      },
+      {
+        ...this.createButton("SubmitDrawButton", "平局", 75, -304, () => {
+          this.submitDraw();
+        }),
+        level: "L1",
+      },
+      {
+        ...this.createButton("SubmitAwayWinButton", "客胜", 225, -304, () => {
+          this.submitAwayWin();
+        }),
+        level: "L1",
+      },
+      {
+        ...this.createButton("SubmitL2HomeScoreButton", "L2 1-0", -225, -352, () => {
+          this.submitL2HomeScore();
+        }),
+        level: "L2",
+      },
+      {
+        ...this.createButton("SubmitL2DrawScoreButton", "L2 1-1", 0, -352, () => {
+          this.submitL2DrawScore();
+        }),
+        level: "L2",
+      },
+      {
+        ...this.createButton("SubmitL2AwayScoreButton", "L2 0-1", 225, -352, () => {
+          this.submitL2AwayScore();
+        }),
+        level: "L2",
+      },
+      {
+        ...this.createButton("SubmitL3CleanSheetButton", "L3 1-0零封", -225, -400, () => {
+          this.submitL3CleanSheet();
+        }),
+        level: "L3",
+      },
+      {
+        ...this.createButton("SubmitL3RedCardButton", "L3 1-1红牌", 0, -400, () => {
+          this.submitL3RedCard();
+        }),
+        level: "L3",
+      },
+      {
+        ...this.createButton("SubmitL3LateGoalButton", "L3 2-1 80+", 225, -400, () => {
+          this.submitL3LateGoal();
+        }),
+        level: "L3",
+      },
+      {
+        ...this.createButton(
+          "SubmitSuperCleanSheetButton",
+          "SUPER 1-0零封",
+          -225,
+          -448,
+          () => {
+            this.submitSuperCleanSheet();
+          },
+        ),
+        level: "SUPER",
+      },
+      {
+        ...this.createButton("SubmitSuperRedCardButton", "SUPER 1-1红牌", 0, -448, () => {
+          this.submitSuperRedCard();
+        }),
+        level: "SUPER",
+      },
+      {
+        ...this.createButton(
+          "SubmitSuperLateGoalButton",
+          "SUPER 2-1 80+",
+          225,
+          -448,
+          () => {
+            this.submitSuperLateGoal();
+          },
+        ),
+        level: "SUPER",
+      },
     ];
     this.fallbackUiCreated = true;
   }

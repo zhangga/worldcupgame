@@ -229,6 +229,27 @@ export interface SettlementDto {
   updatedAt: IsoDateTimeString;
 }
 
+export interface RewardItemDto {
+  resourceType: InventoryResourceType;
+  amount: number;
+  itemId?: string;
+}
+
+export type RewardStatus = "pending" | "claimed" | "expired" | "void";
+
+export interface RewardDto {
+  id: EntityId;
+  userId: EntityId;
+  sourceType: "prediction_settlement" | "starter_grant" | "admin_adjustment";
+  sourceId: EntityId;
+  items: RewardItemDto[];
+  status: RewardStatus;
+  claimedAt?: IsoDateTimeString;
+  expiresAt?: IsoDateTimeString;
+  createdAt: IsoDateTimeString;
+  updatedAt: IsoDateTimeString;
+}
+
 export interface AuthLoginRequest {
   profile?: UserProfileDto;
 }
@@ -334,13 +355,14 @@ export interface SettlementListMineRequest {
 
 export interface SettlementListMineResponse {
   settlements: SettlementDto[];
+  rewards: RewardDto[];
 }
 
 export interface SettlementClaimRequest {
-  settlementId: EntityId;
+  rewardId: EntityId;
 }
 
 export interface SettlementClaimResponse {
-  settlement: SettlementDto;
+  reward: RewardDto;
   inventory: InventoryDto;
 }

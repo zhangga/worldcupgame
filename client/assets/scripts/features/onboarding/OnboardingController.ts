@@ -28,6 +28,11 @@ import {
   submitOnboardingDraft,
   toOnboardingViewModel,
 } from "./OnboardingPresenter";
+import {
+  trackOnboardingStart,
+  trackPlayerCreated,
+  type OnboardingTelemetryTracker,
+} from "./OnboardingTelemetry";
 
 const { ccclass, property } = _decorator;
 
@@ -39,6 +44,7 @@ export interface OnboardingCompletedPayload {
 export interface OnboardingRuntime {
   api: ApiClient;
   onCompleted?: (payload: OnboardingCompletedPayload) => void;
+  telemetry?: OnboardingTelemetryTracker;
 }
 
 @ccclass("OnboardingController")
@@ -70,16 +76,25 @@ export class OnboardingController extends Component {
 
   private api: ApiClient | null = null;
 
+  private telemetry: OnboardingTelemetryTracker | undefined;
+
   private onCompleted: ((payload: OnboardingCompletedPayload) => void) | null =
     null;
+
+  private onboardingStartTracked = false;
 
   protected onLoad(): void {
     this.dispatch({ type: "START_EDITING" });
   }
 
+  protected onEnable(): void {
+    this.trackOnboardingStartOnce();
+  }
+
   public configure(runtime: OnboardingRuntime): void {
     this.api = runtime.api;
     this.onCompleted = runtime.onCompleted ?? null;
+    this.telemetry = runtime.telemetry;
   }
 
   public setNameFromInput(): void {
@@ -170,6 +185,7 @@ export class OnboardingController extends Component {
       type: "SUBMIT_SUCCEEDED",
       player: result.player,
     });
+    void trackPlayerCreated(result.player, this.telemetry);
     this.dispatch({ type: "ENTER_HOME" });
     this.onCompleted?.({
       player: result.player,
@@ -180,6 +196,15 @@ export class OnboardingController extends Component {
   private dispatch(event: Parameters<typeof reduceOnboardingState>[1]): void {
     this.state = reduceOnboardingState(this.state, event);
     this.render();
+  }
+
+  private trackOnboardingStartOnce(): void {
+    if (this.onboardingStartTracked) {
+      return;
+    }
+
+    this.onboardingStartTracked = true;
+    void trackOnboardingStart(this.telemetry);
   }
 
   private render(): void {

@@ -1,7 +1,6 @@
 const {
   VALID_OUTCOMES,
   fail,
-  findMatch,
   getAction,
   getPayload,
   getServerNow,
@@ -11,6 +10,7 @@ const {
   toIso,
   userIdFromOpenId,
 } = require("../match/mock-store");
+const { createStore } = require("../_shared/store");
 
 const VALID_FIRST_GOAL_SIDES = new Set(["home", "away", "none"]);
 const VALID_RESULT_EVENT_TYPES = new Set([
@@ -36,7 +36,7 @@ async function main(event = {}, context = {}) {
   );
 }
 
-function setMatchResult(event, context) {
+async function setMatchResult(event, context) {
   if (!isAdminRequest(event, context)) {
     return fail("AUTH_REQUIRED", "需要管理员权限", context);
   }
@@ -49,7 +49,8 @@ function setMatchResult(event, context) {
   }
 
   const input = validation.value;
-  const match = findMatch(input.matchId);
+  const store = createStore(event, context);
+  const match = await store.findMatch(input.matchId);
 
   if (!match) {
     return fail("MATCH_NOT_FOUND", "比赛不存在", context);
@@ -78,27 +79,30 @@ function setMatchResult(event, context) {
   const openid = resolveOpenId(event, context);
   const recordedBy = openid ? userIdFromOpenId(openid) : "admin_local";
 
-  match.score = input.resultInput.finalScore;
-  match.resultInput = input.resultInput;
-  match.result = {
-    ...input.resultInput,
-    recordedAt,
-    recordedBy,
-    status: "confirmed",
+  const patch = {
+    score: input.resultInput.finalScore,
+    resultInput: input.resultInput,
+    result: {
+      ...input.resultInput,
+      recordedAt,
+      recordedBy,
+      status: "confirmed",
+    },
+    resultSource: input.resultInput.resultSource,
+    status: "finished",
+    updatedAt: recordedAt,
+    source: {
+      ...match.source,
+      provider: "manual",
+      lastSyncedAt: recordedAt,
+    },
   };
-  match.resultSource = input.resultInput.resultSource;
-  match.status = "finished";
-  match.updatedAt = recordedAt;
-  match.source = {
-    ...match.source,
-    provider: "manual",
-    lastSyncedAt: recordedAt,
-  };
+  const updatedMatch = await store.updateMatch(match.id, patch);
 
   return ok(
     {
-      match,
-      result: match.result,
+      match: updatedMatch,
+      result: updatedMatch.result,
       idempotent: false,
     },
     context,

@@ -1,6 +1,6 @@
 # Subagent 派单速览
 
-更新日期：2026-05-08
+更新日期：2026-05-09
 项目：夏日足球杯
 当前口径：MVP 功能完成与测试
 总看板：`docs/project-progress-board.md`
@@ -25,7 +25,7 @@
 ## 2. 当前压缩上下文
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程地基；阶段 1 已完成创建球员、假赛程、L1 UI、L1/L2/L3/SUPER 提交合同、admin 录结果、settlement/reward/claim、player.upgrade、T11 试玩材料和 T12 telemetry POC。当前主要缺口是客户端 L2/L3/SUPER UI、赛后揭晓/领奖 UI、CloudBase 持久化、真实数据源适配、社交传播、激励视频、功能开关、自动回归、GUI QA、压测和灰度。支付/通行证默认关闭。
+项目：夏日足球杯。阶段 0B 已完成工程地基；阶段 1 已完成创建球员、假赛程、L1/L2/L3/SUPER 最小预测 UI、L1/L2/L3/SUPER 提交合同、admin 录结果、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 smoke 脚本、telemetry 关键客户端触发点、T11 试玩材料和 T12 telemetry POC。当前主要缺口是真实 CloudBase live smoke、事务/唯一索引实测、真实数据源适配、社交传播、激励视频、功能开关、自动回归、GUI QA、压测和灰度。支付/通行证默认关闭。
 ```
 
 ## 3. 派单总原则
@@ -50,13 +50,22 @@
 
 ### Wave A：核心客户端闭环
 
+当前可派发：
+
 | 顺序 | ID | 任务 | 是否可并行 | 备注 |
 | --- | --- | --- | --- | --- |
-| 1 | M02 | L2/L3/SUPER Client Prediction UI | 可与 M03/M05 并行 | 先补预测入口 |
-| 2 | M03 | Settlement Reveal + Reward Claim UI | 可与 M02/M05 并行 | 先补领奖链路 |
-| 3 | M05 | CloudBase Persistent Store v0 | 可与 M02/M03 并行 | 后端长链路，尽早启动 |
-| 4 | M01 | Telemetry Hook Integration | 等 M02/M03 后更稳 | 避免和 UI 控制器冲突 |
-| 5 | M04 | Minimal Inventory + Equipment Display | M03 后更稳 | 接领奖/库存展示 |
+| 1 | M06 | CloudBase Idempotency + Transaction Tests | 可与 M07 并行 | 基于 M05 补事务/索引实测 |
+| 2 | M07 | Fixture Sync + Data Source Adapter | 可与 M06 并行 | 接真实赛事数据 |
+
+已完成，不再派发：
+
+| ID | 对应文档 | 备注 |
+| --- | --- | --- |
+| M01 | `docs/architecture/telemetry.md` | GUI 触发确认留给 T11/M15 |
+| M02 | `docs/product/prediction-flow.md`、`docs/product/prediction-rules.md` | GUI 回归留给 T11/M15 |
+| M03 | `docs/product/player-growth.md`、`docs/architecture/settlement.md` | 幂等/并发留给 M06 |
+| M04 | `docs/product/player-growth.md`、`docs/product/art-scope.md` | 正式视觉留给后续美术/海报任务 |
+| M05 | `docs/api/cloud-functions.md`、`docs/architecture/database.md` | live smoke、事务/唯一索引留给 M06 |
 
 ### Wave B：后端真实化
 
@@ -88,64 +97,28 @@
 
 ## 5. 可复制派单提示词
 
-### M02 L2/L3/SUPER Client Prediction UI
+### M06 CloudBase Idempotency + Transaction Tests
 
 ```text
-请完成 M02 L2/L3/SUPER Client Prediction UI。
+请完成 M06 CloudBase Idempotency + Transaction Tests。
 
 请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
-后端 T06A 已支持 L1/L2/L3/SUPER 提交合同，客户端当前只有 L1。请在比赛详情中增加 L2/L3/SUPER 的最小提交入口，使用稳定事件 clean_sheet/red_card/late_goal，保持锁盘态、已提交态和错误文案一致。
+基于 M05 的 CloudBase 持久化实现，补重复提交、重复结算、重复领奖、并发升级的事务和幂等测试。要求测试脚本可重复运行，不污染正式数据；更新 settlement 架构文档。
 
-写入范围：client/assets/scripts/features/prediction/、client/assets/scripts/features/match/、docs/product/prediction-flow.md。
-验收：运行 client TypeScript 检查和 git diff --check，并说明 Cocos 手动验证步骤。
+写入范围：cloudbase/functions/、tools/seed/、docs/architecture/settlement.md。
+验收：运行新增 M06 测试、M05 smoke、T04/T06A/T08/T09/T10 回归和 git diff --check。
 ```
 
-### M03 Settlement Reveal + Reward Claim UI
+### M07 Fixture Sync + Data Source Adapter
 
 ```text
-请完成 M03 Settlement Reveal + Reward Claim UI。
+请完成 M07 Fixture Sync + Data Source Adapter。
 
-请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
-现有 T09 有 settlement.claim POC，T10 有资源分配控制器，但客户端缺赛后揭晓和领奖入口。请在 settlement/player 功能下补最小 UI 控制器和 mock 数据路径，让用户能看到待领取奖励、领取训练点、刷新 inventory 并进入属性升级。
+请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md、ops/data-source/README.md。
+把 API-Football/football-data 字段映射到本项目 matches/result。没有真实 key 时使用本地 fixture JSON 回放。MVP/POTM 不自动结算；字段缺失要标记人工复核。
 
-写入范围：client/assets/scripts/features/settlement/、client/assets/scripts/features/player/、client/assets/scripts/services/api/、docs/product/player-growth.md。
-验收：运行 client TypeScript 检查和 git diff --check。
+写入范围：cloudbase/functions/match/、tools/seed/、ops/data-source/、docs/architecture/database.md。
+验收：运行 fixture 回放测试、match 函数回归、git diff --check。
 ```
 
-### M05 CloudBase Persistent Store v0
-
-```text
-请完成 M05 CloudBase Persistent Store v0。
-
-请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
-目标是把当前 in-memory POC 迁移到 CloudBase dev/staging 可持久化实现，同时保留本地 mock 测试。请优先抽象 store 边界，覆盖 prediction.submit、settlement.settleMatch、settlement.claim、player.upgrade。
-
-写入范围：cloudbase/functions/、cloudbase/database/、docs/api/cloud-functions.md、docs/architecture/database.md。
-验收：本地 POC 测试保留并通过；新增 CloudBase smoke 验收脚本；更新 database/API 文档。
-```
-
-### M01 Telemetry Hook Integration
-
-```text
-请完成 M01 Telemetry Hook Integration。
-
-请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
-基于已完成的 T12 telemetry 服务，把 telemetry.track 接入 onboarding_start、player_created、match_viewed、prediction_submitted、prediction_error、attribute_upgraded。
-
-写入范围：client/assets/scripts/features/onboarding/、client/assets/scripts/features/match/、client/assets/scripts/features/prediction/、client/assets/scripts/features/player/，必要时最小补充 client/assets/scripts/services/api/。
-验收：运行 client TypeScript 检查、telemetry 测试和 git diff --check；不要新增敏感字段。
-```
-
-### M04 Minimal Inventory + Equipment Display
-
-```text
-请完成 M04 Minimal Inventory + Equipment Display。
-
-请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md。
-基于 O03 美术范围，只做玩家主页里的基础外观和装备展示：发型、队服色、boots_basic、guard_basic/gloves_basic 占位。不接付费、不新增商店。若 inventory 只有 itemIds 或 token，先做只读展示。
-
-写入范围：client/assets/scripts/features/player/、client/assets/scripts/services/api/、docs/product/player-growth.md、docs/product/art-scope.md。
-验收：运行 client TypeScript 检查和 git diff --check。
-```
-
-后续 M06-M18 的完整任务卡和派单提示词见 `docs/plans/mvp-completion-plan.md`。
+后续 M08-M18 的完整任务卡和派单提示词见 `docs/plans/mvp-completion-plan.md`。

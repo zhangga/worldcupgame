@@ -5,21 +5,18 @@ const {
   VALID_LEVELS,
   VALID_OUTCOMES,
   VALID_SPECIAL_EVENTS,
-  addPrediction,
   fail,
-  findDuplicatePrediction,
-  findMatch,
   getAction,
   getPayload,
   getServerNow,
   isLocked,
-  listPredictionsForUser,
   makePredictionId,
   ok,
   resolveOpenId,
   toIso,
   userIdFromOpenId,
 } = require("../match/mock-store");
+const { createStore } = require("../_shared/store");
 
 async function main(event = {}, context = {}) {
   const action = getAction(event);
@@ -43,7 +40,7 @@ async function main(event = {}, context = {}) {
   );
 }
 
-function submit(event, context) {
+async function submit(event, context) {
   const payload = getPayload(event);
   const openid = resolveOpenId(event, context);
 
@@ -58,7 +55,8 @@ function submit(event, context) {
   }
 
   const input = validation.value;
-  const match = findMatch(input.matchId);
+  const store = createStore(event, context);
+  const match = await store.findMatch(input.matchId);
 
   if (!match) {
     return fail("MATCH_NOT_FOUND", "比赛不存在", context);
@@ -71,7 +69,20 @@ function submit(event, context) {
   }
 
   const userId = userIdFromOpenId(openid);
-  const duplicate = findDuplicatePrediction(userId, input.matchId, input.level);
+
+  if (store.strictPlayerOwnership) {
+    const player = await store.findPlayer(userId, input.playerId);
+
+    if (!player) {
+      return fail("PLAYER_NOT_FOUND", "球员不存在", context);
+    }
+  }
+
+  const duplicate = await store.findDuplicatePrediction(
+    userId,
+    input.matchId,
+    input.level,
+  );
 
   if (duplicate) {
     return fail("PREDICTION_DUPLICATE", "该比赛已提交预测", context);
@@ -91,7 +102,15 @@ function submit(event, context) {
     updatedAt: submittedAt,
   };
 
-  addPrediction(prediction);
+  const createResult = await store.createPrediction(prediction);
+
+  if (!createResult.ok) {
+    return fail(
+      createResult.errorCode || "PREDICTION_DUPLICATE",
+      "该比赛已提交预测",
+      context,
+    );
+  }
 
   return ok(
     {
@@ -103,7 +122,7 @@ function submit(event, context) {
   );
 }
 
-function listMine(event, context) {
+async function listMine(event, context) {
   const payload = getPayload(event);
   const openid = resolveOpenId(event, context);
 
@@ -115,14 +134,18 @@ function listMine(event, context) {
 
   return ok(
     {
-      predictions: listPredictionsForUser(userId, payload.matchId),
+      predictions: await createStore(event, context).listPredictionsForUser(
+        userId,
+        payload.matchId,
+        payload.status,
+      ),
       nextCursor: undefined,
     },
     context,
   );
 }
 
-function getMineForMatch(event, context) {
+async function getMineForMatch(event, context) {
   const payload = getPayload(event);
   const openid = resolveOpenId(event, context);
 
@@ -134,7 +157,8 @@ function getMineForMatch(event, context) {
     return fail("REQUEST_INVALID", "matchId is required", context);
   }
 
-  const match = findMatch(payload.matchId);
+  const store = createStore(event, context);
+  const match = await store.findMatch(payload.matchId);
 
   if (!match) {
     return fail("MATCH_NOT_FOUND", "比赛不存在", context);
@@ -143,7 +167,7 @@ function getMineForMatch(event, context) {
   return ok(
     {
       match,
-      predictions: listPredictionsForUser(
+      predictions: await store.listPredictionsForUser(
         userIdFromOpenId(openid),
         payload.matchId,
       ),

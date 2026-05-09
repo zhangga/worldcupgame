@@ -76,9 +76,19 @@
 | T08 | admin 不依赖美术 |
 | T09 | 奖励图标和 pending reward 展示占位 |
 | T10 | 训练点、属性、段位、装备占位 |
+| M04 | 球员主页展示发型、队服色、`boots_basic`、`guard_basic`、`gloves_basic`，缺正式图时统一使用 `placeholder_equipment_icon` |
 | T13 | 海报模板、群分享图、PK 战报视觉规范 |
 
-## 7. 风险与降级
+## 7. M04 最小装备展示口径
+
+M04 只做玩家主页里的只读展示：
+
+- 发型和队服色沿用选角配置文案，不新增素材规格。
+- `boots_basic`、`guard_basic`、`gloves_basic` 先作为基础装备 itemIds 展示。
+- 缺图时统一展示 `placeholder_equipment_icon` 文本占位，不出现空白或破图。
+- `equipment_token` 只作为库存数量展示，不开启兑换、购买、商店或付费入口。
+
+## 8. 风险与降级
 
 | 风险 | 降级方案 |
 | --- | --- |
@@ -88,7 +98,7 @@
 | 海报赶不上阶段 2 | 先做单一通用海报模板，晋升/神预测/PK 只换文案和色带 |
 | 合规疑似风险 | 立即替换为纯原创训练服、抽象足球元素、无国家队暗示 |
 
-## 8. 当前执行建议
+## 9. 当前执行建议
 
 1. 先按 `ops/art/style-brief.md` 做 `balanced_rookie` 试稿。
 2. 试稿通过后批量做 6 模板和 6 发型。

@@ -69,6 +69,27 @@ rewards
 
 ## 4. 一致性与幂等
 
+### M05 store 边界
+
+M05 后端实现新增 `cloudbase/functions/_shared/store.js` 作为可替换存储边界：
+
+- `memory` store：默认服务本地 POC、`__mockOpenid`、`__mockNow` 和现有 `tools/seed/*.test.mjs`。
+- `cloudbase` store：dev/staging 通过 `M05_STORE_MODE=cloudbase`、`CLOUDBASE_STORE=cloudbase` 或事件 `__store: "cloudbase"` 启用。
+- 业务函数不再直接读写 `match/mock-store.js` 的状态；`prediction.submit`、`settlement.settleMatch`、`settlement.claim`、`player.upgrade` 均通过 store 方法读写。
+- CloudBase store 使用 `matches`、`predictions`、`settlements`、`rewards`、`players`、`inventories` 集合；smoke 脚本会用稳定 `matchId/userId/playerId` 清理并重建测试数据。
+
+CloudBase dev/staging 部署前，先按 `cloudbase/database/m05-indexes.json` 创建索引，再运行：
+
+```bash
+M05_STORE_MODE=cloudbase TCB_ENV=<dev-or-staging-env> node cloudbase/functions/m05-cloudbase-smoke.test.mjs
+```
+
+没有 CloudBase SDK/凭据时，可先运行默认 memory dry-run 验证脚本本身：
+
+```bash
+node cloudbase/functions/m05-cloudbase-smoke.test.mjs
+```
+
 ### 创建球员
 
 `player.create` 需要在一个事务或补偿流程中完成：
@@ -98,6 +119,8 @@ userId + matchId + level
 
 唯一键冲突时返回 `PREDICTION_DUPLICATE`。
 
+M05 CloudBase store 在创建 `predictions` 前会查询 `players` 校验 `playerId` 属于当前用户；memory store 为了兼容历史 POC，只保留 `playerId` 非空校验。
+
 ### 结算
 
 结算幂等键为：
@@ -126,6 +149,19 @@ settlement:${matchId}:${predictionId}
 4. 更新 `rewards.status = claimed` 和 `claimedAt`。
 
 重复领取返回 `REWARD_ALREADY_CLAIMED`。
+
+M05 CloudBase store 会在事务边界内读取 `reward` 与 `inventory`，更新 `reward.status/claimedAt` 并把奖励增量写入 `inventories`。dev/staging 中如果没有库存记录返回 `INVENTORY_NOT_FOUND`；memory store 仍兼容 T09 POC，在缺库存时可创建临时库存。
+
+### 属性升级
+
+`player.upgrade` 通过 store 的升级提交边界读取当前 `player` 与 `inventory`，在同一提交中完成：
+
+1. 校验球员归属当前用户。
+2. 校验训练点余额。
+3. 扣减 `inventories.balances.training_point`。
+4. 更新 `players.attributes`、`rankScore`、`rank`、`totalTrainingPointsSpent`。
+
+阶段 1/M05 段位分仍采用 `newRankScore = oldRankScore + spentTrainingPoints`。M06 继续补并发扣减和事务冲突测试。
 
 ## 5. 索引策略
 
@@ -159,7 +195,7 @@ P1 索引：
 
 ## 7. 待后续确认
 
-- CloudBase 事务 API 使用方式和限制，需要 T02 实现前确认。
+- CloudBase 事务 API 已在 M05 store 边界中预留并调用；M06 需要补唯一索引和并发事务实测记录。
 - admin 函数和后台权限模型由后续结算/运营任务补充。
 - 真实赛事数据字段映射依赖 O02。
 - 榜单是否单独建缓存集合，等待阶段 2 社交与排行任务。

@@ -52,11 +52,11 @@ v1.0 不做或尽量延后：
 
 阶段 0B 开发主线已完成：工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
 
-阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T07A 今日赛程与 L1 预测 UI；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC；T10 训练点分配、属性升级、段位变化 POC；O04 内容预热、种子用户池、访谈提纲和试玩 SOP；T11 验收计划、试玩脚本和反馈记录模板；T12 telemetry 服务、telemetry.log 云函数 POC、事件白名单和敏感字段过滤。T09/T10 仍是 in-memory POC，正式 CloudBase 事务、唯一索引和真实数据源事件校验留给后续。
+阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T07A 今日赛程与 L1 预测 UI；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC；T10 训练点分配、属性升级、段位变化 POC；O04 内容预热、种子用户池、访谈提纲和试玩 SOP；T11 验收计划、试玩脚本和反馈记录模板；T12 telemetry 服务、telemetry.log 云函数 POC、事件白名单和敏感字段过滤；M01 telemetry 真实触发点接线；M02 L2/L3/SUPER 最小客户端预测 UI；M03 赛后奖励列表、领取奖励、训练点刷新到属性升级的 fallback UI；M04 最小外观/装备只读展示；M05 memory/cloudbase store 边界、CloudBase smoke 脚本和索引清单。正式 CloudBase live smoke、事务/唯一索引实测、真实数据源事件校验和 GUI 验收留给后续。
 
-T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Conditional Go/No-Go 必须等 10-20 人真实试玩、反馈表和 P0/P1 缺陷结论后判断。T12 当前尚未接入页面控制器，T11 前允许派发小范围 T12A，把 `telemetry.track` 接到选角、比赛详情、预测提交、奖励领取和属性升级等实际触发点。
+T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Conditional Go/No-Go 必须等 10-20 人真实试玩、反馈表和 P0/P1 缺陷结论后判断。M01 已把 `telemetry.track` 接到选角、比赛详情、预测提交和属性升级；奖励领取事件可在 M12 或后续广告/领奖联调时补齐。
 
-当前 MVP 主计划已迁移到 `docs/plans/mvp-completion-plan.md`。接下来默认使用 M01-M18 任务推进，目标是补齐 L2/L3/SUPER 客户端 UI、赛后揭晓/领奖 UI、最小装备展示、CloudBase 持久化、数据源适配、社交海报、群预测、PK、排行榜、激励视频、功能开关、自动回归、GUI QA、压测、灰度和发布候选检查。
+当前 MVP 主计划已迁移到 `docs/plans/mvp-completion-plan.md`。接下来默认使用 M01-M18 任务推进，目标是补齐 CloudBase 幂等事务验证、数据源适配、社交海报、群预测、PK、排行榜、激励视频、功能开关、自动回归、GUI QA、压测、灰度和发布候选检查。M01-M05 终端测试已通过，Cocos/微信开发者工具 GUI 验收和 CloudBase live smoke 留给后续。
 
 阶段 1 段位分口径：暂用 `newRankScore = oldRankScore + spentTrainingPoints`。后续若启用独立 `rank_score` 资源，必须统一调整 shared 和云函数，不由客户端自行换算。
 
@@ -68,17 +68,17 @@ T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Cond
 
 美术资产口径：首包只保留选角、预测、升级基础资产；海报、稀有外观、传奇报告素材走分包；外包先做 `balanced_rookie` 试稿。
 
-后续默认只引用上面九句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11/T12 材料的长任务详情。MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
+后续默认只引用上面九句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11/T12/M01-M05 材料的长任务详情。已完成任务与对应文档索引见 `docs/project-progress-board.md` 第 2 节；MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
 
 ### 阶段历史概览
 
 - 阶段 0B（4/28-4/30）已完成工程地基：仓库、shared、CloudBase 合同、Cocos 骨架、假赛程/L1 POC、选角草案、合规/数据源/美术启动。
-- 阶段 1（5/1-5/13）已完成主循环 POC 和验收材料：预测提交合同、L1 UI、admin 录结果、结算/领奖/升级 POC、telemetry POC、试玩 SOP。
+- 阶段 1（5/1-5/13）已完成主循环 POC 和验收材料：预测提交合同、L1 UI、admin 录结果、结算/领奖/升级 POC、telemetry POC 与客户端触发点、试玩 SOP。
 - 上述阶段的长派单材料已归档到 `docs/archive/`，不再作为新任务入口。
 
 ### 当前 MVP 推进方式
 
-当前只按 `docs/plans/mvp-completion-plan.md` 的 M01-M18 任务推进。短期重点是 M02/M03/M05 并行，随后接 M01/M04 和 T11 复核。
+当前只按 `docs/plans/mvp-completion-plan.md` 的 M01-M18 任务推进。短期重点是 M06/M07，并用 T11/M15 复核 GUI 主流程。
 
 ### 阶段 2：社交与变现（5/14-5/30）
 

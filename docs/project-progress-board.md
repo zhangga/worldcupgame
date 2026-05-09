@@ -1,6 +1,6 @@
 # 项目进度看板
 
-更新日期：2026-05-08
+更新日期：2026-05-09
 项目：夏日足球杯
 目标上线：2026-06-11
 当前规划口径：MVP 功能完成与测试
@@ -12,22 +12,28 @@
 
 ```text
 阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、假赛程、L1 POC、选角流程、合规/数据源/美术/冷启动文档。
-阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、T11 试玩材料、T12 telemetry POC。
-当前主要缺口：客户端只有 L1 预测 UI；领奖/赛后揭晓未形成完整页面；后端仍是 in-memory POC；CloudBase 真实集合/事务/唯一索引未落地；社交海报、群入口、PK、排行榜、激励视频尚未实现；T11 真实试玩未执行。
+阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1/L2/L3/SUPER 最小预测 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 smoke 脚本、T11 试玩材料、T12 telemetry POC、M01 telemetry 真实触发点。
+当前主要缺口：M01-M04 客户端路径尚未做 Cocos/微信开发者工具 GUI 验收；M05 CloudBase live smoke 未执行；CloudBase 事务/唯一索引未实测；真实数据源、社交海报、群入口、PK、排行榜、激励视频尚未实现；T11 真实试玩未执行。
 关键决策：项目名为夏日足球杯；支付/通行证默认关闭；重复预测提交拒绝；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；阶段 1 段位分暂用消耗训练点累加。
 ```
 
-## 2. 已完成任务压缩
+## 2. 已完成任务与文档索引
 
-| 分组 | 覆盖任务 | 压缩结论 |
-| --- | --- | --- |
-| 工程地基 | T00-T03 | 仓库、文档、shared 包、CloudBase 合同、Cocos 启动骨架和 mock API 边界已建立 |
-| 核心闭环 POC | T04-T05、T05A-T10 | 创建球员、假赛程、预测提交、假结果录入、结算、领奖、训练点升级、段位变化均有本地 POC |
-| 阶段 1 观测与验收 | T11、T12 | 内部试玩材料已齐；telemetry 服务和 `telemetry.log` POC 已完成，但真实触发点待 T12A |
-| 运营/调研 | O01-O04 | 合规、支付关闭策略、数据源口径、美术首包/分包、冷启动和试玩 SOP 已形成文档 |
-| 已确认决策 | 0001-0007 | 项目结构、云函数路由、重复提交、客户端路由、支付关闭、正式名称、数据源/结算口径已记录 |
+历史长回报不再复制。新 subagent 只看本表、当前任务卡和对应文档；追溯过程再看 `docs/archive/` 和 git 历史。
 
-历史长回报不再复制；追溯看 `docs/archive/` 和 git 历史。当前派单入口是 `docs/subagent-dispatch-quickstart.md`。
+| 任务 | 已完成能力 | 对应文档/入口 | 剩余注意 |
+| --- | --- | --- | --- |
+| T00-T03 | 仓库结构、shared 类型规则、CloudBase 合同、Cocos 启动骨架 | `README.md`、`docs/architecture/domain-model.md`、`docs/api/cloud-functions.md`、`docs/architecture/client-app.md` | 作为边界参考，不再派发 |
+| T04-T05、T05A | 假赛程/L1 POC、选角流程、客户端场景接线 | `docs/product/onboarding-flow.md`、`docs/architecture/client-app.md`、`docs/product/prediction-flow.md` | GUI 回归并入 M15 |
+| T06A、M02 | L1/L2/L3/SUPER 预测合同和最小客户端 UI | `docs/product/prediction-rules.md`、`docs/product/prediction-flow.md` | GUI 回归并入 M15 |
+| T08-T09、M03 | admin 录结果、结算、pending reward、领奖 UI | `docs/api/admin-tools.md`、`docs/architecture/settlement.md`、`docs/product/player-growth.md` | 重复/并发实测交给 M06 |
+| T10、M04 | 训练点升级、段位变化、最小外观/装备只读展示 | `docs/product/player-growth.md`、`docs/product/art-scope.md` | 正式视觉替换留给后续美术/海报任务 |
+| T12、M01 | telemetry 服务、敏感字段过滤、关键客户端触发点 | `docs/architecture/telemetry.md` | GUI 触发确认并入 M15 |
+| M05 | memory/cloudbase store 边界、CloudBase smoke 脚本、索引清单 | `docs/api/cloud-functions.md`、`docs/architecture/database.md`、`cloudbase/database/m05-indexes.json` | live smoke、唯一索引和事务实测交给 M06 |
+| O01-O04 | 合规/支付关闭、数据源口径、美术资产范围、冷启动试玩 SOP | `ops/compliance/README.md`、`ops/data-source/README.md`、`docs/product/art-scope.md`、`ops/playtest/` | 规则和价格类信息提审前复核 |
+| 0001-0007 | 已固化决策：项目结构、函数路由、重复提交、支付关闭、名称、数据源等 | `docs/decisions/` | 新决策继续补 ADR |
+
+当前派单入口：`docs/subagent-dispatch-quickstart.md`。当前总计划：`docs/plans/mvp-completion-plan.md`。
 
 ## 3. MVP 范围定义
 
@@ -57,12 +63,9 @@
 
 | 缺口 | 影响 | 对应任务 |
 | --- | --- | --- |
-| T12 未接真实触发点 | 试玩时无法自动沉淀漏斗，只能手工记录 | M01 |
-| 客户端只支持 L1 预测 UI | 设计文档里的 L2/L3/SUPER 无法给用户测试 | M02 |
-| 赛后揭晓和领奖 UI 不完整 | 用户无法顺滑完成“结算 -> 领奖 -> 升级” | M03 |
-| 装备/外观只有资料和占位 | MVP 的外观养成和晒图素材不足 | M04 |
-| 后端仍是 in-memory POC | 刷新/并发/多人测试会丢状态，不能灰度 | M05 |
-| CloudBase 事务与唯一索引未验证 | 重复发奖、重复升级、并发扣减仍有正式风险 | M06 |
+| M01-M04 GUI 路径尚未人工验证 | 终端测试已通过；仍需 Cocos Preview/微信开发者工具真实点击确认 telemetry、预测、领奖、升级、装备展示 | M15/T11 |
+| M05 CloudBase live smoke 未执行 | dev/staging 真实集合读写尚未用凭据跑通 | M06/环境准备 |
+| CloudBase 事务与唯一索引未实测 | 重复发奖、重复升级、并发扣减仍有正式风险 | M06 |
 | 真实赛事数据源未接入 | 只能跑假赛程，无法进入公开赛事节奏 | M07 |
 | 社交传播功能未实现 | v1.0 增长核心缺失 | M08-M11 |
 | 激励视频奖励未实现 | MVP 变现主入口缺失，广告发奖未校验 | M12 |
@@ -72,11 +75,11 @@
 
 | ID | 任务 | 线 | 优先级 | 状态 | 目标日期 | 依赖 |
 | --- | --- | --- | --- | --- | --- | --- |
-| M01 | Telemetry Hook Integration | 开发/观测 | P0 | Ready | 5/09 | T12 |
-| M02 | L2/L3/SUPER Client Prediction UI | 开发/客户端 | P0 | Ready | 5/10 | T06A/T07A |
-| M03 | Settlement Reveal + Reward Claim UI | 开发/客户端 | P0 | Ready | 5/10 | T09/T10 |
-| M04 | Minimal Inventory + Equipment Display | 开发/客户端 | P1 | Ready | 5/11 | O03/T10 |
-| M05 | CloudBase Persistent Store v0 | 开发/后端 | P0 | Ready | 5/13 | T02/T09/T10 |
+| M01 | Telemetry Hook Integration | 开发/观测 | P0 | Done | 5/09 | T12 |
+| M02 | L2/L3/SUPER Client Prediction UI | 开发/客户端 | P0 | Done | 5/10 | T06A/T07A |
+| M03 | Settlement Reveal + Reward Claim UI | 开发/客户端 | P0 | Done | 5/10 | T09/T10 |
+| M04 | Minimal Inventory + Equipment Display | 开发/客户端 | P1 | Done | 5/11 | O03/T10 |
+| M05 | CloudBase Persistent Store v0 | 开发/后端 | P0 | Done | 5/13 | T02/T09/T10 |
 | M06 | CloudBase Idempotency + Transaction Tests | 开发/后端 | P0 | Ready | 5/14 | M05 |
 | M07 | Fixture Sync + Data Source Adapter | 开发/数据 | P0 | Ready | 5/15 | O02/M05 |
 | M08 | Poster MVP: Promotion + Prediction + PK | 开发/社交 | P0 | Ready | 5/18 | O03/M03/M04 |
@@ -95,10 +98,10 @@
 
 ```text
 Wave A：5/08-5/13
-M01 -> M02 -> M03 -> M04 -> T11 内部试玩复核
+M06/M07 可基于 M05 继续；T11/M15 做 M01-M04 GUI 复核
 
 Wave B：5/13-5/17
-M05 -> M06 -> M07，补齐真实 CloudBase 与赛事数据基础
+M06 -> M07，补齐 CloudBase 幂等事务实测与赛事数据基础
 
 Wave C：5/18-5/24
 M08 -> M09 -> M10 -> M11 -> M12 -> M13，补齐 MVP 传播和广告奖励
