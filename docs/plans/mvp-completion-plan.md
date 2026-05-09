@@ -326,7 +326,7 @@ M01-M05 已完成，不再作为派单入口。详细文档索引见 `docs/proje
 | shared 类型 | `npm exec --yes --package=typescript -- tsc -p packages/shared/tsconfig.json --noEmit` | 无类型错误 |
 | client 类型 | `npm exec --yes --package typescript@5.4.5 -- tsc -p client/tsconfig.json --noEmit` | 无类型错误 |
 | POC 回归 | `node tools/seed/t04-poc.test.mjs` 等现有脚本 | 全部退出码 0 |
-| telemetry | `npm exec --yes --package tsx -- tsx client/assets/scripts/services/telemetry/TelemetryService.test.mjs` | 事件白名单和敏感字段过滤通过 |
+| telemetry | `npm exec --yes --package tsx -- tsx tools/client-tests/services/telemetry/TelemetryService.test.mjs` | 事件白名单和敏感字段过滤通过 |
 | CloudBase smoke | M05 新增脚本 | dev/staging 真实集合读写通过 |
 | GUI QA | Cocos Preview + 微信开发者工具 | 主流程截图/录屏齐全，P0 为 0 |
 | 压测 | M16 loadtest | 无重复发奖，失败可重试 |

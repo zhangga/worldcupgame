@@ -174,12 +174,15 @@ export class ResourceAllocationController extends Component {
     if (this.summaryLabel) {
       this.summaryLabel.string = viewModel.hasPlayer
         ? [
-            `${viewModel.playerName} · ${viewModel.rankLabel} · 段位分 ${viewModel.rankScore}`,
-            `可用训练点 ${viewModel.trainingPoints}`,
-            ...viewModel.attributes.map(
-              (attribute) =>
-                `${attribute.label} ${attribute.value} -> ${attribute.nextValue} · ${attribute.costText} · ${attribute.actionLabel}`,
-            ),
+            `${viewModel.playerName} · ${viewModel.rankLabel} · 段位分 ${viewModel.rankScore} · 可用训练点 ${viewModel.trainingPoints}`,
+            viewModel.attributes
+              .slice(0, 3)
+              .map(formatAttributeSummary)
+              .join(" / "),
+            viewModel.attributes
+              .slice(3)
+              .map(formatAttributeSummary)
+              .join(" / "),
           ].join("\n")
         : viewModel.emptyText;
     }
@@ -192,6 +195,12 @@ export class ResourceAllocationController extends Component {
       this.errorLabel.string = this.errorMessage;
     }
   }
+}
+
+function formatAttributeSummary(
+  attribute: ReturnType<typeof toResourceAllocationViewModel>["attributes"][number],
+): string {
+  return `${attribute.label}${attribute.value}->${attribute.nextValue} ${attribute.upgradeCost}点 ${attribute.actionLabel}`;
 }
 
 function getUpgradeErrorMessage(

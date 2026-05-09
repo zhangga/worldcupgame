@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const {
   MockTelemetryTransport,
   Telemetry,
-} = await import("./TelemetryService.ts");
+} = await import("../../../../client/assets/scripts/services/telemetry/TelemetryService.ts");
 
 const transport = new MockTelemetryTransport({
   print: false,

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const {
   MatchPredictionController,
   getPredictionErrorMessage,
-} = await import("./MatchPredictionController.ts");
+} = await import("../../../../client/assets/scripts/features/prediction/MatchPredictionController.ts");
 
 function createApiClient({ submitResponse }) {
   const requests = [];

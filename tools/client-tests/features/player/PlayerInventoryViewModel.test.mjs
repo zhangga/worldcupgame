@@ -4,7 +4,7 @@ const {
   PLAYER_INVENTORY_PLACEHOLDER_ASSET_ID,
   formatPlayerInventoryDisplay,
   toPlayerInventoryViewModel,
-} = await import("./PlayerViewModel.ts");
+} = await import("../../../../client/assets/scripts/features/player/PlayerViewModel.ts");
 
 const player = {
   id: "player_mock_001",

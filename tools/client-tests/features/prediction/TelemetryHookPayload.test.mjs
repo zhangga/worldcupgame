@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 const {
   trackOnboardingStart,
   trackPlayerCreated,
-} = await import("../onboarding/OnboardingTelemetry.ts");
-const { trackMatchViewed } = await import("../match/MatchTelemetry.ts");
-const { trackAttributeUpgraded } = await import("../player/PlayerTelemetry.ts");
+} = await import("../../../../client/assets/scripts/features/onboarding/OnboardingTelemetry.ts");
+const { trackMatchViewed } = await import("../../../../client/assets/scripts/features/match/MatchTelemetry.ts");
+const { trackAttributeUpgraded } = await import("../../../../client/assets/scripts/features/player/PlayerTelemetry.ts");
 
 function createTelemetryRecorder() {
   const events = [];

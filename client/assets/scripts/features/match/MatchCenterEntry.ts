@@ -460,23 +460,21 @@ export class MatchCenterEntry extends Component {
         viewModel.canSubmitPrediction,
       ),
     ];
-    const predictionsText =
+    const submittedText =
       viewModel.myPredictions.length > 0
         ? viewModel.myPredictions
             .map((prediction) => {
-              return `${getPredictionLevelLabel(prediction.level)} ${getPredictionPickSummary(prediction)} ${prediction.status}`;
+              return `${getPredictionLevelLabel(prediction.level)} ${getPredictionPickSummary(prediction)}`;
             })
-            .join("，")
+            .join(" / ")
         : "暂无";
 
     return [
-      viewModel.title,
-      `serverTime ${viewModel.serverTimeText}`,
-      `lockAt ${viewModel.lockAtText}`,
-      `canSubmitPrediction ${viewModel.canSubmitPrediction ? "true" : "false"}`,
-      `状态 ${viewModel.statusLabel}`,
-      `myPredictions ${predictionsText}`,
-      ...levelTexts,
+      `${viewModel.title} · ${viewModel.statusLabel}`,
+      `服务端 ${viewModel.serverTimeText} · 锁盘 ${viewModel.lockAtText}`,
+      `提交 ${viewModel.canSubmitPrediction ? "可提交" : "已锁盘"} · 已预测 ${submittedText}`,
+      `${levelTexts[0]} / ${levelTexts[1]}`,
+      `${levelTexts[2]} / ${levelTexts[3]}`,
     ].join("\n");
   }
 
@@ -558,24 +556,32 @@ export class MatchCenterEntry extends Component {
 
   private ensureFallbackUi(): void {
     if (!this.titleLabel) {
-      this.titleLabel = this.createLabel("MatchTitleLabel", "", 0, -104, 24, 640);
+      this.titleLabel = this.createLabel("MatchTitleLabel", "", 0, -110, 20, 640, 42);
     }
 
     if (!this.matchListLabel) {
-      this.matchListLabel = this.createLabel("MatchListLabel", "", 0, -190, 18, 680);
+      this.matchListLabel = this.createLabel("MatchListLabel", "", 0, -190, 18, 680, 160);
     }
 
     if (!this.detailLabel) {
-      this.detailLabel = this.createLabel("MatchDetailLabel", "", 0, -190, 18, 680);
-      this.detailLabel.node.getComponent(UITransform)?.setContentSize(680, 260);
+      this.detailLabel = this.createLabel(
+        "MatchDetailLabel",
+        "",
+        0,
+        -212,
+        14,
+        760,
+        116,
+        Label.VerticalAlign.TOP,
+      );
     }
 
     if (!this.emptyLabel) {
-      this.emptyLabel = this.createLabel("MatchEmptyLabel", "", 0, -260, 18, 640);
+      this.emptyLabel = this.createLabel("MatchEmptyLabel", "", 0, -260, 18, 640, 64);
     }
 
     if (!this.errorLabel) {
-      this.errorLabel = this.createLabel("MatchErrorLabel", "", 0, -502, 18, 640);
+      this.errorLabel = this.createLabel("MatchErrorLabel", "", 0, -272, 14, 640, 30);
     }
 
     if (this.fallbackUiCreated) {
@@ -598,92 +604,98 @@ export class MatchCenterEntry extends Component {
     ];
     this.detailButtons = [
       {
-        ...this.createButton("BackToMatchListButton", "返回赛程", -225, -304, () => {
+        ...this.createButton("BackToMatchListButton", "返回赛程", -520, -302, () => {
           this.backToMatchList();
-        }),
+        }, 130, 32, 13),
         alwaysVisible: true,
       },
       {
-        ...this.createButton("SubmitHomeWinButton", "主胜", -75, -304, () => {
+        ...this.createButton("SubmitHomeWinButton", "主胜", -360, -302, () => {
           this.submitHomeWin();
-        }),
+        }, 110, 32, 13),
         level: "L1",
       },
       {
-        ...this.createButton("SubmitDrawButton", "平局", 75, -304, () => {
+        ...this.createButton("SubmitDrawButton", "平局", -220, -302, () => {
           this.submitDraw();
-        }),
+        }, 110, 32, 13),
         level: "L1",
       },
       {
-        ...this.createButton("SubmitAwayWinButton", "客胜", 225, -304, () => {
+        ...this.createButton("SubmitAwayWinButton", "客胜", -80, -302, () => {
           this.submitAwayWin();
-        }),
+        }, 110, 32, 13),
         level: "L1",
       },
       {
-        ...this.createButton("SubmitL2HomeScoreButton", "L2 1-0", -225, -352, () => {
+        ...this.createButton("SubmitL2HomeScoreButton", "L2 1-0", 80, -302, () => {
           this.submitL2HomeScore();
-        }),
+        }, 120, 32, 13),
         level: "L2",
       },
       {
-        ...this.createButton("SubmitL2DrawScoreButton", "L2 1-1", 0, -352, () => {
+        ...this.createButton("SubmitL2DrawScoreButton", "L2 1-1", 230, -302, () => {
           this.submitL2DrawScore();
-        }),
+        }, 120, 32, 13),
         level: "L2",
       },
       {
-        ...this.createButton("SubmitL2AwayScoreButton", "L2 0-1", 225, -352, () => {
+        ...this.createButton("SubmitL2AwayScoreButton", "L2 0-1", 380, -302, () => {
           this.submitL2AwayScore();
-        }),
+        }, 120, 32, 13),
         level: "L2",
       },
       {
-        ...this.createButton("SubmitL3CleanSheetButton", "L3 1-0零封", -225, -400, () => {
+        ...this.createButton("SubmitL3CleanSheetButton", "L3 1-0零封", -450, -342, () => {
           this.submitL3CleanSheet();
-        }),
+        }, 145, 32, 13),
         level: "L3",
       },
       {
-        ...this.createButton("SubmitL3RedCardButton", "L3 1-1红牌", 0, -400, () => {
+        ...this.createButton("SubmitL3RedCardButton", "L3 1-1红牌", -285, -342, () => {
           this.submitL3RedCard();
-        }),
+        }, 145, 32, 13),
         level: "L3",
       },
       {
-        ...this.createButton("SubmitL3LateGoalButton", "L3 2-1 80+", 225, -400, () => {
+        ...this.createButton("SubmitL3LateGoalButton", "L3 2-1 80+", -120, -342, () => {
           this.submitL3LateGoal();
-        }),
+        }, 145, 32, 13),
         level: "L3",
       },
       {
         ...this.createButton(
           "SubmitSuperCleanSheetButton",
           "SUPER 1-0零封",
-          -225,
-          -448,
+          90,
+          -342,
           () => {
             this.submitSuperCleanSheet();
           },
+          180,
+          32,
+          13,
         ),
         level: "SUPER",
       },
       {
-        ...this.createButton("SubmitSuperRedCardButton", "SUPER 1-1红牌", 0, -448, () => {
+        ...this.createButton("SubmitSuperRedCardButton", "SUPER 1-1红牌", 290, -342, () => {
           this.submitSuperRedCard();
-        }),
+        }, 180, 32, 13),
         level: "SUPER",
       },
       {
         ...this.createButton(
           "SubmitSuperLateGoalButton",
           "SUPER 2-1 80+",
-          225,
-          -448,
+          490,
+          -342,
           () => {
             this.submitSuperLateGoal();
           },
+          180,
+          32,
+          13,
         ),
         level: "SUPER",
       },
@@ -698,18 +710,20 @@ export class MatchCenterEntry extends Component {
     y: number,
     fontSize: number,
     width: number,
+    height = 160,
+    verticalAlign = Label.VerticalAlign.CENTER,
   ): Label {
     const labelNode = new Node(name);
     labelNode.parent = this.node;
     labelNode.setPosition(new Vec3(x, y, 0));
-    labelNode.addComponent(UITransform).setContentSize(width, 160);
+    labelNode.addComponent(UITransform).setContentSize(width, height);
 
     const label = labelNode.addComponent(Label);
     label.string = value;
     label.fontSize = fontSize;
     label.lineHeight = fontSize + 6;
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
-    label.verticalAlign = Label.VerticalAlign.CENTER;
+    label.verticalAlign = verticalAlign;
 
     return label;
   }
@@ -720,18 +734,21 @@ export class MatchCenterEntry extends Component {
     x: number,
     y: number,
     onClick: () => void,
+    width = 180,
+    height = 44,
+    fontSize = 18,
   ): MatchButtonBinding {
     const buttonNode = new Node(name);
     buttonNode.parent = this.node;
     buttonNode.setPosition(new Vec3(x, y, 0));
-    buttonNode.addComponent(UITransform).setContentSize(180, 44);
+    buttonNode.addComponent(UITransform).setContentSize(width, height);
     buttonNode.addComponent(Button);
     buttonNode.on(Button.EventType.CLICK, onClick, this);
 
     const label = buttonNode.addComponent(Label);
     label.string = value;
-    label.fontSize = 18;
-    label.lineHeight = 24;
+    label.fontSize = fontSize;
+    label.lineHeight = fontSize + 6;
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
 

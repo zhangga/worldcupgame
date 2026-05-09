@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 
-const { MockApiClient } = await import("../../services/api/MockApiClient.ts");
+const { MockApiClient } = await import("../../../../client/assets/scripts/services/api/MockApiClient.ts");
 const {
   getSettlementClaimErrorMessage,
   toSettlementClaimViewModel,
-} = await import("./SettlementClaimViewModel.ts");
+} = await import("../../../../client/assets/scripts/features/settlement/SettlementClaimViewModel.ts");
 
 const api = new MockApiClient();
 

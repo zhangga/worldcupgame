@@ -14,8 +14,8 @@ import type {
 } from "../../services/api/ApiTypes";
 import { SettlementClaimController } from "../settlement/SettlementClaimController";
 import {
-  formatPlayerInventoryDisplay,
   formatPlayerProfile,
+  type PlayerInventoryViewModel,
   toPlayerInventoryViewModel,
 } from "./PlayerViewModel";
 import {
@@ -121,7 +121,7 @@ export class PlayerHomeController extends Component {
     }
 
     if (this.inventoryLabel) {
-      this.inventoryLabel.string = formatPlayerInventoryDisplay(
+      this.inventoryLabel.string = formatCompactPlayerInventoryDisplay(
         toPlayerInventoryViewModel(this.state.player, this.state.inventory),
       );
     }
@@ -205,11 +205,11 @@ export class PlayerHomeController extends Component {
 
   private ensureFallbackUi(): void {
     if (!this.profileLabel) {
-      this.profileLabel = this.createLabel("PlayerProfileLabel", "", 0, 96, 18, 680);
+      this.profileLabel = this.createLabel("PlayerProfileLabel", "", 0, 94, 16, 720, this.node, 48);
     }
 
     if (!this.resourceLabel) {
-      this.resourceLabel = this.createLabel("PlayerResourceLabel", "", 0, 32, 18, 680);
+      this.resourceLabel = this.createLabel("PlayerResourceLabel", "", 0, 46, 16, 680, this.node, 32);
     }
 
     if (!this.inventoryLabel) {
@@ -217,119 +217,133 @@ export class PlayerHomeController extends Component {
         "PlayerInventoryLabel",
         "",
         0,
-        -44,
-        16,
-        680,
+        -6,
+        14,
+        900,
+        this.node,
+        58,
       );
-      this.inventoryLabel.node.getComponent(UITransform)?.setContentSize(680, 92);
     }
 
     if (this.fallbackUiCreated) {
       return;
     }
 
-    const settlementRoot = this.createChildRoot("SettlementClaimRoot", 0, -160);
+    const settlementRoot = this.createChildRoot("SettlementClaimRoot", 0, -112, 900, 160);
     const settlementController =
       settlementRoot.addComponent(SettlementClaimController);
     settlementController.summaryLabel = this.createLabel(
       "SettlementSummaryLabel",
       "",
       0,
-      36,
-      18,
+      42,
+      16,
       680,
       settlementRoot,
+      34,
     );
     settlementController.rewardListLabel = this.createLabel(
       "SettlementRewardListLabel",
       "",
       0,
-      -18,
-      16,
-      680,
+      4,
+      14,
+      760,
       settlementRoot,
+      44,
     );
     settlementController.resultLabel = this.createLabel(
       "SettlementResultLabel",
       "",
       0,
-      -86,
-      16,
+      -38,
+      14,
       680,
       settlementRoot,
+      28,
     );
     settlementController.errorLabel = this.createLabel(
       "SettlementErrorLabel",
       "",
       0,
-      -122,
-      16,
+      -66,
+      14,
       680,
       settlementRoot,
+      28,
     );
-    this.createButton("RefreshRewardsButton", "刷新奖励", -110, -164, () => {
+    this.createButton("RefreshRewardsButton", "刷新奖励", -90, -96, () => {
       this.refreshRewards();
-    }, settlementRoot);
-    this.createButton("ClaimFirstRewardButton", "领取奖励", 110, -164, () => {
+    }, settlementRoot, 120, 34, 14);
+    this.createButton("ClaimFirstRewardButton", "领取奖励", 90, -96, () => {
       this.claimFirstReward();
-    }, settlementRoot);
+    }, settlementRoot, 120, 34, 14);
     this.settlementClaimController = settlementController;
 
-    const allocationRoot = this.createChildRoot("ResourceAllocationRoot", 0, -370);
+    const allocationRoot = this.createChildRoot("ResourceAllocationRoot", 0, -270, 920, 170);
     const allocationController =
       allocationRoot.addComponent(ResourceAllocationController);
     allocationController.summaryLabel = this.createLabel(
       "ResourceAllocationSummaryLabel",
       "",
       0,
-      26,
-      15,
-      700,
+      50,
+      13,
+      900,
       allocationRoot,
+      78,
     );
     allocationController.resultLabel = this.createLabel(
       "ResourceAllocationResultLabel",
       "",
       0,
-      -102,
-      15,
-      680,
+      -24,
+      13,
+      760,
       allocationRoot,
+      28,
     );
     allocationController.errorLabel = this.createLabel(
       "ResourceAllocationErrorLabel",
       "",
       0,
-      -136,
-      15,
-      680,
+      -52,
+      13,
+      760,
       allocationRoot,
+      28,
     );
-    this.createButton("UpgradeAttackButton", "进攻+1", -280, -178, () => {
+    this.createButton("UpgradeAttackButton", "进攻+1", -260, -88, () => {
       allocationController.upgradeAttack();
-    }, allocationRoot);
-    this.createButton("UpgradeDefenseButton", "防守+1", -140, -178, () => {
+    }, allocationRoot, 116, 32, 13);
+    this.createButton("UpgradeDefenseButton", "防守+1", -130, -88, () => {
       allocationController.upgradeDefense();
-    }, allocationRoot);
-    this.createButton("UpgradeTechniqueButton", "技术+1", 0, -178, () => {
+    }, allocationRoot, 116, 32, 13);
+    this.createButton("UpgradeTechniqueButton", "技术+1", 0, -88, () => {
       allocationController.upgradeTechnique();
-    }, allocationRoot);
-    this.createButton("UpgradeStaminaButton", "体能+1", 140, -178, () => {
+    }, allocationRoot, 116, 32, 13);
+    this.createButton("UpgradeStaminaButton", "体能+1", 130, -88, () => {
       allocationController.upgradeStamina();
-    }, allocationRoot);
-    this.createButton("UpgradeMentalityButton", "心态+1", 280, -178, () => {
+    }, allocationRoot, 116, 32, 13);
+    this.createButton("UpgradeMentalityButton", "心态+1", 260, -88, () => {
       allocationController.upgradeMentality();
-    }, allocationRoot);
+    }, allocationRoot, 116, 32, 13);
     this.resourceAllocationController = allocationController;
 
     this.fallbackUiCreated = true;
   }
 
-  private createChildRoot(name: string, x: number, y: number): Node {
+  private createChildRoot(
+    name: string,
+    x: number,
+    y: number,
+    width = 720,
+    height = 220,
+  ): Node {
     const child = new Node(name);
     child.parent = this.node;
     child.setPosition(new Vec3(x, y, 0));
-    child.addComponent(UITransform).setContentSize(720, 220);
+    child.addComponent(UITransform).setContentSize(width, height);
 
     return child;
   }
@@ -342,11 +356,12 @@ export class PlayerHomeController extends Component {
     fontSize: number,
     width: number,
     parent: Node = this.node,
+    height = 58,
   ): Label {
     const labelNode = new Node(name);
     labelNode.parent = parent;
     labelNode.setPosition(new Vec3(x, y, 0));
-    labelNode.addComponent(UITransform).setContentSize(width, 58);
+    labelNode.addComponent(UITransform).setContentSize(width, height);
 
     const label = labelNode.addComponent(Label);
     label.string = value;
@@ -365,19 +380,42 @@ export class PlayerHomeController extends Component {
     y: number,
     onClick: () => void,
     parent: Node = this.node,
+    width = 128,
+    height = 40,
+    fontSize = 16,
   ): void {
     const buttonNode = new Node(name);
     buttonNode.parent = parent;
     buttonNode.setPosition(new Vec3(x, y, 0));
-    buttonNode.addComponent(UITransform).setContentSize(128, 40);
+    buttonNode.addComponent(UITransform).setContentSize(width, height);
     buttonNode.addComponent(Button);
     buttonNode.on(Button.EventType.CLICK, onClick, this);
 
     const label = buttonNode.addComponent(Label);
     label.string = value;
-    label.fontSize = 16;
-    label.lineHeight = 22;
+    label.fontSize = fontSize;
+    label.lineHeight = fontSize + 6;
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
   }
+}
+
+function formatCompactPlayerInventoryDisplay(
+  viewModel: PlayerInventoryViewModel,
+): string {
+  if (!viewModel.hasPlayer) {
+    return viewModel.emptyText;
+  }
+
+  const equipmentText =
+    viewModel.equipmentItems.length > 0
+      ? viewModel.equipmentItems
+          .map((item) => `${item.slotLabel}:${item.label}`)
+          .join(" / ")
+      : "装备占位";
+
+  return [
+    `外观 ${viewModel.hairLabel} / ${viewModel.uniformColorLabel} ${viewModel.uniformColorHex}`,
+    `装备 ${equipmentText} · ${viewModel.equipmentTokenText}`,
+  ].join("\n");
 }

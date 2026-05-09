@@ -190,12 +190,16 @@ export class AppBootstrap extends Component {
     this.resolveSceneBindings();
     this.syncRouteRoots(state.route);
     this.renderPageControllers(state);
+    const showBootstrapStatus =
+      state.route.name === "boot" || state.phase === "error";
 
     if (this.titleLabel) {
+      this.titleLabel.node.active = showBootstrapStatus;
       this.titleLabel.string = "夏日足球杯";
     }
 
     if (this.statusLabel) {
+      this.statusLabel.node.active = showBootstrapStatus;
       this.statusLabel.string = state.loading
         ? "启动中"
         : state.phase === "error"
@@ -204,6 +208,7 @@ export class AppBootstrap extends Component {
     }
 
     if (this.routeLabel) {
+      this.routeLabel.node.active = showBootstrapStatus;
       this.routeLabel.string = this.getRouteText(state);
     }
   }
@@ -351,7 +356,7 @@ export class AppBootstrap extends Component {
     }
 
     if (!this.titleLabel) {
-      this.titleLabel = this.createLabel("TitleLabel", "夏日足球杯", 0, 88, 34);
+      this.titleLabel = this.createLabel("TitleLabel", "夏日足球杯", 0, 170, 34);
     }
 
     if (!this.statusLabel) {

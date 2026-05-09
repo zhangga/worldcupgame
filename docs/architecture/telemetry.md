@@ -145,6 +145,6 @@ T12A 仍应遵守本文件的字段白名单和敏感字段过滤规则。若 T1
 ## 7. 验收
 
 - 客户端 TypeScript 检查：`npm exec --yes --package typescript@5.4.5 -- tsc -p client/tsconfig.json --noEmit`
-- 客户端 mock POC：`npm exec --yes --package tsx -- tsx client/assets/scripts/services/telemetry/TelemetryService.test.mjs`
+- 客户端 mock POC：`npm exec --yes --package tsx -- tsx tools/client-tests/services/telemetry/TelemetryService.test.mjs`
 - 云函数 POC：`node cloudbase/functions/telemetry/telemetry-log.test.mjs`
 - 空白字符检查：`git diff --check`
