@@ -204,6 +204,7 @@ export interface PredictionDto {
   matchId: EntityId;
   level: PredictionLevel;
   pick: PredictionPickDto;
+  sourceGroupKey?: EntityId;
   status: PredictionStatus;
   submittedAt: IsoDateTimeString;
   lockedAt?: IsoDateTimeString;
@@ -335,6 +336,7 @@ export interface PredictionSubmitRequest {
   playerId: EntityId;
   level: PredictionLevel;
   pick: PredictionPickDto;
+  sourceGroupKey?: EntityId;
 }
 
 export interface PredictionSubmitResponse {

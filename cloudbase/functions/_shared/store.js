@@ -26,7 +26,9 @@ function createStore(event = {}, context = {}) {
   const mode = resolveStoreMode(event, context);
 
   if (mode === STORE_MODE_CLOUDBASE) {
-    return new CloudBaseStore();
+    return new CloudBaseStore({
+      db: resolveInjectedCloudBaseDatabase(context),
+    });
   }
 
   return new MemoryStore();
@@ -34,6 +36,10 @@ function createStore(event = {}, context = {}) {
 
 function resetMemoryStore() {
   resetMockStore();
+}
+
+function resolveInjectedCloudBaseDatabase(context) {
+  return context?.__cloudbaseDb;
 }
 
 function resolveStoreMode(event, context) {

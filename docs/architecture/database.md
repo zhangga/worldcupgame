@@ -90,6 +90,27 @@ M05_STORE_MODE=cloudbase TCB_ENV=<dev-or-staging-env> node cloudbase/functions/m
 node cloudbase/functions/m05-cloudbase-smoke.test.mjs
 ```
 
+### M07 赛事同步
+
+M07 在 `match.syncFixtures` 中新增外部数据源到 `matches` 的最小写入边界：
+
+- 仅系统/admin 可调用；普通客户端仍只能读取 `matches`。
+- API-Football 主源写 `source.provider = "api_football"`。
+- football-data.org 备源写 `source.provider = "backup"`，并用 `source.sourceName = "football_data_org"` 区分。
+- 外部比赛稳定 ID 为 `${provider}_${sourceMatchId}`，用于重复回放时 upsert。
+- `kickoffAt` 使用外部 UTC 时间；`lockAt` 由服务端按 `kickoffAt - 15min` 计算。
+- 完赛且比分、事件字段完整时写入 `score` 与 `result.specialEvents`。
+- MVP/POTM、球员评分和真实球员相关字段不写入自动结算字段。
+- 完赛但比分、事件或阶段字段缺失时写：
+
+```text
+status = "needs_review"
+needsManualReview = true
+manualReviewReason = score_missing | events_missing | stage_unknown | status_unknown
+```
+
+`needs_review` 是同步/运营态扩展，不进入自动结算。当前 `settlement.settleMatch` 只接受 `finished/settled` 且有 `score` 的比赛，因此 M07 缺字段样例不会自动发奖。
+
 ### 创建球员
 
 `player.create` 需要在一个事务或补偿流程中完成：
@@ -172,6 +193,7 @@ P0 索引：
 - `inventories.userId` 唯一。
 - `matches.kickoffAt`。
 - `matches.status, matches.kickoffAt`。
+- `matches.source.provider, matches.source.sourceMatchId`。
 - `predictions.userId, predictions.matchId, predictions.level` 唯一。
 - `predictions.matchId, predictions.level`。
 - `settlements.idempotencyKey` 唯一。
@@ -184,7 +206,7 @@ P1 索引：
 - `players.rank, players.rankScore`。
 - `predictions.userId, predictions.submittedAt`。
 - `settlements.userId, settlements.settledAt`。
-- `matches.source.provider, matches.source.sourceMatchId`。
+- `matches.needsManualReview, matches.kickoffAt`。
 
 ## 6. 数据生命周期
 
@@ -195,7 +217,7 @@ P1 索引：
 
 ## 7. 待后续确认
 
-- CloudBase 事务 API 已在 M05 store 边界中预留并调用；M06 需要补唯一索引和并发事务实测记录。
+- CloudBase 事务 API 已在 M05 store 边界中预留并调用；M06 已补 fake CloudBase 并发事务测试，live 验证待环境凭据。
 - admin 函数和后台权限模型由后续结算/运营任务补充。
-- 真实赛事数据字段映射依赖 O02。
+- M07 已补 API-Football/football-data.org 本地 fixture 回放；真实 API key 到位后仍需保存 3-5 条真实样例并跑 dev/staging smoke。
 - 榜单是否单独建缓存集合，等待阶段 2 社交与排行任务。

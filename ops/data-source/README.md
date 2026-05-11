@@ -78,6 +78,26 @@
 
 ## 4. 字段映射
 
+### 4.0 M07 工程落地口径
+
+M07 已在 `cloudbase/functions/match/` 增加 `match.syncFixtures` 和本地 fixture adapter：
+
+- 主源 `api_football`：映射 fixture id、UTC kickoff、round、主客队、状态、比分、events。
+- 备源 `football_data_org`：映射 match id、UTC kickoff、stage、主客队、状态、比分、goals、bookings。
+- 本地无 API key 时使用 `tools/seed/m07-source-fixtures.json` 回放，命令为：
+
+```bash
+node tools/seed/m07-fixture-replay.test.mjs
+```
+
+当前自动写入的 `specialEvents` 仅包含：
+
+- `clean_sheet`：最终比分任一方为 0。
+- `red_card`：API-Football card event detail 含 red/second yellow，或 football-data.org booking card 含 red。
+- `late_goal`：进球事件分钟数 >= 80。
+
+MVP/POTM、球员评分、真实球员姓名不进入自动结算字段。完赛但比分、事件或阶段字段缺失时，match 写为 `status = "needs_review"`、`needsManualReview = true`，等待 admin 人工复核，不触发自动发奖。
+
 ### 4.1 API-Football -> shared Match
 
 | shared 字段 | API-Football 字段 | 说明/风险 |

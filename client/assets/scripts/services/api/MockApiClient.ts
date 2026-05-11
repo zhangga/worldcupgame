@@ -409,6 +409,9 @@ export class MockApiClient implements ApiClient {
         matchId: request.matchId,
         level: request.level,
         pick: request.pick,
+        ...(request.sourceGroupKey
+          ? { sourceGroupKey: request.sourceGroupKey }
+          : {}),
         status: "submitted",
         submittedAt: now,
         createdAt: now,

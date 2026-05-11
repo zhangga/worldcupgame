@@ -1,0 +1,195 @@
+{
+  "apiFootball": [
+    {
+      "fixture": {
+        "id": 7001,
+        "date": "2026-06-11T20:00:00+00:00",
+        "timestamp": 1781208000,
+        "status": {
+          "short": "FT",
+          "long": "Match Finished"
+        }
+      },
+      "league": {
+        "round": "Group Stage - 1"
+      },
+      "teams": {
+        "home": {
+          "id": 301,
+          "name": "Northern Lights",
+          "code": "NOL"
+        },
+        "away": {
+          "id": 302,
+          "name": "Desert Suns",
+          "code": "DES"
+        }
+      },
+      "goals": {
+        "home": 2,
+        "away": 1
+      },
+      "score": {
+        "fulltime": {
+          "home": 2,
+          "away": 1
+        },
+        "extratime": {
+          "home": null,
+          "away": null
+        },
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      "events": [
+        {
+          "type": "Card",
+          "detail": "Red Card",
+          "team": {
+            "id": 302
+          },
+          "time": {
+            "elapsed": 63
+          }
+        },
+        {
+          "type": "Goal",
+          "detail": "Normal Goal",
+          "team": {
+            "id": 301
+          },
+          "time": {
+            "elapsed": 86,
+            "extra": 2
+          }
+        },
+        {
+          "type": "MVP",
+          "detail": "Player of Match",
+          "player": {
+            "name": "Ignored Sample"
+          }
+        }
+      ]
+    },
+    {
+      "fixture": {
+        "id": 7002,
+        "date": "2026-06-11T23:00:00+00:00",
+        "timestamp": 1781218800,
+        "status": {
+          "short": "FT",
+          "long": "Match Finished"
+        }
+      },
+      "league": {
+        "round": "Group Stage - 1"
+      },
+      "teams": {
+        "home": {
+          "id": 303,
+          "name": "River Town",
+          "code": "RIV"
+        },
+        "away": {
+          "id": 304,
+          "name": "Hill City",
+          "code": "HIL"
+        }
+      },
+      "goals": {
+        "home": 1,
+        "away": 1
+      },
+      "score": {
+        "fulltime": {
+          "home": 1,
+          "away": 1
+        },
+        "extratime": {
+          "home": null,
+          "away": null
+        },
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      }
+    }
+  ],
+  "footballData": [
+    {
+      "id": 9001,
+      "utcDate": "2026-06-11T21:00:00Z",
+      "status": "FINISHED",
+      "stage": "LAST_32",
+      "matchday": 1,
+      "homeTeam": {
+        "id": 401,
+        "name": "Forest Green",
+        "shortName": "Forest",
+        "tla": "FOR"
+      },
+      "awayTeam": {
+        "id": 402,
+        "name": "Coastal Blue",
+        "shortName": "Coastal",
+        "tla": "COA"
+      },
+      "score": {
+        "duration": "REGULAR",
+        "winner": "HOME_TEAM",
+        "fullTime": {
+          "home": 1,
+          "away": 0
+        }
+      },
+      "goals": [
+        {
+          "minute": 82,
+          "team": {
+            "id": 401
+          }
+        }
+      ],
+      "bookings": [
+        {
+          "minute": 44,
+          "team": {
+            "id": 402
+          },
+          "card": "RED_CARD"
+        }
+      ]
+    },
+    {
+      "id": 9002,
+      "utcDate": "2026-06-12T00:00:00Z",
+      "status": "TIMED",
+      "stage": "GROUP_STAGE",
+      "matchday": 1,
+      "homeTeam": {
+        "id": 403,
+        "name": "Metro White",
+        "shortName": "Metro",
+        "tla": "MET"
+      },
+      "awayTeam": {
+        "id": 404,
+        "name": "Valley Gold",
+        "shortName": "Valley",
+        "tla": "VAL"
+      },
+      "score": {
+        "duration": "REGULAR",
+        "winner": null,
+        "fullTime": {
+          "home": null,
+          "away": null
+        }
+      }
+    }
+  ]
+}

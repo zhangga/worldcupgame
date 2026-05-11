@@ -5,13 +5,20 @@ const {
   getDateKey,
   getPayload,
   getServerNow,
+  isAdminRequest,
   isLocked,
+  isSystemRequest,
   ok,
   resolveOpenId,
   toIso,
   userIdFromOpenId,
 } = require("./mock-store");
 const { createStore } = require("../_shared/store");
+const {
+  API_FOOTBALL_PROVIDER,
+  FOOTBALL_DATA_PROVIDER,
+  mapSourceFixture,
+} = require("./fixture-adapter");
 
 async function main(event = {}, context = {}) {
   const action = getAction(event);
@@ -26,6 +33,10 @@ async function main(event = {}, context = {}) {
 
   if (action === "getDetail") {
     return getDetail(event, context);
+  }
+
+  if (action === "syncFixtures") {
+    return syncFixtures(event, context);
   }
 
   return fail("REQUEST_INVALID", `Unsupported match action: ${action || "empty"}`, context);
@@ -98,7 +109,59 @@ async function getDetail(event, context) {
   );
 }
 
+async function syncFixtures(event, context) {
+  if (!isAdminRequest(event, context) && !isSystemRequest(event, context)) {
+    return fail("AUTH_REQUIRED", "需要管理员或系统权限", context);
+  }
+
+  const payload = getPayload(event);
+  const provider = payload.provider;
+
+  if (![API_FOOTBALL_PROVIDER, FOOTBALL_DATA_PROVIDER].includes(provider)) {
+    return fail("REQUEST_INVALID", "provider must be api_football or football_data_org", context);
+  }
+
+  if (!Array.isArray(payload.fixtures)) {
+    return fail("REQUEST_INVALID", "fixtures must be an array", context);
+  }
+
+  const store = createStore(event, context);
+  const syncedAt = toIso(getServerNow(event));
+  const matches = [];
+  const failures = [];
+
+  for (const fixture of payload.fixtures) {
+    const mapped = mapSourceFixture({
+      provider,
+      fixture,
+      syncedAt,
+    });
+
+    if (!mapped.ok) {
+      failures.push({
+        message: mapped.message,
+      });
+      continue;
+    }
+
+    matches.push(await store.upsertMatch(mapped.value));
+  }
+
+  return ok(
+    {
+      provider,
+      importedCount: matches.length,
+      failedCount: failures.length,
+      needsReviewCount: matches.filter((match) => match.needsManualReview).length,
+      matches,
+      failures,
+    },
+    context,
+  );
+}
+
 exports.main = main;
 exports.getToday = getToday;
 exports.listByDate = listByDate;
 exports.getDetail = getDetail;
+exports.syncFixtures = syncFixtures;

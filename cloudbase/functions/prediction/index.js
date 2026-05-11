@@ -96,6 +96,7 @@ async function submit(event, context) {
     matchId: input.matchId,
     level: input.level,
     pick: input.pick,
+    ...(input.sourceGroupKey ? { sourceGroupKey: input.sourceGroupKey } : {}),
     status: "submitted",
     submittedAt,
     createdAt: submittedAt,
@@ -191,6 +192,13 @@ function validateSubmitPredictionRequest(payload) {
 
   const level = payload.level;
   const pick = payload.pick;
+  const sourceGroupKey = readSourceGroupKey(
+    payload.sourceGroupKey || payload.groupKey,
+  );
+
+  if (!sourceGroupKey.ok) {
+    return sourceGroupKey;
+  }
 
   if (!isRecord(pick)) {
     return validationFailure("pick must be an object");
@@ -209,6 +217,9 @@ function validateSubmitPredictionRequest(payload) {
       matchId: payload.matchId,
       playerId: payload.playerId,
       level,
+      ...(sourceGroupKey.value
+        ? { sourceGroupKey: sourceGroupKey.value }
+        : {}),
       pick: {
         level,
         outcome: pick.outcome,
@@ -242,6 +253,9 @@ function validateSubmitPredictionRequest(payload) {
       matchId: payload.matchId,
       playerId: payload.playerId,
       level,
+      ...(sourceGroupKey.value
+        ? { sourceGroupKey: sourceGroupKey.value }
+        : {}),
       pick: {
         level,
         outcome: pick.outcome,
@@ -277,6 +291,9 @@ function validateSubmitPredictionRequest(payload) {
     matchId: payload.matchId,
     playerId: payload.playerId,
     level,
+    ...(sourceGroupKey.value
+      ? { sourceGroupKey: sourceGroupKey.value }
+      : {}),
     pick: normalizedPick,
   });
 }
@@ -310,6 +327,24 @@ function readSpecialEvent(value) {
   }
 
   return validationSuccess(value);
+}
+
+function readSourceGroupKey(value) {
+  if (value === undefined || value === null || value === "") {
+    return validationSuccess(undefined);
+  }
+
+  if (typeof value !== "string") {
+    return validationFailure("sourceGroupKey must be a string");
+  }
+
+  const normalized = value.trim();
+
+  if (!/^[A-Za-z0-9_-]{3,64}$/.test(normalized)) {
+    return validationFailure("sourceGroupKey is invalid");
+  }
+
+  return validationSuccess(normalized);
 }
 
 function getOutcomeFromScore(homeScore, awayScore) {

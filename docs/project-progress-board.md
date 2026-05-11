@@ -1,6 +1,6 @@
 # 项目进度看板
 
-更新日期：2026-05-09
+更新日期：2026-05-11
 项目：夏日足球杯
 目标上线：2026-06-11
 当前规划口径：MVP 功能完成与测试
@@ -12,8 +12,8 @@
 
 ```text
 阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、假赛程、L1 POC、选角流程、合规/数据源/美术/冷启动文档。
-阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1/L2/L3/SUPER 最小预测 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 smoke 脚本、T11 试玩材料、T12 telemetry POC、M01 telemetry 真实触发点。
-当前主要缺口：M01-M04 客户端路径尚未做 Cocos/微信开发者工具 GUI 验收；M05 CloudBase live smoke 未执行；CloudBase 事务/唯一索引未实测；真实数据源、社交海报、群入口、PK、排行榜、激励视频尚未实现；T11 真实试玩未执行。
+阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1/L2/L3/SUPER 最小预测 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 smoke 脚本、fake CloudBase 幂等事务测试、fixture sync/data source adapter、本地 fixture 回放、三类静态海报模板和预览、群预测分享卡回流和群榜 TOP3、好友 PK 固定 seed 模拟和战报摘要、全服每日榜和隐私降级、T11 试玩材料、T12 telemetry POC、M01 telemetry 真实触发点。
+当前主要缺口：M01-M04/M08-M11 客户端路径尚未做 Cocos/微信开发者工具 GUI 验收；M05/M06 CloudBase live smoke 未执行；真实 API key/live 样例未验证；激励视频尚未实现；T11 真实试玩未执行。
 关键决策：项目名为夏日足球杯；支付/通行证默认关闭；重复预测提交拒绝；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；阶段 1 段位分暂用消耗训练点累加。
 ```
 
@@ -26,10 +26,15 @@
 | T00-T03 | 仓库结构、shared 类型规则、CloudBase 合同、Cocos 启动骨架 | `README.md`、`docs/architecture/domain-model.md`、`docs/api/cloud-functions.md`、`docs/architecture/client-app.md` | 作为边界参考，不再派发 |
 | T04-T05、T05A | 假赛程/L1 POC、选角流程、客户端场景接线 | `docs/product/onboarding-flow.md`、`docs/architecture/client-app.md`、`docs/product/prediction-flow.md` | GUI 回归并入 M15 |
 | T06A、M02 | L1/L2/L3/SUPER 预测合同和最小客户端 UI | `docs/product/prediction-rules.md`、`docs/product/prediction-flow.md` | GUI 回归并入 M15 |
-| T08-T09、M03 | admin 录结果、结算、pending reward、领奖 UI | `docs/api/admin-tools.md`、`docs/architecture/settlement.md`、`docs/product/player-growth.md` | 重复/并发实测交给 M06 |
+| T08-T09、M03 | admin 录结果、结算、pending reward、领奖 UI | `docs/api/admin-tools.md`、`docs/architecture/settlement.md`、`docs/product/player-growth.md` | fake CloudBase 幂等/并发已由 M06 覆盖 |
 | T10、M04 | 训练点升级、段位变化、最小外观/装备只读展示 | `docs/product/player-growth.md`、`docs/product/art-scope.md` | 正式视觉替换留给后续美术/海报任务 |
 | T12、M01 | telemetry 服务、敏感字段过滤、关键客户端触发点 | `docs/architecture/telemetry.md` | GUI 触发确认并入 M15 |
-| M05 | memory/cloudbase store 边界、CloudBase smoke 脚本、索引清单 | `docs/api/cloud-functions.md`、`docs/architecture/database.md`、`cloudbase/database/m05-indexes.json` | live smoke、唯一索引和事务实测交给 M06 |
+| M05-M06 | memory/cloudbase store 边界、CloudBase smoke 脚本、索引清单、fake CloudBase 幂等事务测试 | `docs/api/cloud-functions.md`、`docs/architecture/database.md`、`docs/architecture/settlement.md`、`cloudbase/database/m05-indexes.json` | live smoke 待环境凭据 |
+| M07 | fixture sync、API-Football/football-data.org adapter、本地 fixture 回放、needs_review 人工复核降级 | `ops/data-source/README.md`、`docs/architecture/database.md`、`cloudbase/functions/match/README.md` | live API key 和 3-5 条真实样例待补 |
+| M08 | 晋升卡、神预测卡、PK 战报三类静态海报模板、预览工具和 Cocos 占位入口 | `docs/product/social-v1.md`、`docs/product/art-scope.md`、`tools/poster-preview/` | 正式 PNG/角色头像/小程序码和 GUI 截图并入后续 |
+| M09 | 群预测分享参数、回流解析、选角后进比赛详情、`sourceGroupKey` 透传、单场群榜 TOP3 | `docs/product/social-v1.md`、`cloudbase/functions/social/` | 真实群标识解密和 GUI 验收留后续 |
+| M10 | 好友 PK 固定 seed 模拟、3-5 条战报事件、客户端摘要、M08 PK 海报字段映射 | `docs/product/social-v1.md`、`cloudbase/functions/pk/` | 正式好友选择 UI、功能开关和 GUI 验收留后续 |
+| M11 | 全服段位分每日榜、predictionScore 口径、TOP50、myEntry、昵称/头像隐私降级、好友/战队榜降级 | `docs/product/social-v1.md`、`cloudbase/functions/leaderboard/` | live 定时重算、索引验证和 `leaderboard.enabled` 留后续 |
 | O01-O04 | 合规/支付关闭、数据源口径、美术资产范围、冷启动试玩 SOP | `ops/compliance/README.md`、`ops/data-source/README.md`、`docs/product/art-scope.md`、`ops/playtest/` | 规则和价格类信息提审前复核 |
 | 0001-0007 | 已固化决策：项目结构、函数路由、重复提交、支付关闭、名称、数据源等 | `docs/decisions/` | 新决策继续补 ADR |
 
@@ -63,11 +68,9 @@
 
 | 缺口 | 影响 | 对应任务 |
 | --- | --- | --- |
-| M01-M04 GUI 路径尚未人工验证 | 终端测试已通过；仍需 Cocos Preview/微信开发者工具真实点击确认 telemetry、预测、领奖、升级、装备展示 | M15/T11 |
-| M05 CloudBase live smoke 未执行 | dev/staging 真实集合读写尚未用凭据跑通 | M06/环境准备 |
-| CloudBase 事务与唯一索引未实测 | 重复发奖、重复升级、并发扣减仍有正式风险 | M06 |
-| 真实赛事数据源未接入 | 只能跑假赛程，无法进入公开赛事节奏 | M07 |
-| 社交传播功能未实现 | v1.0 增长核心缺失 | M08-M11 |
+| M01-M04/M08-M11 GUI 路径尚未人工验证 | 终端测试已通过；仍需 Cocos Preview/微信开发者工具真实点击确认 telemetry、预测、领奖、升级、装备展示、海报入口、群回流、PK 和榜单入口 | M15/T11 |
+| M05/M06 CloudBase live smoke 未执行 | dev/staging 真实集合读写与事务路径尚未用凭据跑通 | 环境准备 |
+| 真实 API key/live 样例未验证 | M07 已有本地 fixture 回放，但还不能证明真实接口字段稳定 | 环境准备/M14 |
 | 激励视频奖励未实现 | MVP 变现主入口缺失，广告发奖未校验 | M12 |
 | 自动化与 GUI 验证不足 | 只能证明局部 POC，不能证明完整 MVP | M13-M16 |
 
@@ -80,12 +83,12 @@
 | M03 | Settlement Reveal + Reward Claim UI | 开发/客户端 | P0 | Done | 5/10 | T09/T10 |
 | M04 | Minimal Inventory + Equipment Display | 开发/客户端 | P1 | Done | 5/11 | O03/T10 |
 | M05 | CloudBase Persistent Store v0 | 开发/后端 | P0 | Done | 5/13 | T02/T09/T10 |
-| M06 | CloudBase Idempotency + Transaction Tests | 开发/后端 | P0 | Ready | 5/14 | M05 |
-| M07 | Fixture Sync + Data Source Adapter | 开发/数据 | P0 | Ready | 5/15 | O02/M05 |
-| M08 | Poster MVP: Promotion + Prediction + PK | 开发/社交 | P0 | Ready | 5/18 | O03/M03/M04 |
-| M09 | Group Prediction Card + Group Rank MVP | 开发/社交 | P0 | Ready | 5/20 | M02/M05 |
-| M10 | Friend PK Simulation MVP | 开发/社交 | P1 | Ready | 5/21 | M04/M05 |
-| M11 | Leaderboard MVP | 开发/社交 | P1 | Ready | 5/22 | M05/M07 |
+| M06 | CloudBase Idempotency + Transaction Tests | 开发/后端 | P0 | Done | 5/14 | M05 |
+| M07 | Fixture Sync + Data Source Adapter | 开发/数据 | P0 | Done | 5/15 | O02/M05 |
+| M08 | Poster MVP: Promotion + Prediction + PK | 开发/社交 | P0 | Done | 5/18 | O03/M03/M04 |
+| M09 | Group Prediction Card + Group Rank MVP | 开发/社交 | P0 | Done | 5/20 | M02/M05 |
+| M10 | Friend PK Simulation MVP | 开发/社交 | P1 | Done | 5/21 | M04/M05 |
+| M11 | Leaderboard MVP | 开发/社交 | P1 | Done | 5/22 | M05/M07 |
 | M12 | Rewarded Video Double Reward | 开发/变现 | P0 | Ready | 5/24 | M03/M06 |
 | M13 | Feature Flags + Compliance Gates | 开发/合规 | P0 | Ready | 5/24 | O01/M05/M12 |
 | M14 | MVP Automated Regression Suite | 测试 | P0 | Ready | 5/25 | M01-M13 |
@@ -98,13 +101,13 @@
 
 ```text
 Wave A：5/08-5/13
-M06/M07 可基于 M05 继续；T11/M15 做 M01-M04 GUI 复核
+M01-M11 已完成终端验收；T11/M15 做 M01-M04/M08-M11 GUI 复核
 
 Wave B：5/13-5/17
-M06 -> M07，补齐 CloudBase 幂等事务实测与赛事数据基础
+真实 API key/live 样例和 CloudBase live smoke 等环境凭据后补跑
 
 Wave C：5/18-5/24
-M08 -> M09 -> M10 -> M11 -> M12 -> M13，补齐 MVP 传播和广告奖励
+M12 -> M13，补齐 MVP 广告奖励和功能开关
 
 Wave D：5/25-6/05
 M14 -> M15 -> M16 -> M17 -> M18，完成自动回归、GUI QA、压测、灰度、RC

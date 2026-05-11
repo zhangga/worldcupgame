@@ -42,6 +42,7 @@ export interface MatchPredictionControllerRuntime {
   api: ApiClient;
   getUserId?: () => string | undefined;
   getPlayerId: () => string | undefined;
+  getSourceGroupKey?: (matchId: string) => string | undefined;
   telemetry?: PredictionTelemetryTracker;
 }
 
@@ -52,12 +53,17 @@ export class MatchPredictionController {
 
   private getPlayerId: (() => string | undefined) | null = null;
 
+  private getSourceGroupKey:
+    | ((matchId: string) => string | undefined)
+    | null = null;
+
   private telemetry: PredictionTelemetryTracker = defaultTelemetry;
 
   public configure(runtime: MatchPredictionControllerRuntime): void {
     this.api = runtime.api;
     this.getUserId = runtime.getUserId ?? null;
     this.getPlayerId = runtime.getPlayerId;
+    this.getSourceGroupKey = runtime.getSourceGroupKey ?? null;
     this.telemetry = runtime.telemetry ?? defaultTelemetry;
   }
 
@@ -195,11 +201,13 @@ export class MatchPredictionController {
       return result;
     }
 
+    const sourceGroupKey = this.getSourceGroupKey?.(matchId);
     const response = await this.api.prediction.submit({
       matchId,
       playerId,
       level,
       pick,
+      ...(sourceGroupKey ? { sourceGroupKey } : {}),
     });
 
     const result = toPredictionSubmitResult(response);

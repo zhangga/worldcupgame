@@ -27,6 +27,10 @@ import {
 } from "../features/onboarding/OnboardingController";
 import { MatchCenterEntry } from "../features/match/MatchCenterEntry";
 import { PlayerHomeController } from "../features/player/PlayerHomeController";
+import {
+  parseGroupPredictionLaunchContext,
+  type GroupPredictionLaunchTarget,
+} from "../features/social/GroupPredictionCard";
 
 const { ccclass, property } = _decorator;
 
@@ -76,6 +80,10 @@ export class AppBootstrap extends Component {
 
   private platform: PlatformAdapter | null = null;
 
+  private pendingGroupPredictionTarget: GroupPredictionLaunchTarget | null = null;
+
+  private groupPredictionTargetOpened = false;
+
   private unsubscribeStore: (() => void) | null = null;
 
   private unsubscribeRoute: (() => void) | null = null;
@@ -121,6 +129,10 @@ export class AppBootstrap extends Component {
     });
 
     await this.platform.init();
+    this.pendingGroupPredictionTarget = parseGroupPredictionLaunchContext(
+      this.platform.getLaunchContext(),
+    );
+    this.groupPredictionTargetOpened = false;
     await this.platform.login();
 
     const loginResponse = await this.api.auth.login({
@@ -156,7 +168,12 @@ export class AppBootstrap extends Component {
         loginResponse.data.playerId ||
         loginResponse.data.onboardingCompleted,
     );
-    const route = getPostLoginRoute(hasPlayer, this.getDefaultReadyRoute());
+    const route = getPostLoginRoute(
+      hasPlayer,
+      this.pendingGroupPredictionTarget
+        ? "match_center"
+        : this.getDefaultReadyRoute(),
+    );
 
     this.store.patch({
       phase: "ready",
@@ -169,6 +186,7 @@ export class AppBootstrap extends Component {
       error: undefined,
     });
     this.navigate(route);
+    this.tryOpenPendingGroupPredictionTarget();
   }
 
   public retryBootstrap(): void {
@@ -211,6 +229,8 @@ export class AppBootstrap extends Component {
       this.routeLabel.node.active = showBootstrapStatus;
       this.routeLabel.string = this.getRouteText(state);
     }
+
+    this.tryOpenPendingGroupPredictionTarget();
   }
 
   private navigate(route: AppRoute): void {
@@ -235,8 +255,11 @@ export class AppBootstrap extends Component {
       error: undefined,
     });
     this.navigate({
-      name: this.getDefaultReadyRoute(),
+      name: this.pendingGroupPredictionTarget
+        ? "match_center"
+        : this.getDefaultReadyRoute(),
     });
+    this.tryOpenPendingGroupPredictionTarget();
   }
 
   private configurePageControllers(): void {
@@ -253,6 +276,10 @@ export class AppBootstrap extends Component {
     this.matchCenterEntry?.configure({
       api: this.api,
       onOpenPlayerHome: () => this.navigate({ name: "player_home" }),
+      getSourceGroupKey: (matchId) =>
+        this.pendingGroupPredictionTarget?.matchId === matchId
+          ? this.pendingGroupPredictionTarget.sourceGroupKey
+          : undefined,
     });
     this.playerHomeController?.configure({
       api: this.api,
@@ -332,6 +359,22 @@ export class AppBootstrap extends Component {
     return this.defaultReadyRoute === "player_home"
       ? "player_home"
       : "match_center";
+  }
+
+  private tryOpenPendingGroupPredictionTarget(): void {
+    const target = this.pendingGroupPredictionTarget;
+
+    if (
+      !target ||
+      this.groupPredictionTargetOpened ||
+      this.store.getState().route.name !== "match_center" ||
+      !this.matchCenterEntry
+    ) {
+      return;
+    }
+
+    this.groupPredictionTargetOpened = true;
+    void this.matchCenterEntry.openMatch(target.matchId);
   }
 
   private getRouteText(state: AppState): string {

@@ -477,7 +477,9 @@
     "__prefab": null,
     "titleLabel": null,
     "matchListLabel": null,
+    "detailLabel": null,
     "emptyLabel": null,
+    "errorLabel": null,
     "_id": "32Ve2c4/lOeab0TIhhjt8K"
   },
   {
@@ -562,6 +564,9 @@
     "__prefab": null,
     "profileLabel": null,
     "resourceLabel": null,
+    "inventoryLabel": null,
+    "resourceAllocationController": null,
+    "settlementClaimController": null,
     "_id": "66vvZCVM9IZYxnM618f5Br"
   },
   {

@@ -62,6 +62,7 @@ interface MatchDetailState {
 export interface MatchCenterRuntime {
   api: ApiClient;
   onOpenPlayerHome?: () => void;
+  getSourceGroupKey?: (matchId: string) => string | undefined;
   telemetry?: MatchTelemetryTracker & PredictionTelemetryTracker;
 }
 
@@ -123,6 +124,7 @@ export class MatchCenterEntry extends Component {
       api: runtime.api,
       getUserId: () => this.state.player?.userId,
       getPlayerId: () => this.state.player?.id,
+      getSourceGroupKey: runtime.getSourceGroupKey,
       telemetry: runtime.telemetry,
     });
   }

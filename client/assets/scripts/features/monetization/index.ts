@@ -1,0 +1,17 @@
+export {
+  REWARDED_VIDEO_DOUBLE_SCENE,
+  RewardedVideoDoubleRewardController,
+  canShowSettlementDoubleReward,
+  formatDoubleRewardText,
+  getGrantableRewardItems,
+  type AdGrantRewardResponse,
+  type AdRewardGrantPreview,
+  type AdRewardGrantRecord,
+  type AdVerifyRewardResponse,
+  type RewardedVideoAdapter,
+  type RewardedVideoDoubleAdApi,
+  type RewardedVideoDoubleRewardControllerOptions,
+  type RewardedVideoDoubleRewardResult,
+  type RewardedVideoDoubleRewardStatus,
+  type RewardedVideoWatchResult,
+} from "./RewardedVideoDoubleReward";

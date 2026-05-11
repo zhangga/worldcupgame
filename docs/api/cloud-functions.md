@@ -747,7 +747,105 @@ type SettlementSettleMatchResponse = {
 - `SETTLEMENT_NOT_READY`
 - `INTERNAL_ERROR`
 
-## 8. 客户端 mock 建议
+## 8. ad
+
+M12 只实现结算资源双倍激励视频，不接通行证、支付或分享兜底。
+
+### ad.verifyReward
+
+用途：客户端准备播放激励视频前，向服务端校验某条结算奖励是否可翻倍，并生成一次 `watchId`。
+
+请求：
+
+```ts
+type AdVerifyRewardRequest = {
+  rewardId: string
+  adScene: "settlement_double_reward"
+}
+```
+
+响应：
+
+```ts
+type AdVerifyRewardResponse = {
+  eligible: boolean
+  rewardId: string
+  adScene: "settlement_double_reward"
+  watchId?: string
+  grantStatus?: "already_granted"
+  grant?: AdRewardGrant
+  grantPreview: {
+    items: RewardItem[]
+    rewardText: string
+  }
+  verifiedAt: string
+}
+```
+
+校验要求：
+
+- openid 必须来自云函数上下文。
+- 只允许 `adScene="settlement_double_reward"`。
+- `reward.sourceType` 必须是 `prediction_settlement`。
+- `reward.status` 只允许 `pending` 或 `claimed`。
+- 若同一 `userId + rewardId + adScene` 已发过奖，返回 `grantStatus="already_granted"`，不生成新发奖。
+
+错误：
+
+- `AUTH_REQUIRED`
+- `SETTLEMENT_NOT_READY`
+- `REQUEST_INVALID`
+
+### ad.grantReward
+
+用途：客户端确认激励视频完整观看后，请求服务端幂等发放翻倍资源。
+
+请求：
+
+```ts
+type AdGrantRewardRequest = {
+  rewardId: string
+  adScene: "settlement_double_reward"
+  watchId: string
+}
+```
+
+响应：
+
+```ts
+type AdGrantRewardResponse = {
+  grantStatus: "granted" | "already_granted"
+  grant: {
+    id: string
+    idempotencyKey: string
+    userId: string
+    rewardId: string
+    rewardSourceId: string
+    adScene: "settlement_double_reward"
+    watchId: string
+    items: RewardItem[]
+    status: "granted"
+  }
+  inventory?: Inventory
+}
+```
+
+事务要求：
+
+- 客户端只有在广告完整观看后才能调用 `ad.grantReward`。
+- 服务端按 `idempotencyKey = ad:${userId}:${rewardId}:${adScene}` 幂等发放。
+- 发放内容等于原结算奖励中的资源型 `items`，即“再得一份同等资源”，不复制道具或付费权益。
+- 中途退出、广告加载失败、广告展示失败不得调用发奖；若绕过调用但没有合法 `watchId`，返回 `REQUEST_INVALID` 且不入账。
+- 重复请求返回 `already_granted`，不得再次增加库存。
+
+错误：
+
+- `AUTH_REQUIRED`
+- `SETTLEMENT_NOT_READY`
+- `INVENTORY_NOT_FOUND`
+- `REQUEST_INVALID`
+
+## 9. 客户端 mock 建议
 
 T03 客户端 mock 可先实现：
 
@@ -761,10 +859,12 @@ T03 客户端 mock 可先实现：
 - `prediction.listMine`
 - `settlement.listMine`
 - `settlement.claim`
+- `ad.verifyReward`
+- `ad.grantReward`
 
 mock 必须保留相同响应 envelope 和错误码，不要直接返回裸对象。
 
-## 9. T04 本地验收
+## 10. T04 本地验收
 
 从仓库根目录运行：
 
@@ -787,7 +887,7 @@ T04 POC passed
 - 已锁盘比赛返回 `MATCH_LOCKED`。
 - 不存在比赛返回 `MATCH_NOT_FOUND`。
 
-## 10. T06A 本地验收
+## 11. T06A 本地验收
 
 从仓库根目录运行：
 
@@ -810,7 +910,7 @@ T06A prediction contract passed
 - 同一用户同一比赛同一层级重复提交返回 `PREDICTION_DUPLICATE`。
 - 已锁盘比赛返回 `MATCH_LOCKED`。
 
-## 11. M05 持久化 store 验收
+## 12. M05 持久化 store 验收
 
 本地 POC 回归：
 
