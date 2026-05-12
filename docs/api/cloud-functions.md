@@ -751,6 +751,12 @@ type SettlementSettleMatchResponse = {
 
 M12 只实现结算资源双倍激励视频，不接通行证、支付或分享兜底。
 
+客户端顺序：
+
+1. 对可展示的 `pending`/`claimed` 结算奖励调用 `ad.verifyReward`，取得 `watchId`。
+2. 调用微信激励视频能力；只有关闭回调确认完整观看时才继续。
+3. 完整观看后调用 `ad.grantReward`；中途关闭、加载失败、展示失败或 SDK promise reject 均不调用发奖，也不触发分享兜底。
+
 ### ad.verifyReward
 
 用途：客户端准备播放激励视频前，向服务端校验某条结算奖励是否可翻倍，并生成一次 `watchId`。
@@ -834,6 +840,8 @@ type AdGrantRewardResponse = {
 
 - 客户端只有在广告完整观看后才能调用 `ad.grantReward`。
 - 服务端按 `idempotencyKey = ad:${userId}:${rewardId}:${adScene}` 幂等发放。
+- `adRewardWatches` 记录 `watchId`，状态从 `ready` 变为 `completed`；非法、他人或已失效 `watchId` 不入账。
+- `adRewardGrants` 记录发奖结果，建议在 CloudBase dev/staging 为 `idempotencyKey` 创建唯一索引。
 - 发放内容等于原结算奖励中的资源型 `items`，即“再得一份同等资源”，不复制道具或付费权益。
 - 中途退出、广告加载失败、广告展示失败不得调用发奖；若绕过调用但没有合法 `watchId`，返回 `REQUEST_INVALID` 且不入账。
 - 重复请求返回 `already_granted`，不得再次增加库存。

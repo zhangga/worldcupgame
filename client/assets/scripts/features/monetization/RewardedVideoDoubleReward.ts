@@ -135,9 +135,8 @@ export class RewardedVideoDoubleRewardController {
       });
     }
 
-    const watchResult = await this.videoAd.showRewardedVideo({
+    const watchResult = await this.showRewardedVideoSafely({
       rewardId: reward.id,
-      adScene: REWARDED_VIDEO_DOUBLE_SCENE,
       watchId: verified.data.watchId,
     });
 
@@ -176,6 +175,28 @@ export class RewardedVideoDoubleRewardController {
       grant: granted.data.grant,
       inventory: granted.data.inventory,
     });
+  }
+
+  private async showRewardedVideoSafely(request: {
+    rewardId: string;
+    watchId: string;
+  }): Promise<RewardedVideoWatchResult> {
+    try {
+      return await this.videoAd.showRewardedVideo({
+        rewardId: request.rewardId,
+        adScene: REWARDED_VIDEO_DOUBLE_SCENE,
+        watchId: request.watchId,
+      });
+    } catch (error) {
+      return {
+        completed: false,
+        reason: "show_failed",
+        message:
+          error instanceof Error && error.message
+            ? error.message
+            : "广告暂不可用，请稍后再试",
+      };
+    }
   }
 }
 

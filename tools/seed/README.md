@@ -6,6 +6,9 @@ T08 adds admin result input and settlement trigger stub coverage.
 T09 upgrades settlement coverage to prediction judging, pending rewards, and reward claim.
 M06 adds CloudBase-store idempotency and transaction coverage with a local fake CloudBase DB.
 M07 adds fixture replay coverage for API-Football and football-data.org adapters.
+M14 adds a single MVP regression runner that chains typecheck, seed regressions,
+client regression tests, and M05-M13 scripts with a module-level pass/fail
+summary.
 
 ## Files
 
@@ -29,6 +32,19 @@ node tools/seed/t08-admin-settlement.test.mjs
 node tools/seed/t09-settlement-reward.test.mjs
 node tools/seed/m06-cloudbase-idempotency.test.mjs
 node tools/seed/m07-fixture-replay.test.mjs
+```
+
+For the full repeatable MVP regression suite, run:
+
+```bash
+node tools/test/mvp-regression.mjs
+```
+
+Use `--verbose` when a task fails and you want live stdout/stderr while the
+runner executes:
+
+```bash
+node tools/test/mvp-regression.mjs --verbose
 ```
 
 The script uses `__mockOpenid` and `__mockNow` so it can run without CloudBase.

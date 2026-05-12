@@ -4,6 +4,11 @@ import type {
   AuthGetProfileResponse,
   AuthLoginRequest,
   AuthLoginResponse,
+  ClientConfigEnvironment,
+  ClientFeatureFlagKey,
+  ClientFeatureFlagsDto,
+  ConfigGetClientRequest,
+  ConfigGetClientResponse,
   MatchGetDetailRequest,
   MatchGetDetailResponse,
   MatchGetTodayRequest,
@@ -26,6 +31,11 @@ import type {
 } from "./ApiTypes";
 
 export interface ApiClient {
+  config: {
+    getClientConfig(
+      request: ConfigGetClientRequest,
+    ): Promise<ApiResponse<ConfigGetClientResponse>>;
+  };
   auth: {
     login(request: AuthLoginRequest): Promise<ApiResponse<AuthLoginResponse>>;
     getProfile(
@@ -67,6 +77,173 @@ export interface ApiClient {
       request: SettlementClaimRequest,
     ): Promise<ApiResponse<SettlementClaimResponse>>;
   };
+}
+
+export const CLIENT_FEATURE_FLAG_KEYS: readonly ClientFeatureFlagKey[] = [
+  "payment",
+  "pass",
+  "ad",
+  "poster",
+  "groupShare",
+  "leaderboard",
+];
+
+export const CLIENT_FEATURE_ENTRY_NODE_NAMES: Record<
+  ClientFeatureFlagKey,
+  readonly string[]
+> = {
+  payment: [
+    "PaymentRoot",
+    "PaymentButton",
+    "ShopButton",
+    "PassPaymentButton",
+  ],
+  pass: [
+    "PassRoot",
+    "PassButton",
+    "SeasonPassButton",
+  ],
+  ad: [
+    "AdRewardRoot",
+    "RewardedVideoRoot",
+    "DoubleRewardButton",
+    "WatchVideoDoubleButton",
+  ],
+  poster: [
+    "PosterRoot",
+    "PosterMvpRoot",
+    "PosterButton",
+    "SharePosterButton",
+  ],
+  groupShare: [
+    "GroupPredictionRoot",
+    "GroupShareButton",
+    "GroupPredictionButton",
+  ],
+  leaderboard: [
+    "LeaderboardRoot",
+    "LeaderboardButton",
+  ],
+};
+
+export const SAFE_CLIENT_FEATURE_FLAGS: ClientFeatureFlagsDto = {
+  payment: {
+    enabled: false,
+  },
+  pass: {
+    enabled: false,
+  },
+  ad: {
+    enabled: false,
+  },
+  poster: {
+    enabled: false,
+  },
+  groupShare: {
+    enabled: false,
+  },
+  leaderboard: {
+    enabled: false,
+  },
+};
+
+export function normalizeClientFeatureConfig(
+  input?: Partial<ConfigGetClientResponse> | null,
+): ConfigGetClientResponse {
+  const environment = normalizeClientConfigEnvironment(input?.environment);
+  const version =
+    typeof input?.version === "string" && input.version.trim()
+      ? input.version.trim()
+      : "client-safe-default";
+  const fetchedAt =
+    typeof input?.fetchedAt === "string" && input.fetchedAt.trim()
+      ? input.fetchedAt.trim()
+      : new Date(0).toISOString();
+
+  return {
+    environment,
+    version,
+    featureFlags: normalizeClientFeatureFlags(input?.featureFlags),
+    maintenance: {
+      enabled: input?.maintenance?.enabled === true,
+      ...(input?.maintenance?.message
+        ? { message: input.maintenance.message }
+        : {}),
+    },
+    fetchedAt,
+  };
+}
+
+export function normalizeClientFeatureFlags(
+  input?: Partial<ClientFeatureFlagsDto> | null,
+): ClientFeatureFlagsDto {
+  const flags = {} as ClientFeatureFlagsDto;
+
+  CLIENT_FEATURE_FLAG_KEYS.forEach((key) => {
+    const value = input?.[key];
+
+    flags[key] = {
+      enabled:
+        typeof value?.enabled === "boolean"
+          ? value.enabled
+          : SAFE_CLIENT_FEATURE_FLAGS[key].enabled,
+      ...(value?.owner ? { owner: value.owner } : {}),
+      ...(value?.reason ? { reason: value.reason } : {}),
+      ...(value?.updatedAt ? { updatedAt: value.updatedAt } : {}),
+    };
+  });
+
+  return flags;
+}
+
+export function normalizeClientConfigEnvironment(
+  value?: string,
+): ClientConfigEnvironment {
+  const normalized = (value || "").trim().toLowerCase();
+
+  if (normalized === "prod" || normalized === "production") {
+    return "production";
+  }
+
+  if (normalized === "gray" || normalized === "grayscale") {
+    return "gray";
+  }
+
+  if (normalized === "audit" || normalized === "review") {
+    return "review";
+  }
+
+  if (normalized === "staging" || normalized === "stage") {
+    return "staging";
+  }
+
+  return "dev";
+}
+
+export function isFeatureEnabled(
+  config: ConfigGetClientResponse | undefined | null,
+  key: ClientFeatureFlagKey,
+): boolean {
+  const normalized = normalizeClientFeatureConfig(config);
+
+  return normalized.featureFlags[key].enabled === true;
+}
+
+export function getClosedFeatureEntryNodeNames(
+  config: ConfigGetClientResponse | undefined | null,
+): string[] {
+  const normalized = normalizeClientFeatureConfig(config);
+  const nodeNames: string[] = [];
+
+  CLIENT_FEATURE_FLAG_KEYS.forEach((key) => {
+    if (normalized.featureFlags[key].enabled) {
+      return;
+    }
+
+    nodeNames.push(...CLIENT_FEATURE_ENTRY_NODE_NAMES[key]);
+  });
+
+  return nodeNames;
 }
 
 let requestCounter = 0;

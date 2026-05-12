@@ -8,6 +8,8 @@ import type {
   AuthGetProfileResponse,
   AuthLoginRequest,
   AuthLoginResponse,
+  ConfigGetClientRequest,
+  ConfigGetClientResponse,
   MatchGetDetailRequest,
   MatchGetDetailResponse,
   MatchGetTodayRequest,
@@ -46,6 +48,11 @@ function getWx(): WxGlobal | undefined {
 }
 
 export class CloudBaseApiClient implements ApiClient {
+  public config = {
+    getClientConfig: (request: ConfigGetClientRequest) =>
+      this.call<ConfigGetClientResponse>("config", "getClientConfig", request),
+  };
+
   public auth = {
     login: (request: AuthLoginRequest) =>
       this.call<AuthLoginResponse>("auth", "login", request),

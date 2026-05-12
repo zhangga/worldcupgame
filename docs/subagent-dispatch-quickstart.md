@@ -1,6 +1,6 @@
 # Subagent 派单速览
 
-更新日期：2026-05-11
+更新日期：2026-05-12
 项目：夏日足球杯
 当前口径：MVP 功能完成与测试
 总看板：`docs/project-progress-board.md`
@@ -25,7 +25,7 @@
 ## 2. 当前压缩上下文
 
 ```text
-项目：夏日足球杯。阶段 0B 已完成工程地基；阶段 1 已完成创建球员、假赛程、L1/L2/L3/SUPER 最小预测 UI、L1/L2/L3/SUPER 提交合同、admin 录结果、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 fake CloudBase 幂等事务测试、fixture sync/data source adapter、本地 fixture 回放、三类静态海报模板和预览、群预测卡回流和群榜 TOP3、好友 PK 固定 seed 模拟和战报摘要、全服每日榜和隐私降级、telemetry 关键客户端触发点、T11 试玩材料和 T12 telemetry POC。当前主要缺口是真实 CloudBase live smoke、真实 API key/live 样例、激励视频、功能开关、自动回归、GUI QA、压测和灰度。支付/通行证默认关闭。
+项目：夏日足球杯。阶段 0B 已完成工程地基；阶段 1 已完成创建球员、假赛程、L1/L2/L3/SUPER 最小预测 UI、L1/L2/L3/SUPER 提交合同、admin 录结果、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 fake CloudBase 幂等事务测试、fixture sync/data source adapter、本地 fixture 回放、三类静态海报模板和预览、群预测卡回流和群榜 TOP3、好友 PK 固定 seed 模拟和战报摘要、全服每日榜和隐私降级、结算双倍资源激励视频、远程功能开关和合规门禁、一条命令 MVP 自动回归、M15 Cocos/微信开发者工具部分 QA、telemetry 关键客户端触发点、T11 试玩材料和 T12 telemetry POC。当前主要缺口是微信开发者工具纯 GUI 手点复核、真实 CloudBase live smoke、真实 API key/live 样例、压测和灰度。支付/通行证默认关闭。
 ```
 
 ## 3. 派单总原则
@@ -54,8 +54,7 @@
 
 | 顺序 | ID | 任务 | 是否可并行 | 备注 |
 | --- | --- | --- | --- | --- |
-| 1 | M12 | Rewarded Video Double Reward | 可立即派发 | 只做结算双倍资源 |
-| 2 | M13 | Feature Flags + Compliance Gates | M12 后派发 | 接支付/广告/海报/群分享/榜单开关 |
+| 1 | M15 | Manual Touch Rerun | 需当前 WDT 窗口 | 补齐纯 GUI 手点录屏；不使用事件层 emit 替代点击 |
 
 已完成，不再派发：
 
@@ -72,6 +71,9 @@
 | M09 | `docs/product/social-v1.md`、`cloudbase/functions/social/` | 真实群标识解密、shareTicket 和 GUI 验收留后续 |
 | M10 | `docs/product/social-v1.md`、`cloudbase/functions/pk/` | 好友选择 UI、pk.enabled 开关和 GUI 验收留后续 |
 | M11 | `docs/product/social-v1.md`、`cloudbase/functions/leaderboard/` | live 定时重算、索引验证和 `leaderboard.enabled` 留后续 |
+| M12 | `docs/api/cloud-functions.md`、`ops/compliance/README.md`、`client/assets/scripts/features/monetization/` | 广告位 ID、GUI 验收和 `adRewardGrants.idempotencyKey` 唯一索引留后续 |
+| M13 | `ops/compliance/README.md`、`docs/architecture/database.md`、`cloudbase/functions/config/` | remoteConfigs live 文档、唯一索引和 GUI 隐藏效果留后续 |
+| M14 | `docs/plans/mvp-test-plan.md`、`tools/test/mvp-regression.mjs` | 当前 26 项本地自动回归已通过；GUI 和 live 环境留后续 |
 
 ### 环境补跑：后端真实化
 
@@ -80,35 +82,34 @@
 | 1 | CloudBase live smoke | M05/M06 真实环境验证 | dev/staging 凭据 |
 | 2 | Data source live sample | M07 真实 API 样例验证 | API key |
 
-### Wave C：社交与广告
+### Wave C：社交、广告与功能开关
 
 | 顺序 | ID | 任务 | 前置 |
 | --- | --- | --- | --- |
-| 1 | M12 | Rewarded Video Double Reward | M03/M06 |
-| 2 | M13 | Feature Flags + Compliance Gates | O01/M05/M12 |
+| 1 | M13 | Feature Flags + Compliance Gates | 已完成 |
 
 ### Wave D：测试与发布候选
 
 | 顺序 | ID | 任务 | 前置 |
 | --- | --- | --- | --- |
-| 1 | M14 | MVP Automated Regression Suite | M01-M13 |
-| 2 | M15 | Cocos/微信开发者工具 Full QA | M14 |
+| 1 | M14 | MVP Automated Regression Suite | 已完成 |
+| 2 | M15 | Manual Touch Rerun | M14，当前 WDT 窗口 |
 | 3 | M16 | Settlement Load Test + Disaster Drill | M06/M07 |
 | 4 | M17 | 100-300 人灰度与问题清零 | M15/M16 |
 | 5 | M18 | Launch RC Checklist | M17 |
 
 ## 5. 可复制派单提示词
 
-### M12 Rewarded Video Double Reward
+### M15 Manual Touch Rerun
 
 ```text
-请完成 M12 Rewarded Video Double Reward。
+请完成 M15 Manual Touch Rerun。
 
-请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md、docs/product/player-growth.md、ops/compliance/README.md。
-只实现结算资源双倍的激励视频场景，不接通行证和支付。客户端调用广告能力后必须由服务端 ad.verifyReward/grantReward 幂等发奖；中途退出和广告失败不发奖；不做分享兜底。
+请先阅读 AGENTS.md、docs/project-progress-board.md、docs/plans/mvp-completion-plan.md、docs/plans/mvp-test-plan.md、ops/playtest/m15-gui-qa/m15-full-qa-report.md。
+在当前微信开发者工具窗口人工手点完整 GUI 主流程，不使用事件层 emit 代替点击。覆盖新手、L1/L2/L3、结算、领奖、升级、海报、群分享、广告入口开关，补录屏和截图编号。不要写真实手机号、微信号或可识别私人信息。
 
-写入范围：client/assets/scripts/features/monetization/、cloudbase/functions/ad/、docs/api/cloud-functions.md、ops/compliance/README.md。
-验收：完整观看才发双倍奖励；中途退出/广告失败/重复请求不发奖；支付/通行证仍关闭；运行相关测试和 git diff --check。
+写入范围：ops/playtest/m15-gui-qa/、docs/plans/mvp-test-plan.md。
+验收：更新 M15 QA 报告中的 M15-P1-003 状态；补充至少一段纯 GUI 手点录屏和关键截图编号；如果人工手点也无法推进 canvas，则把 M15-P1-003 升级为 P0 并停止推进 M16。
 ```
 
-后续 M13-M18 的完整任务卡和派单提示词见 `docs/plans/mvp-completion-plan.md`。
+后续 M16-M18 的完整任务卡和派单提示词见 `docs/plans/mvp-completion-plan.md`。

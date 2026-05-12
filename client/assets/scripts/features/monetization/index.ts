@@ -15,3 +15,11 @@ export {
   type RewardedVideoDoubleRewardStatus,
   type RewardedVideoWatchResult,
 } from "./RewardedVideoDoubleReward";
+
+export {
+  WxRewardedVideoAdapter,
+  type WxRewardedVideoAd,
+  type WxRewardedVideoAdapterOptions,
+  type WxRewardedVideoApi,
+  type WxRewardedVideoCloseResult,
+} from "./WxRewardedVideoAdapter";

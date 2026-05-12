@@ -1,5 +1,7 @@
 import {
   errorResponse,
+  normalizeClientConfigEnvironment,
+  normalizeClientFeatureConfig,
   okResponse,
   type ApiClient,
 } from "./ApiClient";
@@ -8,6 +10,8 @@ import type {
   AuthGetProfileRequest,
   AuthLoginResponse,
   AuthLoginRequest,
+  ConfigGetClientRequest,
+  ConfigGetClientResponse,
   InventoryDto,
   MatchDto,
   MatchGetDetailResponse,
@@ -93,6 +97,50 @@ function lockAt(kickoffAt: string): string {
 }
 
 export class MockApiClient implements ApiClient {
+  public config = {
+    getClientConfig: async (request: ConfigGetClientRequest) => {
+      const environment = normalizeClientConfigEnvironment(request.environment);
+      const isReview = environment === "review";
+
+      return okResponse<ConfigGetClientResponse>(
+        normalizeClientFeatureConfig({
+          environment,
+          version: isReview ? "mock-m13-review" : "mock-m13-default",
+          featureFlags: {
+            payment: {
+              enabled: false,
+              owner: "合规/支付负责人",
+            },
+            pass: {
+              enabled: false,
+              owner: "商业化负责人",
+            },
+            ad: {
+              enabled: !isReview,
+              owner: "商业化负责人",
+            },
+            poster: {
+              enabled: true,
+              owner: "社交传播负责人",
+            },
+            groupShare: {
+              enabled: !isReview,
+              owner: "社交传播负责人",
+            },
+            leaderboard: {
+              enabled: !isReview,
+              owner: "社交传播负责人",
+            },
+          },
+          maintenance: {
+            enabled: false,
+          },
+          fetchedAt: MOCK_NOW,
+        }),
+      );
+    },
+  };
+
   private user: UserDto = {
     id: "user_mock_001",
     openid: "openid_mock_001",

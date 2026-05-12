@@ -1,6 +1,38 @@
 export type EntityId = string;
 export type IsoDateTimeString = string;
 
+export type ClientConfigEnvironment =
+  | "dev"
+  | "staging"
+  | "review"
+  | "gray"
+  | "production";
+
+export type ClientFeatureFlagKey =
+  | "payment"
+  | "pass"
+  | "ad"
+  | "poster"
+  | "groupShare"
+  | "leaderboard";
+
+export interface ClientFeatureGateDto {
+  enabled: boolean;
+  owner?: string;
+  reason?: string;
+  updatedAt?: IsoDateTimeString;
+}
+
+export type ClientFeatureFlagsDto = Record<
+  ClientFeatureFlagKey,
+  ClientFeatureGateDto
+>;
+
+export interface ClientMaintenanceConfigDto {
+  enabled: boolean;
+  message?: string;
+}
+
 export type SharedErrorCode =
   | "AUTH_REQUIRED"
   | "USER_NOT_FOUND"
@@ -367,4 +399,18 @@ export interface SettlementClaimRequest {
 export interface SettlementClaimResponse {
   reward: RewardDto;
   inventory: InventoryDto;
+}
+
+export interface ConfigGetClientRequest {
+  environment?: string;
+  clientVersion?: string;
+  channel?: string;
+}
+
+export interface ConfigGetClientResponse {
+  environment: ClientConfigEnvironment;
+  version: string;
+  featureFlags: ClientFeatureFlagsDto;
+  maintenance: ClientMaintenanceConfigDto;
+  fetchedAt: IsoDateTimeString;
 }

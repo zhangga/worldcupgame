@@ -229,7 +229,11 @@ export class PlayerHomeController extends Component {
       return;
     }
 
-    const settlementRoot = this.createChildRoot("SettlementClaimRoot", 0, -112, 900, 160);
+    this.createButton("OpenMatchCenterButton", "回赛程", -520, 138, () => {
+      this.openMatchCenter();
+    }, this.node, 120, 34, 14);
+
+    const settlementRoot = this.createChildRoot("SettlementClaimRoot", 0, -96, 900, 150);
     const settlementController =
       settlementRoot.addComponent(SettlementClaimController);
     settlementController.summaryLabel = this.createLabel(
@@ -280,7 +284,7 @@ export class PlayerHomeController extends Component {
     }, settlementRoot, 120, 34, 14);
     this.settlementClaimController = settlementController;
 
-    const allocationRoot = this.createChildRoot("ResourceAllocationRoot", 0, -270, 920, 170);
+    const allocationRoot = this.createChildRoot("ResourceAllocationRoot", 0, -232, 920, 150);
     const allocationController =
       allocationRoot.addComponent(ResourceAllocationController);
     allocationController.summaryLabel = this.createLabel(
@@ -291,13 +295,13 @@ export class PlayerHomeController extends Component {
       13,
       900,
       allocationRoot,
-      78,
+      66,
     );
     allocationController.resultLabel = this.createLabel(
       "ResourceAllocationResultLabel",
       "",
       0,
-      -24,
+      -18,
       13,
       760,
       allocationRoot,
@@ -307,25 +311,25 @@ export class PlayerHomeController extends Component {
       "ResourceAllocationErrorLabel",
       "",
       0,
-      -52,
+      -44,
       13,
       760,
       allocationRoot,
       28,
     );
-    this.createButton("UpgradeAttackButton", "进攻+1", -260, -88, () => {
+    this.createButton("UpgradeAttackButton", "进攻+1", -260, -70, () => {
       allocationController.upgradeAttack();
     }, allocationRoot, 116, 32, 13);
-    this.createButton("UpgradeDefenseButton", "防守+1", -130, -88, () => {
+    this.createButton("UpgradeDefenseButton", "防守+1", -130, -70, () => {
       allocationController.upgradeDefense();
     }, allocationRoot, 116, 32, 13);
-    this.createButton("UpgradeTechniqueButton", "技术+1", 0, -88, () => {
+    this.createButton("UpgradeTechniqueButton", "技术+1", 0, -70, () => {
       allocationController.upgradeTechnique();
     }, allocationRoot, 116, 32, 13);
-    this.createButton("UpgradeStaminaButton", "体能+1", 130, -88, () => {
+    this.createButton("UpgradeStaminaButton", "体能+1", 130, -70, () => {
       allocationController.upgradeStamina();
     }, allocationRoot, 116, 32, 13);
-    this.createButton("UpgradeMentalityButton", "心态+1", 260, -88, () => {
+    this.createButton("UpgradeMentalityButton", "心态+1", 260, -70, () => {
       allocationController.upgradeMentality();
     }, allocationRoot, 116, 32, 13);
     this.resourceAllocationController = allocationController;

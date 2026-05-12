@@ -213,7 +213,7 @@ export class OnboardingController extends Component {
     const viewModel = toOnboardingViewModel(this.state);
 
     if (this.titleLabel) {
-      this.titleLabel.string = viewModel.title;
+      this.titleLabel.string = `夏日足球杯\n${viewModel.title}`;
     }
 
     if (this.subtitleLabel) {
@@ -239,7 +239,7 @@ export class OnboardingController extends Component {
 
   private ensureFallbackUi(): void {
     if (!this.titleLabel) {
-      this.titleLabel = this.createLabel("OnboardingTitleLabel", "", 0, -104, 24, 640);
+      this.titleLabel = this.createLabel("OnboardingTitleLabel", "", 0, -96, 22, 640);
     }
 
     if (!this.subtitleLabel) {

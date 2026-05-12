@@ -114,6 +114,8 @@ export class MatchCenterEntry extends Component {
 
   private matchButtons: MatchButtonBinding[] = [];
 
+  private playerHomeButton: MatchButtonBinding | null = null;
+
   private detailButtons: MatchDetailButtonBinding[] = [];
 
   public configure(runtime: MatchCenterRuntime): void {
@@ -419,6 +421,7 @@ export class MatchCenterEntry extends Component {
     }
 
     this.renderMatchButtons(showingDetail);
+    this.renderPlayerHomeButton();
     this.renderDetailButtons(showingDetail);
   }
 
@@ -517,6 +520,16 @@ export class MatchCenterEntry extends Component {
     });
   }
 
+  private renderPlayerHomeButton(): void {
+    if (!this.playerHomeButton) {
+      return;
+    }
+
+    this.playerHomeButton.node.active = Boolean(
+      this.onOpenPlayerHome && this.state.player,
+    );
+  }
+
   private renderDetailButtons(showingDetail: boolean): void {
     const detail = this.detailState.detail;
     const viewModel = detail ? toMatchDetailViewModel(detail) : undefined;
@@ -604,6 +617,18 @@ export class MatchCenterEntry extends Component {
         void this.openMatchByIndex(3);
       }),
     ];
+    this.playerHomeButton = this.createButton(
+      "OpenPlayerHomeButton",
+      "球员主页",
+      520,
+      -110,
+      () => {
+        this.openPlayerHome();
+      },
+      130,
+      32,
+      13,
+    );
     this.detailButtons = [
       {
         ...this.createButton("BackToMatchListButton", "返回赛程", -520, -302, () => {

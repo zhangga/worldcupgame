@@ -16,6 +16,9 @@ const {
 } = await import(
   "../../../client/assets/scripts/features/monetization/RewardedVideoDoubleReward.ts"
 );
+const { WxRewardedVideoAdapter } = await import(
+  "../../../client/assets/scripts/features/monetization/WxRewardedVideoAdapter.ts"
+);
 
 const mockContext = {
   requestId: "req_m12_rewarded_video",
@@ -274,6 +277,87 @@ assert.deepEqual(clientCalls, {
   verify: 1,
   grant: 0,
 });
+
+clientCalls.verify = 0;
+clientCalls.grant = 0;
+const rejectedAdController = new RewardedVideoDoubleRewardController({
+  adApi,
+  videoAd: {
+    showRewardedVideo: async () => {
+      throw new Error("rewarded video show failed");
+    },
+  },
+});
+const rejectedAdResult = await rejectedAdController.requestDoubleReward(
+  memoryState.rewards[0],
+);
+assert.equal(rejectedAdResult.status, "ad_failed");
+assert.deepEqual(clientCalls, {
+  verify: 1,
+  grant: 0,
+});
+
+let capturedAdUnitId = "";
+let closeHandler = null;
+const wxCompletedAdapter = new WxRewardedVideoAdapter({
+  adUnitId: "adunit_m12_double",
+  wxApi: {
+    createRewardedVideoAd: (options) => {
+      capturedAdUnitId = options.adUnitId;
+      return {
+        onClose: (handler) => {
+          closeHandler = handler;
+        },
+        onError: () => {},
+        show: async () => {
+          queueMicrotask(() => closeHandler?.({ isEnded: true }));
+        },
+      };
+    },
+  },
+});
+const wxCompletedResult = await wxCompletedAdapter.showRewardedVideo({
+  rewardId,
+  adScene: REWARDED_VIDEO_DOUBLE_SCENE,
+  watchId: "watch_wx_completed",
+});
+assert.equal(capturedAdUnitId, "adunit_m12_double");
+assert.equal(wxCompletedResult.completed, true);
+
+closeHandler = null;
+const wxClosedAdapter = new WxRewardedVideoAdapter({
+  adUnitId: "adunit_m12_double",
+  wxApi: {
+    createRewardedVideoAd: () => ({
+      onClose: (handler) => {
+        closeHandler = handler;
+      },
+      onError: () => {},
+      show: async () => {
+        queueMicrotask(() => closeHandler?.({ isEnded: false }));
+      },
+    }),
+  },
+});
+const wxClosedResult = await wxClosedAdapter.showRewardedVideo({
+  rewardId,
+  adScene: REWARDED_VIDEO_DOUBLE_SCENE,
+  watchId: "watch_wx_closed",
+});
+assert.equal(wxClosedResult.completed, false);
+assert.equal(wxClosedResult.reason, "closed");
+
+const wxUnavailableAdapter = new WxRewardedVideoAdapter({
+  adUnitId: "adunit_m12_double",
+  wxApi: {},
+});
+const wxUnavailableResult = await wxUnavailableAdapter.showRewardedVideo({
+  rewardId,
+  adScene: REWARDED_VIDEO_DOUBLE_SCENE,
+  watchId: "watch_wx_unavailable",
+});
+assert.equal(wxUnavailableResult.completed, false);
+assert.equal(wxUnavailableResult.reason, "unavailable");
 
 assert.equal(
   canShowSettlementDoubleReward({

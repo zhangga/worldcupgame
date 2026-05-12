@@ -1,0 +1,36 @@
+# M15 Cocos Preview evidence
+date: 2026-05-12 17:31:03 CST
+
+## host
+ProductName:		macOS
+ProductVersion:		14.4.1
+BuildVersion:		23E224
+arm64
+
+## node/npm
+v22.22.1
+10.9.4
+
+## Cocos Creator
+3.8.8
+app: /Applications/Cocos/Creator/3.8.8/CocosCreator.app
+project: <repo>/client
+preview: http://127.0.0.1:7456/
+
+## preview health
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0 16232    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Headers: Content-Type
+Access-Control-Allow-Methods: *
+Content-Type: text/html; charset=utf-8
+Content-Length: 16232
+ETag: W/"3f68-rjRup6D8zLNtsBpKlUkmkpXmRfc"
+Vary: Accept-Encoding
+Date: Tue, 12 May 2026 09:31:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

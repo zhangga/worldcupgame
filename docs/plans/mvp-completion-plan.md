@@ -1,6 +1,6 @@
 # MVP Completion Plan
 
-更新日期：2026-05-11
+更新日期：2026-05-12
 项目：夏日足球杯
 目标：在 2026-06-05 前完成并验证 MVP 全功能，进入发布候选阶段。
 
@@ -28,6 +28,9 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 - 群预测分享参数、回流到比赛详情、选角后继续打开目标比赛、单场群榜 TOP3 和 `sourceGroupKey` 透传。
 - 好友 PK 固定 seed 模拟、3-5 条战报事件、客户端摘要和 PK 海报字段映射。
 - 全服段位分每日榜、predictionScore 口径、TOP50、myEntry 和隐私降级。
+- 结算双倍资源激励视频、微信广告完整观看判断、服务端幂等发奖和失败不发奖兜底。
+- 远程功能开关、review/gray/production 配置、fail-closed 默认值、支付/通行证默认关闭和入口隐藏 helper。
+- 一条命令的 MVP 自动回归，覆盖 shared/client typecheck、T04/T06A/T08/T09/T12、M01-M13 脚本和核心覆盖点。
 - 合规、数据源、美术范围、冷启动、试玩 SOP 文档。
 
 ### 不足以称为 MVP 的部分
@@ -40,8 +43,10 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 - M09 已补群预测卡参数、回流解析、群榜 TOP3 和 mock group key 降级，但真实微信群标识解密和 GUI 验收仍待后续。
 - M10 已补好友 PK 模拟和战报摘要，但正式场景按钮、好友选择 UI、CloudBase live 和 GUI 验收仍待后续。
 - M11 已补全服每日榜、预测分榜口径、隐私降级和好友/战队降级文案，但 live 定时触发、索引验证和 GUI 验收仍待后续。
-- 激励视频尚未实现。
-- 只有局部脚本测试，缺完整自动回归、GUI QA、压测和灰度记录。
+- M12 已补结算双倍资源激励视频，但真实广告位 ID、微信开发者工具 GUI、CloudBase live 索引仍待后续。
+- M13 已补功能开关和合规门禁，但 remoteConfigs 文档、live 唯一索引和 GUI 隐藏效果仍待后续。
+- M14 已补本地自动回归，但仍缺 GUI QA、压测和灰度记录。
+- M15 已补 Cocos/微信开发者工具部分 QA、WDT 证据和 GUI 入口代码侧修复，但微信端纯 GUI 手点完整流程仍需人工复核。
 
 ## 3. 执行波次
 
@@ -49,14 +54,14 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 | --- | --- | --- | --- |
 | A | 5/08-5/13 | 补齐核心客户端闭环并执行内部试玩 | M01-M04、T11 反馈表 |
 | B | 5/13-5/17 | 准备 CloudBase live 验证和真实数据源样例验证 | live smoke / live sample 记录 |
-| C | 5/18-5/24 | 补齐 MVP 社交传播与广告奖励 | M12-M13 |
-| D | 5/25-6/05 | 完整测试、压测、灰度、发布候选 | M14-M18 |
+| C | 5/18-5/24 | 补齐 MVP 社交传播、广告奖励与功能开关 | M13 已完成 |
+| D | 5/25-6/05 | 完整测试、压测、灰度、发布候选 | M14 已完成；M15-M18 |
 
 ## 4. 任务卡
 
 ### 已完成任务压缩索引
 
-M01-M11 已完成，不再作为派单入口。详细文档索引见 `docs/project-progress-board.md` 第 2 节。
+M01-M14 已完成，不再作为派单入口。详细文档索引见 `docs/project-progress-board.md` 第 2 节。
 
 | ID | 压缩结论 | 主文档 | 后续归属 |
 | --- | --- | --- | --- |
@@ -71,85 +76,28 @@ M01-M11 已完成，不再作为派单入口。详细文档索引见 `docs/proje
 | M09 | 群预测卡参数、分享回流、选角后进比赛详情、`sourceGroupKey` 透传和单场群榜 TOP3 已完成；无分享奖励 | `docs/product/social-v1.md`、`cloudbase/functions/social/` | 真实群标识解密、shareTicket 和 GUI 验收留后续 |
 | M10 | `pk.simulate` 固定 seed 模拟、比分/winner/3-5 条事件、客户端战报摘要和 M08 PK 海报字段映射已完成 | `docs/product/social-v1.md`、`cloudbase/functions/pk/` | 好友选择 UI、pk.enabled 开关和 GUI 验收留后续 |
 | M11 | 全服段位分每日榜、predictionScore 榜、TOP50、myEntry、空榜文案、隐私授权降级和好友/战队榜降级接口已完成 | `docs/product/social-v1.md`、`cloudbase/functions/leaderboard/` | live 定时重算、索引验证和 `leaderboard.enabled` 留后续 |
+| M12 | 结算资源双倍激励视频、微信完整观看判断、`ad.verifyReward/ad.grantReward` 幂等发奖、广告失败/中途退出不发奖、不分享兜底已完成 | `docs/api/cloud-functions.md`、`ops/compliance/README.md`、`client/assets/scripts/features/monetization/` | 广告位 ID、GUI 验收和 `adRewardGrants.idempotencyKey` 唯一索引留后续 |
+| M13 | `config.getClientConfig`、review/gray/production 环境别名、remoteConfigs 覆盖、fail-closed 默认值和客户端入口隐藏 helper 已完成；review 默认关闭支付、通行证、广告、群分享、榜单，保留静态海报 | `ops/compliance/README.md`、`docs/architecture/database.md`、`cloudbase/functions/config/` | remoteConfigs live 文档、唯一索引和 GUI 隐藏效果留后续 |
+| M14 | `node tools/test/mvp-regression.mjs` 已串起自动回归；M15 接入后当前为 26 项检查，覆盖新用户、预测、录结果、结算、领奖、升级、重复保护、广告双倍和功能开关；manifest 自测保证覆盖点不漏 | `docs/plans/mvp-test-plan.md`、`tools/test/mvp-regression.mjs`、`tools/test/mvp-regression.manifest.test.mjs` | CloudBase live、真实 API live sample、Cocos/微信开发者工具 GUI 留后续 |
 
-### M12 Rewarded Video Double Reward
+### M15 Manual Touch Rerun
 
 优先级：P0
-写入范围：`client/assets/scripts/features/monetization/`、`cloudbase/functions/ad/`、`docs/api/cloud-functions.md`、`ops/compliance/README.md`
+写入范围：`ops/playtest/m15-gui-qa/`、`docs/plans/mvp-test-plan.md`
 
-目标：只接“结算双倍资源”激励视频，完整观看才发奖，中途退出不发奖。
+目标：补齐 M15 未完成的微信开发者工具纯 GUI 手点主流程，不依赖事件层 emit 或外部自动化点击。
 
 验收：
 
-- 广告按钮只在 pending/claimed reward 合理状态出现。
-- 完整观看后服务端按 `userId + rewardId + adScene` 幂等发放双倍奖励。
-- 中途退出、广告失败、重复请求不发奖。
-- 不启用分享兜底奖励。
-- 支付/通行证仍关闭。
+- 在当前微信开发者工具窗口人工手点完成新手、L1/L2/L3、结算、领奖、升级、海报、群分享、广告入口开关。
+- 补充至少一段录屏和关键截图编号。
+- 更新 `ops/playtest/m15-gui-qa/m15-full-qa-report.md` 中 `M15-P1-003` 状态。
+- 如果人工手点也无法推进 canvas，将 `M15-P1-003` 升级为 P0 并停止推进 M16。
 
 派单提示词：
 
 ```text
-请完成 M12 Rewarded Video Double Reward。只实现结算资源双倍的激励视频场景，不接通行证和支付。客户端调用广告能力后必须由服务端 ad.verifyReward/grantReward 幂等发奖；中途退出和广告失败不发奖；不做分享兜底。
-```
-
-### M13 Feature Flags + Compliance Gates
-
-优先级：P0
-写入范围：`cloudbase/functions/config/`、`client/assets/scripts/services/api/`、`ops/compliance/README.md`、`docs/architecture/database.md`
-
-目标：上线前所有高风险功能可远程关闭，审核包默认支付关闭。
-
-验收：
-
-- 至少支持 `payment.enabled=false`、`pass.enabled=false`、`ad.enabled`、`poster.enabled`、`groupShare.enabled`、`leaderboard.enabled`。
-- 客户端启动后读取配置并隐藏关闭功能入口。
-- 审核/灰度/生产可用不同配置。
-- 文档列出每个开关的默认值和负责人。
-
-派单提示词：
-
-```text
-请完成 M13 Feature Flags + Compliance Gates。实现远程配置读取和客户端功能入口隐藏。支付/通行证默认 false；广告、海报、群分享、榜单可按环境开关。更新合规和架构文档。
-```
-
-### M14 MVP Automated Regression Suite
-
-优先级：P0
-写入范围：`tools/seed/`、`tools/test/`、`docs/plans/mvp-test-plan.md`
-
-目标：把核心 MVP 变成可重复运行的自动回归。
-
-验收：
-
-- 一条命令跑通 shared typecheck、client typecheck、T04/T06A/T08/T09/T12 回归、M05-M13 新脚本。
-- 输出清晰的 pass/fail 摘要。
-- 覆盖新用户、预测、录结果、结算、领奖、升级、重复保护、广告双倍。
-
-派单提示词：
-
-```text
-请完成 M14 MVP Automated Regression Suite。新增一条可重复运行的 MVP 回归命令，串起 shared/client typecheck、现有 seed 测试和 M05-M13 新增测试。输出 pass/fail 摘要，失败时能定位到任务模块。
-```
-
-### M15 Cocos/微信开发者工具 Full QA
-
-优先级：P0
-写入范围：`ops/playtest/`、`docs/plans/mvp-test-plan.md`
-
-目标：完成 GUI 层完整测试，不再只依赖 TypeScript 和脚本。
-
-验收：
-
-- Cocos Preview 主流程截图/录屏编号齐全。
-- 微信开发者工具主流程截图/录屏编号齐全。
-- 覆盖新手、L1/L2/L3、结算、领奖、升级、海报、群分享、广告入口关闭/开启。
-- P0/P1 缺陷登记完整。
-
-派单提示词：
-
-```text
-请完成 M15 Cocos/微信开发者工具 Full QA。按 docs/plans/mvp-test-plan.md 执行 GUI 主流程测试，记录设备、版本、截图/录屏编号、P0/P1/P2 缺陷。不要写真实手机号、微信号或可识别私人信息。
+请完成 M15 Manual Touch Rerun。请在当前微信开发者工具窗口人工手点完整 GUI 主流程，不使用事件层 emit 代替点击。覆盖新手、L1/L2/L3、结算、领奖、升级、海报、群分享、广告入口开关，补录屏和截图编号，更新 M15 QA 报告。如果人工手点也无法推进 canvas，请把 M15-P1-003 升级为 P0。
 ```
 
 ### M16 Settlement Load Test + Disaster Drill

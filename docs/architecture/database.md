@@ -16,6 +16,7 @@ CloudBase 数据库作为阶段 1 的权威状态存储。客户端可以读取�
 - 比赛结果录入和状态推进。
 - 结算、奖励生成、领奖入账。
 - 库存资源扣减与增加。
+- 客户端远程配置、合规功能开关和广告奖励幂等记录。
 
 ## 2. 集合关系
 
@@ -40,6 +41,11 @@ settlements
 rewards
   ├─ userId -> users.id
   └─ sourceId -> settlements.id
+adRewardGrants
+  ├─ userId -> users.id
+  └─ rewardId -> rewards.id
+remoteConfigs
+  └─ id = client:<environment>
 ```
 
 阶段 1 查询主路径：
@@ -66,6 +72,8 @@ rewards
 - `settlements`：只能通过结算函数写入。
 - `rewards`：只能通过结算和领奖函数写入。
 - `inventories`：只能通过创建、领奖、升级等后端事务写入。
+- `remoteConfigs`：只能由后台/运维写入；客户端只通过 `config.getClientConfig` 读取公开配置。
+- `adRewardGrants`：只能由 `ad.grantReward` 写入，用 `idempotencyKey` 防重复发奖。
 
 ## 4. 一致性与幂等
 
@@ -110,6 +118,27 @@ manualReviewReason = score_missing | events_missing | stage_unknown | status_unk
 ```
 
 `needs_review` 是同步/运营态扩展，不进入自动结算。当前 `settlement.settleMatch` 只接受 `finished/settled` 且有 `score` 的比赛，因此 M07 缺字段样例不会自动发奖。
+
+### M13 远程配置与合规门禁
+
+M13 新增 `config.getClientConfig`，客户端启动后读取公开配置，用于隐藏高风险功能入口。配置集合建议为 `remoteConfigs`，每个环境一条文档：
+
+```text
+id = client:dev | client:staging | client:review | client:gray | client:production
+environment = dev | staging | review | gray | production
+version = prod-20260512-a
+featureFlags.payment.enabled = false
+featureFlags.pass.enabled = false
+featureFlags.ad.enabled = true | false
+featureFlags.poster.enabled = true | false
+featureFlags.groupShare.enabled = true | false
+featureFlags.leaderboard.enabled = true | false
+maintenance.enabled = false
+```
+
+无远程文档时，云函数使用代码内默认值：支付和通行证所有环境默认关闭；审核环境默认关闭广告、群分享和榜单；灰度/生产默认开启广告、海报、群分享和榜单。客户端读取失败时走 fail-closed，本地只保留安全默认值并隐藏高风险入口。
+
+配置只下发公开开关、owner、reason、version 和维护提示，不下发密钥、广告位 ID、支付参数或后台口令。审核、灰度、生产可以通过不同 `remoteConfigs` 文档使用不同开关组合，但不得用远程配置绕过审核后开启未审功能。
 
 ### 创建球员
 
@@ -200,6 +229,10 @@ P0 索引：
 - `settlements.predictionId` 唯一。
 - `rewards.sourceType, rewards.sourceId, rewards.userId` 唯一。
 - `rewards.userId, rewards.status`。
+- `remoteConfigs.id` 唯一。
+- `remoteConfigs.environment`。
+- `adRewardGrants.idempotencyKey` 唯一。
+- `adRewardGrants.userId, rewardId, adScene`。
 
 P1 索引：
 
@@ -221,3 +254,4 @@ P1 索引：
 - admin 函数和后台权限模型由后续结算/运营任务补充。
 - M07 已补 API-Football/football-data.org 本地 fixture 回放；真实 API key 到位后仍需保存 3-5 条真实样例并跑 dev/staging smoke。
 - 榜单是否单独建缓存集合，等待阶段 2 社交与排行任务。
+- `adRewardGrants.idempotencyKey` 唯一索引需要在 CloudBase live 环境手工创建并记录验证结果；M13 已在文档中列为 P0 live 索引要求。

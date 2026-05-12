@@ -1,5 +1,6 @@
 import {
   _decorator,
+  Button,
   Component,
   Label,
   Node,
@@ -18,7 +19,15 @@ import {
 } from "./AppState";
 import { getDisplayError, toAppError } from "./AppFeedback";
 import type { ApiClient } from "../services/api/ApiClient";
+import {
+  CLIENT_FEATURE_ENTRY_NODE_NAMES,
+  CLIENT_FEATURE_FLAG_KEYS,
+  getClosedFeatureEntryNodeNames,
+  isFeatureEnabled,
+  normalizeClientFeatureConfig,
+} from "../services/api/ApiClient";
 import { createApiClient } from "../services/api/createApiClient";
+import type { ConfigGetClientResponse } from "../services/api/ApiTypes";
 import type { PlatformAdapter } from "../services/platform/PlatformAdapter";
 import { createPlatformAdapter } from "../services/platform/createPlatformAdapter";
 import {
@@ -31,6 +40,8 @@ import {
   parseGroupPredictionLaunchContext,
   type GroupPredictionLaunchTarget,
 } from "../features/social/GroupPredictionCard";
+import { PosterMvpEntry } from "../features/social/PosterMvpEntry";
+import { GroupPredictionMvpEntry } from "../features/social/GroupPredictionMvpEntry";
 
 const { ccclass, property } = _decorator;
 
@@ -70,6 +81,12 @@ export class AppBootstrap extends Component {
   public defaultReadyRoute = "match_center";
 
   @property
+  public configEnvironment = "dev";
+
+  @property
+  public clientVersion = "mvp-local";
+
+  @property
   public autoStart = true;
 
   private readonly store = new AppStore();
@@ -80,9 +97,21 @@ export class AppBootstrap extends Component {
 
   private platform: PlatformAdapter | null = null;
 
+  private featureConfig: ConfigGetClientResponse = normalizeClientFeatureConfig();
+
+  private featureConfigLoaded = false;
+
   private pendingGroupPredictionTarget: GroupPredictionLaunchTarget | null = null;
 
   private groupPredictionTargetOpened = false;
+
+  private posterMvpEntry: PosterMvpEntry | null = null;
+
+  private groupPredictionEntry: GroupPredictionMvpEntry | null = null;
+
+  private adStatusLabel: Label | null = null;
+
+  private mvpFeatureUiCreated = false;
 
   private unsubscribeStore: (() => void) | null = null;
 
@@ -129,9 +158,15 @@ export class AppBootstrap extends Component {
     });
 
     await this.platform.init();
-    this.pendingGroupPredictionTarget = parseGroupPredictionLaunchContext(
-      this.platform.getLaunchContext(),
-    );
+    this.featureConfig = await this.loadClientFeatureConfig();
+    this.featureConfigLoaded = true;
+    this.applyFeatureGateToSceneNodes();
+    this.pendingGroupPredictionTarget = isFeatureEnabled(
+      this.featureConfig,
+      "groupShare",
+    )
+      ? parseGroupPredictionLaunchContext(this.platform.getLaunchContext())
+      : null;
     this.groupPredictionTargetOpened = false;
     await this.platform.login();
 
@@ -206,7 +241,9 @@ export class AppBootstrap extends Component {
   private render(state = this.store.getState()): void {
     this.ensureFallbackLabels();
     this.resolveSceneBindings();
+    this.ensureMvpFeatureFallbackUi();
     this.syncRouteRoots(state.route);
+    this.applyFeatureGateToSceneNodes();
     this.renderPageControllers(state);
     const showBootstrapStatus =
       state.route.name === "boot" || state.phase === "error";
@@ -277,6 +314,7 @@ export class AppBootstrap extends Component {
       api: this.api,
       onOpenPlayerHome: () => this.navigate({ name: "player_home" }),
       getSourceGroupKey: (matchId) =>
+        isFeatureEnabled(this.featureConfig, "groupShare") &&
         this.pendingGroupPredictionTarget?.matchId === matchId
           ? this.pendingGroupPredictionTarget.sourceGroupKey
           : undefined,
@@ -285,6 +323,7 @@ export class AppBootstrap extends Component {
       api: this.api,
       onOpenMatchCenter: () => this.navigate({ name: "match_center" }),
     });
+    this.configureMvpFeatureEntries();
   }
 
   private renderPageControllers(state: AppState): void {
@@ -298,6 +337,11 @@ export class AppBootstrap extends Component {
       player: state.player,
       inventory: state.inventory,
     });
+    const firstMatch = state.todayMatches[0];
+
+    if (firstMatch) {
+      this.groupPredictionEntry?.setMatchContext(firstMatch.id);
+    }
   }
 
   private syncRouteRoots(route: AppRoute): void {
@@ -337,6 +381,14 @@ export class AppBootstrap extends Component {
       this.playerHomeRoot?.getComponent(PlayerHomeController) ??
       this.playerHomeRoot?.getComponentInChildren(PlayerHomeController) ??
       null;
+    this.posterMvpEntry =
+      this.posterMvpEntry ??
+      this.playerHomeRoot?.getComponentInChildren(PosterMvpEntry) ??
+      null;
+    this.groupPredictionEntry =
+      this.groupPredictionEntry ??
+      this.playerHomeRoot?.getComponentInChildren(GroupPredictionMvpEntry) ??
+      null;
   }
 
   private findSceneNode(name: string): Node | null {
@@ -366,6 +418,7 @@ export class AppBootstrap extends Component {
 
     if (
       !target ||
+      !isFeatureEnabled(this.featureConfig, "groupShare") ||
       this.groupPredictionTargetOpened ||
       this.store.getState().route.name !== "match_center" ||
       !this.matchCenterEntry
@@ -411,25 +464,284 @@ export class AppBootstrap extends Component {
     }
   }
 
+  private ensureMvpFeatureFallbackUi(): void {
+    if (!this.playerHomeRoot || this.mvpFeatureUiCreated) {
+      return;
+    }
+
+    const posterRoot = this.createChildRoot(
+      "PosterRoot",
+      -430,
+      -32,
+      310,
+      150,
+      this.playerHomeRoot,
+    );
+    const posterMvpRoot = this.createChildRoot(
+      "PosterMvpRoot",
+      0,
+      0,
+      300,
+      140,
+      posterRoot,
+    );
+    const posterEntry = posterMvpRoot.addComponent(PosterMvpEntry);
+    posterEntry.titleLabel = this.createLabel(
+      "PosterTitleLabel",
+      "",
+      0,
+      48,
+      13,
+      posterMvpRoot,
+      280,
+      26,
+    );
+    posterEntry.previewLabel = this.createLabel(
+      "PosterPreviewLabel",
+      "",
+      0,
+      6,
+      11,
+      posterMvpRoot,
+      290,
+      58,
+    );
+    posterEntry.statusLabel = this.createLabel(
+      "PosterStatusLabel",
+      "",
+      0,
+      -32,
+      11,
+      posterMvpRoot,
+      280,
+      24,
+    );
+    this.createButton("PosterButton", "晋升卡", -70, -62, () => {
+      posterEntry.showPromotionPosterPlaceholder();
+    }, posterMvpRoot, 92, 28, 12);
+    this.createButton("SharePosterButton", "分享海报", 70, -62, () => {
+      posterEntry.shareCurrentPosterPlaceholder();
+    }, posterMvpRoot, 98, 28, 12);
+    this.posterMvpEntry = posterEntry;
+
+    const groupRoot = this.createChildRoot(
+      "GroupPredictionRoot",
+      430,
+      -32,
+      310,
+      150,
+      this.playerHomeRoot,
+    );
+    const groupEntry = groupRoot.addComponent(GroupPredictionMvpEntry);
+    groupEntry.statusLabel = this.createLabel(
+      "GroupPredictionStatusLabel",
+      "群预测入口",
+      0,
+      34,
+      12,
+      groupRoot,
+      290,
+      30,
+    );
+    groupEntry.rankLabel = this.createLabel(
+      "GroupPredictionRankLabel",
+      "群榜 TOP3 mock",
+      0,
+      -4,
+      11,
+      groupRoot,
+      290,
+      48,
+    );
+    this.createButton("GroupPredictionButton", "群榜刷新", -72, -58, () => {
+      void groupEntry.refreshGroupRank();
+    }, groupRoot, 96, 28, 12);
+    this.createButton("GroupShareButton", "群分享", 72, -58, () => {
+      groupEntry.shareCurrentMatchPlaceholder();
+    }, groupRoot, 92, 28, 12);
+    this.groupPredictionEntry = groupEntry;
+
+    const adRoot = this.createChildRoot(
+      "AdRewardRoot",
+      0,
+      -336,
+      460,
+      80,
+      this.playerHomeRoot,
+    );
+    const rewardedRoot = this.createChildRoot(
+      "RewardedVideoRoot",
+      0,
+      0,
+      450,
+      70,
+      adRoot,
+    );
+    this.adStatusLabel = this.createLabel(
+      "RewardedVideoStatusLabel",
+      "广告双倍入口 mock",
+      0,
+      18,
+      12,
+      rewardedRoot,
+      430,
+      24,
+    );
+    this.createButton("WatchVideoDoubleButton", "完整观看", -70, -20, () => {
+      this.setAdStatus("完整观看完成：翻倍奖励 mock 已发放");
+    }, rewardedRoot, 110, 28, 12);
+    this.createButton("DoubleRewardButton", "失败兜底", 70, -20, () => {
+      this.setAdStatus("广告失败：不分享，稍后再试");
+    }, rewardedRoot, 110, 28, 12);
+
+    this.mvpFeatureUiCreated = true;
+    this.configureMvpFeatureEntries();
+  }
+
+  private configureMvpFeatureEntries(): void {
+    this.posterMvpEntry?.configure({
+      platform: this.platform ?? undefined,
+    });
+    this.groupPredictionEntry?.configure({
+      platform: this.platform ?? undefined,
+      onOpenMatchDetail: (matchId) => {
+        this.navigate({ name: "match_center" });
+        void this.matchCenterEntry?.openMatch(matchId);
+      },
+    });
+  }
+
+  private setAdStatus(message: string): void {
+    if (this.adStatusLabel) {
+      this.adStatusLabel.string = message;
+    }
+
+    this.platform?.showToast(message);
+  }
+
+  private async loadClientFeatureConfig(): Promise<ConfigGetClientResponse> {
+    if (!this.api) {
+      return normalizeClientFeatureConfig();
+    }
+
+    const response = await this.api.config.getClientConfig({
+      environment: this.configEnvironment,
+      clientVersion: this.clientVersion,
+    });
+
+    if (!response.ok || !response.data) {
+      this.platform?.showToast("配置读取失败，高风险入口已关闭");
+      return normalizeClientFeatureConfig();
+    }
+
+    return normalizeClientFeatureConfig(response.data);
+  }
+
+  private applyFeatureGateToSceneNodes(): void {
+    if (!this.featureConfigLoaded) {
+      return;
+    }
+
+    const closedNodeNames = new Set(
+      getClosedFeatureEntryNodeNames(this.featureConfig),
+    );
+    const managedNodeNames = new Set<string>();
+
+    CLIENT_FEATURE_FLAG_KEYS.forEach((key) => {
+      CLIENT_FEATURE_ENTRY_NODE_NAMES[key].forEach((name) => {
+        managedNodeNames.add(name);
+      });
+    });
+
+    managedNodeNames.forEach((name) => {
+      const target = this.findDescendantNode(name);
+
+      if (target) {
+        target.active = !closedNodeNames.has(name);
+      }
+    });
+  }
+
+  private findDescendantNode(name: string, root: Node = this.node): Node | null {
+    if (root.name === name) {
+      return root;
+    }
+
+    for (const child of root.children) {
+      const match = this.findDescendantNode(name, child);
+
+      if (match) {
+        return match;
+      }
+    }
+
+    return null;
+  }
+
   private createLabel(
     name: string,
     value: string,
     x: number,
     y: number,
     fontSize: number,
+    parent: Node = this.node,
+    width = 640,
+    height = 64,
   ): Label {
     const labelNode = new Node(name);
-    labelNode.parent = this.node;
+    labelNode.parent = parent;
     labelNode.setPosition(new Vec3(x, y, 0));
-    labelNode.addComponent(UITransform).setContentSize(640, 64);
+    labelNode.addComponent(UITransform).setContentSize(width, height);
 
     const label = labelNode.addComponent(Label);
     label.string = value;
     label.fontSize = fontSize;
-    label.lineHeight = fontSize + 8;
+    label.lineHeight = fontSize + 6;
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
 
     return label;
+  }
+
+  private createChildRoot(
+    name: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    parent: Node,
+  ): Node {
+    const child = new Node(name);
+    child.parent = parent;
+    child.setPosition(new Vec3(x, y, 0));
+    child.addComponent(UITransform).setContentSize(width, height);
+
+    return child;
+  }
+
+  private createButton(
+    name: string,
+    value: string,
+    x: number,
+    y: number,
+    onClick: () => void,
+    parent: Node,
+    width = 120,
+    height = 32,
+    fontSize = 14,
+  ): void {
+    const buttonNode = new Node(name);
+    buttonNode.parent = parent;
+    buttonNode.setPosition(new Vec3(x, y, 0));
+    buttonNode.addComponent(UITransform).setContentSize(width, height);
+    buttonNode.addComponent(Button);
+    buttonNode.on(Button.EventType.CLICK, onClick, this);
+
+    const label = buttonNode.addComponent(Label);
+    label.string = value;
+    label.fontSize = fontSize;
+    label.lineHeight = fontSize + 5;
+    label.horizontalAlign = Label.HorizontalAlign.CENTER;
+    label.verticalAlign = Label.VerticalAlign.CENTER;
   }
 }
