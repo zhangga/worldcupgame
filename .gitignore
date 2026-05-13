@@ -57,3 +57,6 @@ secret*.json
 *secret*.json
 credentials*.json
 *credentials*.json
+
+# Playtest raw evidence is stored outside git; keep report/index docs in repo.
+ops/playtest/**/evidence/

@@ -36,6 +36,12 @@ import {
 
 const { ccclass, property } = _decorator;
 
+const PORTRAIT_SAFE_WIDTH = 640;
+const PORTRAIT_BUTTON_WIDTH = 280;
+const PORTRAIT_BUTTON_HEIGHT = 52;
+const PORTRAIT_SMALL_BUTTON_WIDTH = 190;
+const PORTRAIT_SMALL_BUTTON_HEIGHT = 48;
+
 export type {
   MatchDetailViewModel,
   MatchListItemViewModel,
@@ -571,11 +577,28 @@ export class MatchCenterEntry extends Component {
 
   private ensureFallbackUi(): void {
     if (!this.titleLabel) {
-      this.titleLabel = this.createLabel("MatchTitleLabel", "", 0, -110, 20, 640, 42);
+      this.titleLabel = this.createLabel(
+        "MatchTitleLabel",
+        "",
+        0,
+        530,
+        26,
+        PORTRAIT_SAFE_WIDTH,
+        72,
+      );
     }
 
     if (!this.matchListLabel) {
-      this.matchListLabel = this.createLabel("MatchListLabel", "", 0, -190, 18, 680, 160);
+      this.matchListLabel = this.createLabel(
+        "MatchListLabel",
+        "",
+        0,
+        285,
+        20,
+        PORTRAIT_SAFE_WIDTH,
+        360,
+        Label.VerticalAlign.TOP,
+      );
     }
 
     if (!this.detailLabel) {
@@ -583,20 +606,36 @@ export class MatchCenterEntry extends Component {
         "MatchDetailLabel",
         "",
         0,
-        -212,
-        14,
-        760,
-        116,
+        315,
+        17,
+        PORTRAIT_SAFE_WIDTH,
+        240,
         Label.VerticalAlign.TOP,
       );
     }
 
     if (!this.emptyLabel) {
-      this.emptyLabel = this.createLabel("MatchEmptyLabel", "", 0, -260, 18, 640, 64);
+      this.emptyLabel = this.createLabel(
+        "MatchEmptyLabel",
+        "",
+        0,
+        45,
+        20,
+        PORTRAIT_SAFE_WIDTH,
+        72,
+      );
     }
 
     if (!this.errorLabel) {
-      this.errorLabel = this.createLabel("MatchErrorLabel", "", 0, -272, 14, 640, 30);
+      this.errorLabel = this.createLabel(
+        "MatchErrorLabel",
+        "",
+        0,
+        135,
+        16,
+        PORTRAIT_SAFE_WIDTH,
+        56,
+      );
     }
 
     if (this.fallbackUiCreated) {
@@ -604,125 +643,125 @@ export class MatchCenterEntry extends Component {
     }
 
     this.matchButtons = [
-      this.createButton("MatchButton1", "第 1 场", -210, -292, () => {
+      this.createButton("MatchButton1", "第 1 场", 0, 20, () => {
         void this.openMatchByIndex(0);
-      }),
-      this.createButton("MatchButton2", "第 2 场", 210, -292, () => {
+      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18),
+      this.createButton("MatchButton2", "第 2 场", 0, -55, () => {
         void this.openMatchByIndex(1);
-      }),
-      this.createButton("MatchButton3", "第 3 场", -210, -340, () => {
+      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18),
+      this.createButton("MatchButton3", "第 3 场", 0, -130, () => {
         void this.openMatchByIndex(2);
-      }),
-      this.createButton("MatchButton4", "第 4 场", 210, -340, () => {
+      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18),
+      this.createButton("MatchButton4", "第 4 场", 0, -205, () => {
         void this.openMatchByIndex(3);
-      }),
+      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18),
     ];
     this.playerHomeButton = this.createButton(
       "OpenPlayerHomeButton",
       "球员主页",
-      520,
-      -110,
+      0,
+      -520,
       () => {
         this.openPlayerHome();
       },
-      130,
-      32,
-      13,
+      220,
+      54,
+      18,
     );
     this.detailButtons = [
       {
-        ...this.createButton("BackToMatchListButton", "返回赛程", -520, -302, () => {
+        ...this.createButton("BackToMatchListButton", "返回赛程", 0, -520, () => {
           this.backToMatchList();
-        }, 130, 32, 13),
+        }, 220, 54, 18),
         alwaysVisible: true,
       },
       {
-        ...this.createButton("SubmitHomeWinButton", "主胜", -360, -302, () => {
+        ...this.createButton("SubmitHomeWinButton", "主胜", -210, 70, () => {
           this.submitHomeWin();
-        }, 110, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
         level: "L1",
       },
       {
-        ...this.createButton("SubmitDrawButton", "平局", -220, -302, () => {
+        ...this.createButton("SubmitDrawButton", "平局", 0, 70, () => {
           this.submitDraw();
-        }, 110, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
         level: "L1",
       },
       {
-        ...this.createButton("SubmitAwayWinButton", "客胜", -80, -302, () => {
+        ...this.createButton("SubmitAwayWinButton", "客胜", 210, 70, () => {
           this.submitAwayWin();
-        }, 110, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
         level: "L1",
       },
       {
-        ...this.createButton("SubmitL2HomeScoreButton", "L2 1-0", 80, -302, () => {
+        ...this.createButton("SubmitL2HomeScoreButton", "L2 1-0", -210, 0, () => {
           this.submitL2HomeScore();
-        }, 120, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
         level: "L2",
       },
       {
-        ...this.createButton("SubmitL2DrawScoreButton", "L2 1-1", 230, -302, () => {
+        ...this.createButton("SubmitL2DrawScoreButton", "L2 1-1", 0, 0, () => {
           this.submitL2DrawScore();
-        }, 120, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
         level: "L2",
       },
       {
-        ...this.createButton("SubmitL2AwayScoreButton", "L2 0-1", 380, -302, () => {
+        ...this.createButton("SubmitL2AwayScoreButton", "L2 0-1", 210, 0, () => {
           this.submitL2AwayScore();
-        }, 120, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
         level: "L2",
       },
       {
-        ...this.createButton("SubmitL3CleanSheetButton", "L3 1-0零封", -450, -342, () => {
+        ...this.createButton("SubmitL3CleanSheetButton", "L3 1-0零封", -210, -70, () => {
           this.submitL3CleanSheet();
-        }, 145, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15),
         level: "L3",
       },
       {
-        ...this.createButton("SubmitL3RedCardButton", "L3 1-1红牌", -285, -342, () => {
+        ...this.createButton("SubmitL3RedCardButton", "L3 1-1红牌", 0, -70, () => {
           this.submitL3RedCard();
-        }, 145, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15),
         level: "L3",
       },
       {
-        ...this.createButton("SubmitL3LateGoalButton", "L3 2-1 80+", -120, -342, () => {
+        ...this.createButton("SubmitL3LateGoalButton", "L3 2-1 80+", 210, -70, () => {
           this.submitL3LateGoal();
-        }, 145, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15),
         level: "L3",
       },
       {
         ...this.createButton(
           "SubmitSuperCleanSheetButton",
           "SUPER 1-0零封",
-          90,
-          -342,
+          -210,
+          -140,
           () => {
             this.submitSuperCleanSheet();
           },
-          180,
-          32,
-          13,
+          PORTRAIT_SMALL_BUTTON_WIDTH,
+          PORTRAIT_SMALL_BUTTON_HEIGHT,
+          14,
         ),
         level: "SUPER",
       },
       {
-        ...this.createButton("SubmitSuperRedCardButton", "SUPER 1-1红牌", 290, -342, () => {
+        ...this.createButton("SubmitSuperRedCardButton", "SUPER 1-1红牌", 0, -140, () => {
           this.submitSuperRedCard();
-        }, 180, 32, 13),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 14),
         level: "SUPER",
       },
       {
         ...this.createButton(
           "SubmitSuperLateGoalButton",
           "SUPER 2-1 80+",
-          490,
-          -342,
+          210,
+          -140,
           () => {
             this.submitSuperLateGoal();
           },
-          180,
-          32,
-          13,
+          PORTRAIT_SMALL_BUTTON_WIDTH,
+          PORTRAIT_SMALL_BUTTON_HEIGHT,
+          14,
         ),
         level: "SUPER",
       },

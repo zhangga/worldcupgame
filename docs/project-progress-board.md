@@ -1,6 +1,6 @@
 # 项目进度看板
 
-更新日期：2026-05-12
+更新日期：2026-05-13
 项目：夏日足球杯
 目标上线：2026-06-11
 当前规划口径：MVP 功能完成与测试
@@ -12,8 +12,8 @@
 
 ```text
 阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、假赛程、L1 POC、选角流程、合规/数据源/美术/冷启动文档。
-阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1/L2/L3/SUPER 最小预测 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 smoke 脚本、fake CloudBase 幂等事务测试、fixture sync/data source adapter、本地 fixture 回放、三类静态海报模板和预览、群预测分享卡回流和群榜 TOP3、好友 PK 固定 seed 模拟和战报摘要、全服每日榜和隐私降级、结算双倍资源激励视频、远程功能开关和合规门禁、MVP 自动回归命令、M15 Cocos/微信开发者工具部分 QA、T11 试玩材料、T12 telemetry POC、M01 telemetry 真实触发点。
-当前主要缺口：M15 微信开发者工具纯 GUI 手点主流程未完成；M05/M06 CloudBase live smoke 未执行；M13 remoteConfigs/adRewardGrants live 索引未验证；真实 API key/live 样例未验证；T11 真实试玩未执行。
+阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1/L2/L3/SUPER 最小预测 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 smoke 脚本、fake CloudBase 幂等事务测试、fixture sync/data source adapter、本地 fixture 回放、三类静态海报模板和预览、群预测分享卡回流和群榜 TOP3、好友 PK 固定 seed 模拟和战报摘要、全服每日榜和隐私降级、结算双倍资源激励视频、远程功能开关和合规门禁、MVP 自动回归命令、M15/UX01C 竖屏 Cocos/微信开发者工具 GUI 手点复核、M16 本地 10k 结算压测和灾备演练、T11 试玩材料、T12 telemetry POC、M01 telemetry 真实触发点。
+当前主要缺口：M17 灰度未执行；M18 RC 检查未执行；M05/M06 CloudBase live smoke 未执行；M13 remoteConfigs/adRewardGrants live 索引未验证；真实 API key/live 样例未验证；真实用户试玩数据未沉淀。
 关键决策：项目名为夏日足球杯；支付/通行证默认关闭；重复预测提交拒绝；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；阶段 1 段位分暂用消耗训练点累加。
 ```
 
@@ -31,13 +31,15 @@
 | T12、M01 | telemetry 服务、敏感字段过滤、关键客户端触发点 | `docs/architecture/telemetry.md` | GUI 触发确认并入 M15 |
 | M05-M06 | memory/cloudbase store 边界、CloudBase smoke 脚本、索引清单、fake CloudBase 幂等事务测试 | `docs/api/cloud-functions.md`、`docs/architecture/database.md`、`docs/architecture/settlement.md`、`cloudbase/database/m05-indexes.json` | live smoke 待环境凭据 |
 | M07 | fixture sync、API-Football/football-data.org adapter、本地 fixture 回放、needs_review 人工复核降级 | `ops/data-source/README.md`、`docs/architecture/database.md`、`cloudbase/functions/match/README.md` | live API key 和 3-5 条真实样例待补 |
-| M08 | 晋升卡、神预测卡、PK 战报三类静态海报模板、预览工具和 Cocos 占位入口 | `docs/product/social-v1.md`、`docs/product/art-scope.md`、`tools/poster-preview/` | 正式 PNG/角色头像/小程序码和 GUI 截图并入后续 |
-| M09 | 群预测分享参数、回流解析、选角后进比赛详情、`sourceGroupKey` 透传、单场群榜 TOP3 | `docs/product/social-v1.md`、`cloudbase/functions/social/` | 真实群标识解密和 GUI 验收留后续 |
-| M10 | 好友 PK 固定 seed 模拟、3-5 条战报事件、客户端摘要、M08 PK 海报字段映射 | `docs/product/social-v1.md`、`cloudbase/functions/pk/` | 正式好友选择 UI、功能开关和 GUI 验收留后续 |
+| M08 | 晋升卡、神预测卡、PK 战报三类静态海报模板、预览工具和 Cocos 占位入口 | `docs/product/social-v1.md`、`docs/product/art-scope.md`、`tools/poster-preview/` | 竖屏基础 GUI 已由 M15/UX01C 覆盖；正式 PNG/角色头像/小程序码留后续 |
+| M09 | 群预测分享参数、回流解析、选角后进比赛详情、`sourceGroupKey` 透传、单场群榜 TOP3 | `docs/product/social-v1.md`、`cloudbase/functions/social/` | 竖屏入口已由 M15/UX01C 覆盖；真实群标识解密留后续 |
+| M10 | 好友 PK 固定 seed 模拟、3-5 条战报事件、客户端摘要、M08 PK 海报字段映射 | `docs/product/social-v1.md`、`cloudbase/functions/pk/` | 正式好友选择 UI、功能开关留后续 |
 | M11 | 全服段位分每日榜、predictionScore 口径、TOP50、myEntry、昵称/头像隐私降级、好友/战队榜降级 | `docs/product/social-v1.md`、`cloudbase/functions/leaderboard/` | live 定时重算、索引验证和 `leaderboard.enabled` 留后续 |
-| M12 | 结算双倍资源激励视频、微信广告完整观看判断、服务端幂等发奖、失败不发奖且不分享兜底 | `docs/api/cloud-functions.md`、`ops/compliance/README.md`、`client/assets/scripts/features/monetization/` | 广告位 ID、GUI 验收和 `adRewardGrants.idempotencyKey` 唯一索引留后续 |
+| M12 | 结算双倍资源激励视频、微信广告完整观看判断、服务端幂等发奖、失败不发奖且不分享兜底 | `docs/api/cloud-functions.md`、`ops/compliance/README.md`、`client/assets/scripts/features/monetization/` | 入口 GUI 已由 M15/UX01C 覆盖；广告位 ID 和 `adRewardGrants.idempotencyKey` 唯一索引留后续 |
 | M13 | 远程功能开关、review/gray/production 配置、fail-closed 默认值、支付/通行证默认关闭、入口隐藏 helper | `ops/compliance/README.md`、`docs/architecture/database.md`、`cloudbase/functions/config/` | remoteConfigs 文档、live 索引和 GUI 隐藏效果留后续 |
-| M14 | 一条命令的 MVP 自动回归，串起 shared/client typecheck、T04/T06A/T08/T09/T12、M01-M13 脚本、manifest 覆盖自测 | `docs/plans/mvp-test-plan.md`、`tools/test/mvp-regression.mjs`、`tools/seed/README.md` | 仍不替代 CloudBase live、真实 API 和 GUI QA |
+| M14 | 一条命令的 MVP 自动回归，串起 shared/client typecheck、T04/T06A/T08/T09/T12、M01-M13 脚本、manifest 覆盖自测 | `docs/plans/mvp-test-plan.md`、`tools/test/mvp-regression.mjs`、`tools/seed/README.md` | 仍不替代 CloudBase live 和真实 API |
+| M15、UX01-UX01C | 竖屏 720x1280 改造、Cocos/WDT portrait 正式截图和微信开发者工具手点主流程录屏；M15-P1-003 已 Fixed / Manual Verified | `ops/playtest/m15-gui-qa/m15-full-qa-report.md`、`ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md`、`docs/plans/mvp-test-plan.md` | UX01-P1-001 已代码侧修复，RC 手点补修复后截图 |
+| M16 | 本地 10k 结算压测、数据源延迟/结果冲突/部分失败/重复触发/重复领奖灾备演练，重复发奖数为 0 | `tools/loadtest/README.md`、`docs/plans/mvp-test-plan.md`、`docs/architecture/settlement.md` | dev/staging CloudBase live 压测和索引验证仍待环境凭据 |
 | O01-O04 | 合规/支付关闭、数据源口径、美术资产范围、冷启动试玩 SOP | `ops/compliance/README.md`、`ops/data-source/README.md`、`docs/product/art-scope.md`、`ops/playtest/` | 规则和价格类信息提审前复核 |
 | 0001-0007 | 已固化决策：项目结构、函数路由、重复提交、支付关闭、名称、数据源等 | `docs/decisions/` | 新决策继续补 ADR |
 
@@ -71,12 +73,11 @@
 
 | 缺口 | 影响 | 对应任务 |
 | --- | --- | --- |
-| GUI 验证尚未完全闭环 | Cocos Preview 与 WDT 事件层已有证据；微信开发者工具纯手点路径仍需补录屏，才能证明真实点击覆盖 telemetry、预测、领奖、升级、装备、海报、群回流、PK、榜单、广告入口和功能开关隐藏 | M15 |
+| UX01-P1-001 修复后仍缺 RC 手点确认 | 代码侧已纳入 M15:gui-entrypoints review/gray/production 可见性覆盖；下次 RC 手点补修复后截图 | M18 |
 | M05/M06 CloudBase live smoke 未执行 | dev/staging 真实集合读写与事务路径尚未用凭据跑通 | 环境准备 |
 | M13 live 配置与索引未验证 | remoteConfigs 文档、remoteConfigs.id 唯一索引、adRewardGrants.idempotencyKey 唯一索引仍待 dev/staging 确认 | 环境准备/M18 |
 | 真实 API key/live 样例未验证 | M07 已有本地 fixture 回放，但还不能证明真实接口字段稳定 | 环境准备/M18 |
-| M15 微信端纯 GUI 手点未完成 | WDT 已加载小游戏且事件层可推进业务，但外部自动化点击未进入 Cocos canvas；必须人工手点并补录屏 | M15 |
-| 环境验证不足 | 自动回归已覆盖本地 POC；仍不能替代真实 CloudBase、真实赛事 API 和结算压测 | M16/M18 |
+| 环境验证不足 | 自动回归和本地 10k 压测已覆盖本地 POC；仍不能替代真实 CloudBase 和真实赛事 API | M18 |
 
 ## 5. MVP 任务看板
 
@@ -96,8 +97,8 @@
 | M12 | Rewarded Video Double Reward | 开发/变现 | P0 | Done | 5/24 | M03/M06 |
 | M13 | Feature Flags + Compliance Gates | 开发/合规 | P0 | Done | 5/24 | O01/M05/M12 |
 | M14 | MVP Automated Regression Suite | 测试 | P0 | Done | 5/25 | M01-M13 |
-| M15 | Cocos/微信开发者工具 Full QA | 测试 | P0 | Review | 5/27 | M14 |
-| M16 | Settlement Load Test + Disaster Drill | 测试/后端 | P0 | Ready | 5/29 | M06/M07 |
+| M15 | Cocos/微信开发者工具 Full QA | 测试 | P0 | Done | 5/27 | M14 |
+| M16 | Settlement Load Test + Disaster Drill | 测试/后端 | P0 | Done | 5/29 | M06/M07 |
 | M17 | 100-300 人灰度与问题清零 | 运营/测试 | P0 | Ready | 5/31 | M15/M16 |
 | M18 | Launch RC Checklist | 发布 | P0 | Ready | 6/05 | M17 |
 
@@ -114,7 +115,7 @@ Wave C：5/18-5/24
 M13 已完成，补齐 MVP 功能开关
 
 Wave D：5/25-6/05
-M14 已完成；M15 需人工手点复核 -> M16 -> M17 -> M18，完成 GUI QA、压测、灰度、RC
+M14/M15/M16 已完成；当前推进 M17 -> M18，完成灰度、RC，并补 CloudBase live/API live 环境验证
 ```
 
 ## 7. MVP 完成门禁

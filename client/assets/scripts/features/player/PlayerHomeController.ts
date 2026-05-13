@@ -27,6 +27,11 @@ import type { PlayerUpgradeResponse } from "../../services/api/ApiTypes";
 
 const { ccclass, property } = _decorator;
 
+const PORTRAIT_SAFE_WIDTH = 640;
+const PORTRAIT_SECTION_WIDTH = 640;
+const PORTRAIT_PANEL_WIDTH = 310;
+const PORTRAIT_BUTTON_HEIGHT = 48;
+
 export interface PlayerHomeRuntime {
   api: ApiClient;
   onOpenMatchCenter?: () => void;
@@ -205,11 +210,29 @@ export class PlayerHomeController extends Component {
 
   private ensureFallbackUi(): void {
     if (!this.profileLabel) {
-      this.profileLabel = this.createLabel("PlayerProfileLabel", "", 0, 94, 16, 720, this.node, 48);
+      this.profileLabel = this.createLabel(
+        "PlayerProfileLabel",
+        "",
+        0,
+        505,
+        18,
+        PORTRAIT_SAFE_WIDTH,
+        this.node,
+        92,
+      );
     }
 
     if (!this.resourceLabel) {
-      this.resourceLabel = this.createLabel("PlayerResourceLabel", "", 0, 46, 16, 680, this.node, 32);
+      this.resourceLabel = this.createLabel(
+        "PlayerResourceLabel",
+        "",
+        0,
+        425,
+        18,
+        PORTRAIT_SAFE_WIDTH,
+        this.node,
+        44,
+      );
     }
 
     if (!this.inventoryLabel) {
@@ -217,11 +240,11 @@ export class PlayerHomeController extends Component {
         "PlayerInventoryLabel",
         "",
         0,
-        -6,
-        14,
-        900,
+        350,
+        16,
+        PORTRAIT_SAFE_WIDTH,
         this.node,
-        58,
+        84,
       );
     }
 
@@ -229,109 +252,121 @@ export class PlayerHomeController extends Component {
       return;
     }
 
-    this.createButton("OpenMatchCenterButton", "回赛程", -520, 138, () => {
+    this.createButton("OpenMatchCenterButton", "回赛程", -235, 585, () => {
       this.openMatchCenter();
-    }, this.node, 120, 34, 14);
+    }, this.node, 150, PORTRAIT_BUTTON_HEIGHT, 16);
 
-    const settlementRoot = this.createChildRoot("SettlementClaimRoot", 0, -96, 900, 150);
+    const settlementRoot = this.createChildRoot(
+      "SettlementClaimRoot",
+      0,
+      185,
+      PORTRAIT_SECTION_WIDTH,
+      260,
+    );
     const settlementController =
       settlementRoot.addComponent(SettlementClaimController);
     settlementController.summaryLabel = this.createLabel(
       "SettlementSummaryLabel",
       "",
       0,
-      42,
-      16,
-      680,
+      78,
+      17,
+      PORTRAIT_SECTION_WIDTH,
       settlementRoot,
-      34,
+      44,
     );
     settlementController.rewardListLabel = this.createLabel(
       "SettlementRewardListLabel",
       "",
       0,
-      4,
-      14,
-      760,
+      28,
+      15,
+      PORTRAIT_SECTION_WIDTH,
       settlementRoot,
-      44,
+      62,
     );
     settlementController.resultLabel = this.createLabel(
       "SettlementResultLabel",
       "",
       0,
-      -38,
-      14,
-      680,
+      -30,
+      15,
+      PORTRAIT_SECTION_WIDTH,
       settlementRoot,
-      28,
+      34,
     );
     settlementController.errorLabel = this.createLabel(
       "SettlementErrorLabel",
       "",
       0,
-      -66,
+      -64,
       14,
-      680,
+      PORTRAIT_SECTION_WIDTH,
       settlementRoot,
-      28,
+      32,
     );
-    this.createButton("RefreshRewardsButton", "刷新奖励", -90, -96, () => {
+    this.createButton("RefreshRewardsButton", "刷新奖励", -95, -104, () => {
       this.refreshRewards();
-    }, settlementRoot, 120, 34, 14);
-    this.createButton("ClaimFirstRewardButton", "领取奖励", 90, -96, () => {
+    }, settlementRoot, 150, PORTRAIT_BUTTON_HEIGHT, 16);
+    this.createButton("ClaimFirstRewardButton", "领取奖励", 95, -104, () => {
       this.claimFirstReward();
-    }, settlementRoot, 120, 34, 14);
+    }, settlementRoot, 150, PORTRAIT_BUTTON_HEIGHT, 16);
     this.settlementClaimController = settlementController;
 
-    const allocationRoot = this.createChildRoot("ResourceAllocationRoot", 0, -232, 920, 150);
+    const allocationRoot = this.createChildRoot(
+      "ResourceAllocationRoot",
+      0,
+      -80,
+      PORTRAIT_SECTION_WIDTH,
+      330,
+    );
     const allocationController =
       allocationRoot.addComponent(ResourceAllocationController);
     allocationController.summaryLabel = this.createLabel(
       "ResourceAllocationSummaryLabel",
       "",
       0,
-      50,
-      13,
-      900,
+      86,
+      14,
+      PORTRAIT_SECTION_WIDTH,
       allocationRoot,
-      66,
+      104,
     );
     allocationController.resultLabel = this.createLabel(
       "ResourceAllocationResultLabel",
       "",
       0,
-      -18,
-      13,
-      760,
+      15,
+      14,
+      PORTRAIT_SECTION_WIDTH,
       allocationRoot,
-      28,
+      34,
     );
     allocationController.errorLabel = this.createLabel(
       "ResourceAllocationErrorLabel",
       "",
       0,
-      -44,
-      13,
-      760,
+      -24,
+      14,
+      PORTRAIT_SECTION_WIDTH,
       allocationRoot,
-      28,
+      34,
     );
-    this.createButton("UpgradeAttackButton", "进攻+1", -260, -70, () => {
+    this.createButton("UpgradeAttackButton", "进攻+1", -210, -78, () => {
       allocationController.upgradeAttack();
-    }, allocationRoot, 116, 32, 13);
-    this.createButton("UpgradeDefenseButton", "防守+1", -130, -70, () => {
+    }, allocationRoot, 130, PORTRAIT_BUTTON_HEIGHT, 15);
+    this.createButton("UpgradeDefenseButton", "防守+1", 0, -78, () => {
       allocationController.upgradeDefense();
-    }, allocationRoot, 116, 32, 13);
-    this.createButton("UpgradeTechniqueButton", "技术+1", 0, -70, () => {
+    }, allocationRoot, 130, PORTRAIT_BUTTON_HEIGHT, 15);
+    this.createButton("UpgradeTechniqueButton", "技术+1", 210, -78, () => {
       allocationController.upgradeTechnique();
-    }, allocationRoot, 116, 32, 13);
-    this.createButton("UpgradeStaminaButton", "体能+1", 130, -70, () => {
+    }, allocationRoot, 130, PORTRAIT_BUTTON_HEIGHT, 15);
+    this.createButton("UpgradeStaminaButton", "体能+1", -105, -138, () => {
       allocationController.upgradeStamina();
-    }, allocationRoot, 116, 32, 13);
-    this.createButton("UpgradeMentalityButton", "心态+1", 260, -70, () => {
+    }, allocationRoot, 150, PORTRAIT_BUTTON_HEIGHT, 15);
+    this.createButton("UpgradeMentalityButton", "心态+1", 105, -138, () => {
       allocationController.upgradeMentality();
-    }, allocationRoot, 116, 32, 13);
+    }, allocationRoot, 150, PORTRAIT_BUTTON_HEIGHT, 15);
     this.resourceAllocationController = allocationController;
 
     this.fallbackUiCreated = true;

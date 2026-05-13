@@ -1,8 +1,0 @@
-Command: WeChat DevTools CLI open --project <repo>/client/build/wechatgame
-- initialize
-
-✔ IDE server has started, listening on http://127.0.0.1:17917
-- preparing
-✔ open
-
-Exit code: 0

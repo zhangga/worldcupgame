@@ -20,12 +20,13 @@ import {
 import { getDisplayError, toAppError } from "./AppFeedback";
 import type { ApiClient } from "../services/api/ApiClient";
 import {
-  CLIENT_FEATURE_ENTRY_NODE_NAMES,
-  CLIENT_FEATURE_FLAG_KEYS,
-  getClosedFeatureEntryNodeNames,
   isFeatureEnabled,
   normalizeClientFeatureConfig,
 } from "../services/api/ApiClient";
+import {
+  getClientFeatureEntryVisibility,
+  getManagedFeatureEntryNodeNames,
+} from "./FeatureGateVisibility";
 import { createApiClient } from "../services/api/createApiClient";
 import type { ConfigGetClientResponse } from "../services/api/ApiTypes";
 import type { PlatformAdapter } from "../services/platform/PlatformAdapter";
@@ -44,6 +45,10 @@ import { PosterMvpEntry } from "../features/social/PosterMvpEntry";
 import { GroupPredictionMvpEntry } from "../features/social/GroupPredictionMvpEntry";
 
 const { ccclass, property } = _decorator;
+
+const PORTRAIT_SAFE_WIDTH = 640;
+const PORTRAIT_PANEL_WIDTH = 310;
+const PORTRAIT_BUTTON_HEIGHT = 44;
 
 @ccclass("AppBootstrap")
 export class AppBootstrap extends Component {
@@ -452,15 +457,42 @@ export class AppBootstrap extends Component {
     }
 
     if (!this.titleLabel) {
-      this.titleLabel = this.createLabel("TitleLabel", "夏日足球杯", 0, 170, 34);
+      this.titleLabel = this.createLabel(
+        "TitleLabel",
+        "夏日足球杯",
+        0,
+        230,
+        36,
+        this.node,
+        PORTRAIT_SAFE_WIDTH,
+        76,
+      );
     }
 
     if (!this.statusLabel) {
-      this.statusLabel = this.createLabel("StatusLabel", "启动中", 0, 24, 22);
+      this.statusLabel = this.createLabel(
+        "StatusLabel",
+        "启动中",
+        0,
+        120,
+        22,
+        this.node,
+        PORTRAIT_SAFE_WIDTH,
+        56,
+      );
     }
 
     if (!this.routeLabel) {
-      this.routeLabel = this.createLabel("RouteLabel", "", 0, -32, 24);
+      this.routeLabel = this.createLabel(
+        "RouteLabel",
+        "",
+        0,
+        50,
+        22,
+        this.node,
+        PORTRAIT_SAFE_WIDTH,
+        56,
+      );
     }
   }
 
@@ -471,18 +503,18 @@ export class AppBootstrap extends Component {
 
     const posterRoot = this.createChildRoot(
       "PosterRoot",
-      -430,
-      -32,
-      310,
-      150,
+      -165,
+      -375,
+      PORTRAIT_PANEL_WIDTH,
+      180,
       this.playerHomeRoot,
     );
     const posterMvpRoot = this.createChildRoot(
       "PosterMvpRoot",
       0,
       0,
-      300,
-      140,
+      PORTRAIT_PANEL_WIDTH,
+      170,
       posterRoot,
     );
     const posterEntry = posterMvpRoot.addComponent(PosterMvpEntry);
@@ -490,46 +522,46 @@ export class AppBootstrap extends Component {
       "PosterTitleLabel",
       "",
       0,
-      48,
-      13,
+      52,
+      14,
       posterMvpRoot,
-      280,
-      26,
+      292,
+      30,
     );
     posterEntry.previewLabel = this.createLabel(
       "PosterPreviewLabel",
       "",
       0,
-      6,
-      11,
+      8,
+      12,
       posterMvpRoot,
-      290,
-      58,
+      292,
+      66,
     );
     posterEntry.statusLabel = this.createLabel(
       "PosterStatusLabel",
       "",
       0,
-      -32,
-      11,
+      -34,
+      12,
       posterMvpRoot,
-      280,
-      24,
+      292,
+      28,
     );
-    this.createButton("PosterButton", "晋升卡", -70, -62, () => {
+    this.createButton("PosterButton", "晋升卡", -76, -68, () => {
       posterEntry.showPromotionPosterPlaceholder();
-    }, posterMvpRoot, 92, 28, 12);
-    this.createButton("SharePosterButton", "分享海报", 70, -62, () => {
+    }, posterMvpRoot, 120, PORTRAIT_BUTTON_HEIGHT, 13);
+    this.createButton("SharePosterButton", "分享海报", 76, -68, () => {
       posterEntry.shareCurrentPosterPlaceholder();
-    }, posterMvpRoot, 98, 28, 12);
+    }, posterMvpRoot, 126, PORTRAIT_BUTTON_HEIGHT, 13);
     this.posterMvpEntry = posterEntry;
 
     const groupRoot = this.createChildRoot(
       "GroupPredictionRoot",
-      430,
-      -32,
-      310,
-      150,
+      165,
+      -375,
+      PORTRAIT_PANEL_WIDTH,
+      180,
       this.playerHomeRoot,
     );
     const groupEntry = groupRoot.addComponent(GroupPredictionMvpEntry);
@@ -537,62 +569,62 @@ export class AppBootstrap extends Component {
       "GroupPredictionStatusLabel",
       "群预测入口",
       0,
-      34,
-      12,
+      46,
+      14,
       groupRoot,
-      290,
-      30,
+      292,
+      34,
     );
     groupEntry.rankLabel = this.createLabel(
       "GroupPredictionRankLabel",
       "群榜 TOP3 mock",
       0,
-      -4,
-      11,
+      0,
+      12,
       groupRoot,
-      290,
-      48,
+      292,
+      58,
     );
-    this.createButton("GroupPredictionButton", "群榜刷新", -72, -58, () => {
+    this.createButton("GroupPredictionButton", "群榜刷新", -76, -68, () => {
       void groupEntry.refreshGroupRank();
-    }, groupRoot, 96, 28, 12);
-    this.createButton("GroupShareButton", "群分享", 72, -58, () => {
+    }, groupRoot, 120, PORTRAIT_BUTTON_HEIGHT, 13);
+    this.createButton("GroupShareButton", "群分享", 76, -68, () => {
       groupEntry.shareCurrentMatchPlaceholder();
-    }, groupRoot, 92, 28, 12);
+    }, groupRoot, 118, PORTRAIT_BUTTON_HEIGHT, 13);
     this.groupPredictionEntry = groupEntry;
 
     const adRoot = this.createChildRoot(
       "AdRewardRoot",
       0,
-      -336,
-      460,
-      80,
+      -540,
+      500,
+      110,
       this.playerHomeRoot,
     );
     const rewardedRoot = this.createChildRoot(
       "RewardedVideoRoot",
       0,
       0,
-      450,
-      70,
+      490,
+      100,
       adRoot,
     );
     this.adStatusLabel = this.createLabel(
       "RewardedVideoStatusLabel",
       "广告双倍入口 mock",
       0,
-      18,
-      12,
+      28,
+      14,
       rewardedRoot,
-      430,
-      24,
+      470,
+      32,
     );
-    this.createButton("WatchVideoDoubleButton", "完整观看", -70, -20, () => {
+    this.createButton("WatchVideoDoubleButton", "完整观看", -100, -24, () => {
       this.setAdStatus("完整观看完成：翻倍奖励 mock 已发放");
-    }, rewardedRoot, 110, 28, 12);
-    this.createButton("DoubleRewardButton", "失败兜底", 70, -20, () => {
+    }, rewardedRoot, 145, PORTRAIT_BUTTON_HEIGHT, 13);
+    this.createButton("DoubleRewardButton", "失败兜底", 100, -24, () => {
       this.setAdStatus("广告失败：不分享，稍后再试");
-    }, rewardedRoot, 110, 28, 12);
+    }, rewardedRoot, 145, PORTRAIT_BUTTON_HEIGHT, 13);
 
     this.mvpFeatureUiCreated = true;
     this.configureMvpFeatureEntries();
@@ -642,40 +674,42 @@ export class AppBootstrap extends Component {
       return;
     }
 
-    const closedNodeNames = new Set(
-      getClosedFeatureEntryNodeNames(this.featureConfig),
+    const visibilityByNodeName = getClientFeatureEntryVisibility(
+      this.featureConfig,
     );
-    const managedNodeNames = new Set<string>();
+    const searchRoot = this.getFeatureGateSearchRoot();
 
-    CLIENT_FEATURE_FLAG_KEYS.forEach((key) => {
-      CLIENT_FEATURE_ENTRY_NODE_NAMES[key].forEach((name) => {
-        managedNodeNames.add(name);
+    getManagedFeatureEntryNodeNames().forEach((name) => {
+      this.findDescendantNodes(name, searchRoot).forEach((target) => {
+        target.active = visibilityByNodeName[name] ?? true;
       });
-    });
-
-    managedNodeNames.forEach((name) => {
-      const target = this.findDescendantNode(name);
-
-      if (target) {
-        target.active = !closedNodeNames.has(name);
-      }
     });
   }
 
-  private findDescendantNode(name: string, root: Node = this.node): Node | null {
+  private getFeatureGateSearchRoot(): Node {
+    let cursor = this.node;
+
+    while (cursor.parent) {
+      cursor = cursor.parent;
+    }
+
+    return cursor;
+  }
+
+  private findDescendantNodes(
+    name: string,
+    root: Node = this.node,
+    matches: Node[] = [],
+  ): Node[] {
     if (root.name === name) {
-      return root;
+      matches.push(root);
     }
 
     for (const child of root.children) {
-      const match = this.findDescendantNode(name, child);
-
-      if (match) {
-        return match;
-      }
+      this.findDescendantNodes(name, child, matches);
     }
 
-    return null;
+    return matches;
   }
 
   private createLabel(

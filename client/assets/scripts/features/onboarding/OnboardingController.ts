@@ -36,6 +36,10 @@ import {
 
 const { ccclass, property } = _decorator;
 
+const PORTRAIT_SAFE_WIDTH = 640;
+const PORTRAIT_PRIMARY_BUTTON_WIDTH = 300;
+const PORTRAIT_PRIMARY_BUTTON_HEIGHT = 64;
+
 export interface OnboardingCompletedPayload {
   player: PlayerDto;
   inventory?: InventoryDto;
@@ -239,26 +243,58 @@ export class OnboardingController extends Component {
 
   private ensureFallbackUi(): void {
     if (!this.titleLabel) {
-      this.titleLabel = this.createLabel("OnboardingTitleLabel", "", 0, -96, 22, 640);
+      this.titleLabel = this.createLabel(
+        "OnboardingTitleLabel",
+        "",
+        0,
+        470,
+        28,
+        PORTRAIT_SAFE_WIDTH,
+        108,
+      );
     }
 
     if (!this.subtitleLabel) {
-      this.subtitleLabel = this.createLabel("OnboardingSubtitleLabel", "", 0, -148, 18, 640);
+      this.subtitleLabel = this.createLabel(
+        "OnboardingSubtitleLabel",
+        "",
+        0,
+        345,
+        20,
+        PORTRAIT_SAFE_WIDTH,
+        88,
+      );
     }
 
     if (!this.summaryLabel) {
-      this.summaryLabel = this.createLabel("OnboardingSummaryLabel", "", 0, -214, 18, 680);
+      this.summaryLabel = this.createLabel(
+        "OnboardingSummaryLabel",
+        "",
+        0,
+        150,
+        20,
+        PORTRAIT_SAFE_WIDTH,
+        230,
+      );
     }
 
     if (!this.errorLabel) {
-      this.errorLabel = this.createLabel("OnboardingErrorLabel", "", 0, -314, 18, 640);
+      this.errorLabel = this.createLabel(
+        "OnboardingErrorLabel",
+        "",
+        0,
+        -260,
+        18,
+        PORTRAIT_SAFE_WIDTH,
+        72,
+      );
     }
 
     if (this.fallbackUiCreated) {
       return;
     }
 
-    const primary = this.createButton("CreatePlayerButton", "创建球员", 0, -270, () => {
+    const primary = this.createButton("CreatePlayerButton", "创建球员", 0, -480, () => {
       void this.submit();
     });
     this.primaryActionButton = primary.button;
@@ -273,11 +309,12 @@ export class OnboardingController extends Component {
     y: number,
     fontSize: number,
     width: number,
+    height = 72,
   ): Label {
     const labelNode = new Node(name);
     labelNode.parent = this.node;
     labelNode.setPosition(new Vec3(x, y, 0));
-    labelNode.addComponent(UITransform).setContentSize(width, 72);
+    labelNode.addComponent(UITransform).setContentSize(width, height);
 
     const label = labelNode.addComponent(Label);
     label.string = value;
@@ -299,15 +336,17 @@ export class OnboardingController extends Component {
     const buttonNode = new Node(name);
     buttonNode.parent = this.node;
     buttonNode.setPosition(new Vec3(x, y, 0));
-    buttonNode.addComponent(UITransform).setContentSize(220, 48);
+    buttonNode
+      .addComponent(UITransform)
+      .setContentSize(PORTRAIT_PRIMARY_BUTTON_WIDTH, PORTRAIT_PRIMARY_BUTTON_HEIGHT);
 
     const button = buttonNode.addComponent(Button);
     buttonNode.on(Button.EventType.CLICK, onClick, this);
 
     const label = buttonNode.addComponent(Label);
     label.string = value;
-    label.fontSize = 20;
-    label.lineHeight = 26;
+    label.fontSize = 22;
+    label.lineHeight = 30;
     label.horizontalAlign = Label.HorizontalAlign.CENTER;
     label.verticalAlign = Label.VerticalAlign.CENTER;
 

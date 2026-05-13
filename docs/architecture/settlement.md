@@ -1,8 +1,8 @@
 # Settlement Architecture
 
-更新日期：2026-05-09
+更新日期：2026-05-13
 适用阶段：MVP 功能完成与测试
-范围：T09 Settlement + Reward Engine POC、M05 CloudBase store、M06 幂等事务测试
+范围：T09 Settlement + Reward Engine POC、M05 CloudBase store、M06 幂等事务测试、M16 结算压测与灾备演练
 
 ## 1. 目标
 
@@ -203,3 +203,98 @@ M06 覆盖：
 ```bash
 M06_LIVE_CLOUDBASE=1 TCB_ENV=<dev-or-staging-env> node tools/seed/m06-cloudbase-idempotency.test.mjs
 ```
+
+## 8. M16 压测工具与结果
+
+工具入口：`tools/loadtest/m16-settlement-loadtest.mjs`
+
+默认命令：
+
+```bash
+npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs
+```
+
+默认参数生成 10,000 条假预测，首轮注入 37 条可恢复坏数据，并抽样 64 份奖励做重复领奖校验。脚本直接调用现有 `admin.setMatchResult`、`settlement.settleMatch` 和 `settlement.claim`，使用本地 memory store，保证压测可重复且不触碰真实数据。
+
+2026-05-13 本地结果：
+
+| 场景 | 耗时 | 失败数 | 重试结果 | 重复发奖数 | 结论 |
+| --- | ---: | ---: | --- | ---: | --- |
+| 数据源延迟 | 3ms | 0 | 补齐结果后结算 128 条 | 0 | 无比分时返回 `SETTLEMENT_NOT_READY`，无 reward |
+| 结果冲突 | 0ms | 0 | 不触发结算 | 0 | 第二来源不同比分返回 `MATCH_RESULT_CONFLICT` |
+| 10k 批量结算 + 部分失败 | 1,343ms | 37 | 修复后补结算 37 条 | 0 | 首轮 9,963 条 settled，失败预测保持 submitted |
+| 重复触发 | 322ms | 0 | 跳过 10,000 条 | 0 | 未创建重复 settlement/reward |
+| 重复领奖抽样 | 2ms | 64 次重复领取被拒 | 不重复入账 | 0 | 第二次 claim 返回 `REWARD_ALREADY_CLAIMED` |
+
+汇总：
+
+- settlement 文档：retry 后 10,000 条。
+- reward 文档：retry 后 10,000 条。
+- `settlements.idempotencyKey` 重复数：0。
+- `rewards.sourceType/sourceId/userId` 重复数：0。
+- MVP 自动回归：`node tools/test/mvp-regression.mjs`，26/26 通过。
+
+## 9. 灾备与降级流程
+
+### 9.1 数据源延迟
+
+触发条件：主源和备源均未给出最终比分，或比赛状态还不是 `finished/settled`。
+
+处理：
+
+1. 不调用或停止重试 `settlement.settleMatch`；如果已调用，函数返回 `SETTLEMENT_NOT_READY`。
+2. 客户端比赛详情、奖励列表显示“结算中，赛果确认后发放奖励”。
+3. 后台继续拉取 API-Football 主源和 football-data.org 备源；超过运营阈值后由 admin 人工录入。
+4. 最终比分确认后重新触发同一 `matchId` 结算。
+
+用户侧不展示可领取奖励，不发放临时资源。
+
+### 9.2 结果冲突
+
+触发条件：主源与备源比分、赛果或 v1.0 自动结算所需特殊事件不一致。
+
+处理：
+
+1. admin 写入第二个不同结果时返回 `MATCH_RESULT_CONFLICT`。
+2. 将比赛标记为 `needs_review` 运营状态，不触发 settlement。
+3. 人工复核常规时间 + 加时赛比分、红牌、80 分钟后进球和零封口径。
+4. 确认后以 `manual_admin` 录入最终结果，并写入 `reviewEvidence`。
+
+冲突解除前客户端只显示“赛果复核中，奖励稍后发放”。
+
+### 9.3 部分失败
+
+触发条件：同一场比赛部分 prediction 因坏数据、规则字段缺失或异常 pick 结算失败。
+
+处理：
+
+1. 已成功 prediction 保持 `settled`，已创建的 reward 保持 `pending`。
+2. 失败 prediction 保持 `submitted`，`settleMatch` 返回 `failedCount` 和 `pendingPredictions`。
+3. 修复异常数据后再次触发同一 `matchId`。
+4. 重试时已经 settled 的 prediction 只计入 `skippedCount`，只为未结算 prediction 创建 reward。
+
+用户侧：已生成 pending reward 的用户可正常领取；仍失败的用户显示“结算中”。如果失败范围较大，运营可临时关闭奖励入口或延迟发奖。
+
+### 9.4 重复触发
+
+触发条件：定时任务、人工按钮或队列重放对同一 `matchId` 多次调用 `settlement.settleMatch`。
+
+处理：
+
+1. 逐条检查 `settlement:${matchId}:${predictionId}`。
+2. 已存在 settlement 或 prediction 不再是 `submitted` 时计入 `skippedCount`。
+3. 通过 `settlements.idempotencyKey`、`settlements.predictionId`、`rewards.sourceType/sourceId/userId` 唯一键兜底。
+
+验收标准：重复触发时 `settledCount=0`、`rewardCount=0`、重复发奖数为 0。
+
+### 9.5 重复领奖或网络重试
+
+触发条件：客户端超时重试、用户重复点击领取或广告双倍链路重复请求。
+
+处理：
+
+1. `settlement.claim` 只允许 `status=pending` 的 reward 入账。
+2. 第一次成功后 reward 改为 `claimed`。
+3. 后续请求返回 `REWARD_ALREADY_CLAIMED`，inventory 不变。
+
+客户端收到 `REWARD_ALREADY_CLAIMED` 时刷新奖励列表和 inventory，不再展示领取按钮。
