@@ -33,6 +33,7 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 - 一条命令的 MVP 自动回归，覆盖 shared/client typecheck、T04/T06A/T08/T09/T12、M01-M13 脚本和核心覆盖点。
 - 竖屏 720x1280 改造、Cocos/WDT portrait 正式截图和微信开发者工具手点主流程录屏；M15-P1-003 已 Fixed / Manual Verified。
 - M16 本地 10k 结算压测和灾备演练；重复触发、部分失败重试、重复领奖均未产生重复发奖。
+- M17 灰度执行包、招募日历、漏斗表、缺陷台账和 Go/No-Go 口径已建立。
 - 合规、数据源、美术范围、冷启动、试玩 SOP 文档。
 
 ### 不足以称为 MVP 的部分
@@ -50,6 +51,7 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 - M14 已补本地自动回归，M15/UX01C 已补 GUI QA，M16 已补本地 10k 压测；仍缺灰度记录。
 - M15/UX01C 已补 Cocos/微信开发者工具竖屏 GUI 复核、正式截图和主流程录屏；UX01-P1-001 已代码侧修复，下次 RC 手点补修复后截图。
 - M16 已补本地结算压测和灾备演练；真实 dev/staging CloudBase live 压测仍待环境凭据。
+- M17 已补灰度执行包，飞书私有表、飞书证据目录、测试入口和 P1 代号 owner 已确认；但 U001-U020 匿名映射未建立，真实 100-300 人灰度数据尚未产生，当前不能标 Done。
 
 ## 3. 执行波次
 
@@ -58,13 +60,13 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 | A | 5/08-5/13 | 补齐核心客户端闭环并执行内部试玩 | M01-M04、T11 反馈表 |
 | B | 5/13-5/17 | 准备 CloudBase live 验证和真实数据源样例验证 | live smoke / live sample 记录 |
 | C | 5/18-5/24 | 补齐 MVP 社交传播、广告奖励与功能开关 | M13 已完成 |
-| D | 5/25-6/05 | 完整测试、压测、灰度、发布候选 | M14-M16 已完成；M17-M18 |
+| D | 5/25-6/05 | 完整测试、压测、灰度、发布候选 | M14-M16 已完成；M17 Blocked / Awaiting Real Data；M18 待后续 |
 
 ## 4. 任务卡
 
 ### 已完成任务压缩索引
 
-M01-M16 已完成，不再作为派单入口。详细文档索引见 `docs/project-progress-board.md` 第 2 节。
+M01-M16 已完成，不再作为派单入口；M17 执行包已完成但真实灰度数据未产生，状态为 Blocked。详细文档索引见 `docs/project-progress-board.md` 第 2 节。
 
 | ID | 压缩结论 | 主文档 | 后续归属 |
 | --- | --- | --- | --- |
@@ -84,13 +86,45 @@ M01-M16 已完成，不再作为派单入口。详细文档索引见 `docs/proje
 | M14 | `node tools/test/mvp-regression.mjs` 已串起自动回归；M15 接入后当前为 26 项检查，覆盖新用户、预测、录结果、结算、领奖、升级、重复保护、广告双倍和功能开关；manifest 自测保证覆盖点不漏 | `docs/plans/mvp-test-plan.md`、`tools/test/mvp-regression.mjs`、`tools/test/mvp-regression.manifest.test.mjs` | CloudBase live 和真实 API live sample 留后续 |
 | M15、UX01-UX01C | 竖屏 720x1280 改造、Cocos/WDT portrait 正式截图、微信开发者工具手点主流程录屏已完成；M15-P1-003 已 Fixed / Manual Verified；UX01-P1-001 已代码侧修复 | `ops/playtest/m15-gui-qa/m15-full-qa-report.md`、`ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md`、`docs/plans/mvp-test-plan.md` | RC 手点补 UX01-P1-001 修复后截图 |
 | M16 | 本地 10k 结算压测、数据源延迟/结果冲突/部分失败/重复触发/重复领奖灾备演练已完成；重复发奖数 0 | `tools/loadtest/README.md`、`docs/plans/mvp-test-plan.md`、`docs/architecture/settlement.md` | dev/staging CloudBase live 压测和索引验证留后续 |
+| M17 | 灰度执行包、招募日历、匿名编号口径、漏斗表、P0/P1/P2 台账和 Go/No-Go 口径已完成；飞书私有表、飞书证据目录、测试入口和 P1 代号 owner 已确认；真实指标仍为 0 | `ops/playtest/m17-gray-rollout/`、`ops/content-calendar/2026-05-14-to-2026-05-31-m17-gray.md`、`docs/plans/mvp-test-plan.md` | Blocked：U001-U020 匿名映射未建；live smoke/API sample/`client:gray` 仍需执行或降级确认，之后先跑 10-20 人 Dry Run |
 
-### M17 100-300 人灰度与问题清零
+### M17-DryRun 10-20 人受控灰度
 
 优先级：P0
 写入范围：`ops/playtest/`、`ops/content-calendar/`、`docs/plans/mvp-test-plan.md`
 
-目标：组织小规模灰度，验证真实用户是否能完成 MVP。
+目标：在 M17 放量前跑 10-20 人 Dry Run，验证私有记录、外部证据目录、灰度开关、反馈收集和核心闭环。
+
+当前前置状态（2026-05-13）：
+
+- 飞书私有表、飞书证据目录和 Dry Run 入口已确认。
+- U001-U020 匿名映射未建立，仍阻塞真实邀请。
+- CloudBase live smoke 负责人 `C`，截止 2026-05-15 18:00。
+- 真实 API live sample 负责人 `D`，截止 2026-05-15 18:00。
+- 运营记录链路负责人 `A`，截止 2026-05-14 12:00。
+- `client:gray` 负责人 `E`，截止 2026-05-15 18:00；当前暂用 mock。
+
+验收：
+
+- 真实联系方式表和外部证据目录已由运营确认，但不写入仓库。
+- U001-U020 匿名映射已在私有表中建立。
+- 10-20 人进入，至少 8 人完成首预测，至少 5 人完成结算/领奖/升级闭环。
+- 记录分享/PK/广告入口操作或降级结论。
+- P0 为 0；P1 均有代号 owner 和截止时间，真实联系方式只留在私有协作渠道。
+- 回填 M17 报告，并给出是否放量到 A 批 100+ 的 Go/No-Go。
+
+派单提示词：
+
+```text
+请执行 M17-DryRun 10-20 人受控灰度。当前飞书私有表、飞书证据目录、Dry Run 入口和 P1 代号 owner 已确认；开始前必须确认 U001-U020 匿名映射已经在飞书文档中建立。不要把真实联系方式、群名、头像、原始截图或录屏写入仓库。基于 M17 灰度执行包组织 10-20 人 Dry Run，记录进入、首预测、结算/领奖/升级、分享/PK/广告入口操作、P0/P1/P2 缺陷和匿名反馈。完成后更新 M17 报告，给出是否放量到 100+ 的 Go/No-Go。
+```
+
+### M17 Full Gray Release
+
+优先级：P0
+写入范围：`ops/playtest/`、`ops/content-calendar/`、`docs/plans/mvp-test-plan.md`
+
+前置：M17-DryRun P0=0，私有表/外部证据目录可用，CloudBase live smoke 和真实 API live sample 已通过或有主线程降级确认。
 
 验收：
 
@@ -98,12 +132,6 @@ M01-M16 已完成，不再作为派单入口。详细文档索引见 `docs/proje
 - 至少 30 人完成结算/领奖/升级闭环。
 - 分享、PK、广告入口至少各有 20 次有效操作或明确降级结论。
 - 未解决 P0 为 0，P1 都有负责人和截止时间。
-
-派单提示词：
-
-```text
-请执行 M17 100-300 人灰度与问题清零。基于 O04 种子池和 M15/M16 测试结果，组织小规模灰度，记录漏斗、缺陷、反馈和 Go/No-Go。真实联系方式放私有表，不进仓库；原始截图/录屏放外部证据目录，不提交到 git。
-```
 
 ### M18 Launch RC Checklist
 

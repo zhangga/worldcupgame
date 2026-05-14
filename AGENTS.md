@@ -52,11 +52,11 @@ v1.0 不做或尽量延后：
 
 阶段 0B 开发主线已完成：工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
 
-阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T07A 今日赛程与 L1 预测 UI；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC；T10 训练点分配、属性升级、段位变化 POC；O04 内容预热、种子用户池、访谈提纲和试玩 SOP；T11 验收计划、试玩脚本和反馈记录模板；T12 telemetry 服务、telemetry.log 云函数 POC、事件白名单和敏感字段过滤；M01 telemetry 真实触发点接线；M02 L2/L3/SUPER 最小客户端预测 UI；M03 赛后奖励列表、领取奖励、训练点刷新到属性升级的 fallback UI；M04 最小外观/装备只读展示；M05 memory/cloudbase store 边界、CloudBase smoke 脚本和索引清单；M06 fake CloudBase 幂等事务测试；M07 fixture sync、数据源 adapter 和本地 fixture 回放；M08 晋升卡、神预测卡、PK 战报三类静态海报模板和预览；M09 群预测参数、回流和群榜 TOP3；M10 好友 PK 固定 seed 模拟和战报摘要；M11 全服每日榜和隐私降级；M12 结算双倍资源激励视频；M13 远程功能开关和合规门禁；M14 一条命令的 MVP 自动回归；M15/UX01C 已完成竖屏 Cocos/微信开发者工具 GUI 手点复核；M16 已完成本地 10k 结算压测和灾备演练。正式 CloudBase live smoke、真实 API key 样例验证、灰度和 RC 检查留给后续。
+阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T07A 今日赛程与 L1 预测 UI；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC；T10 训练点分配、属性升级、段位变化 POC；O04 内容预热、种子用户池、访谈提纲和试玩 SOP；T11 验收计划、试玩脚本和反馈记录模板；T12 telemetry 服务、telemetry.log 云函数 POC、事件白名单和敏感字段过滤；M01-M16 已完成 MVP 本地功能、GUI、功能开关和结算压测闭环；M17 已完成灰度执行包，飞书私有表、飞书证据目录、测试入口和 P1 代号 owner 已确认，但 U001-U020 匿名映射未建、真实 100-300 人数据未产生，因此状态为 Blocked / Mapping Pending。正式 CloudBase live smoke、真实 API key 样例验证、真实灰度和 RC 检查留给后续。
 
 T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Conditional Go/No-Go 必须等 10-20 人真实试玩、反馈表和 P0/P1 缺陷结论后判断。M01 已把 `telemetry.track` 接到选角、比赛详情、预测提交和属性升级；奖励领取事件可在 M12 或后续广告/领奖联调时补齐。
 
-当前 MVP 主计划已迁移到 `docs/plans/mvp-completion-plan.md`。接下来默认使用 M01-M18 任务推进，目标是补齐灰度和发布候选检查。MVP 自动回归当前 26/26 通过；M15 竖屏 GUI 复核已完成；M16 本地压测已完成；CloudBase live smoke 和真实数据源 live sample 留给后续。
+当前 MVP 主计划已迁移到 `docs/plans/mvp-completion-plan.md`。接下来默认使用 M01-M18 任务推进，目标是补齐灰度和发布候选检查。MVP 自动回归当前 26/26 通过；M15 竖屏 GUI 复核已完成；M16 本地压测已完成；M17 先补 U001-U020 匿名映射，再进入 10-20 人 Dry Run 和前置环境补跑，不直接标 Done。
 
 阶段 1 段位分口径：暂用 `newRankScore = oldRankScore + spentTrainingPoints`。后续若启用独立 `rank_score` 资源，必须统一调整 shared 和云函数，不由客户端自行换算。
 
@@ -68,7 +68,7 @@ T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Cond
 
 美术资产口径：首包只保留选角、预测、升级基础资产；海报、稀有外观、传奇报告素材走分包；外包先做 `balanced_rookie` 试稿。
 
-后续默认只引用上面九句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11/T12/M01-M16/UX01 材料的长任务详情；M15 只引用 QA 报告和手点复核结论，M16 只引用压测报告和灾备结论。已完成任务与对应文档索引见 `docs/project-progress-board.md` 第 2 节；MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
+后续默认只引用上面九句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11/T12/M01-M17/UX01 材料的长任务详情；M15 只引用 QA 报告和手点复核结论，M16 只引用压测报告和灾备结论，M17 只引用灰度执行包和真实指标状态。已完成任务与对应文档索引见 `docs/project-progress-board.md` 第 2 节；MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
 
 ### 阶段历史概览
 
@@ -78,7 +78,7 @@ T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Cond
 
 ### 当前 MVP 推进方式
 
-当前只按 `docs/plans/mvp-completion-plan.md` 的 M01-M18 任务推进。短期重点是 M17 100-300 人灰度，并并行补 CloudBase live smoke 与真实数据源 live sample。
+当前只按 `docs/plans/mvp-completion-plan.md` 的 M01-M18 任务推进。短期重点是 U001-U020 匿名映射、M17 10-20 人 Dry Run、CloudBase live smoke、真实数据源 live sample 和 `client:gray` 目标环境确认；这些完成后再放量到 100+。
 
 ### 阶段 2：社交与变现（5/14-5/30）
 

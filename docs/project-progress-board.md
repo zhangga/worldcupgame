@@ -12,8 +12,8 @@
 
 ```text
 阶段 0B 已完成工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、假赛程、L1 POC、选角流程、合规/数据源/美术/冷启动文档。
-阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1/L2/L3/SUPER 最小预测 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 smoke 脚本、fake CloudBase 幂等事务测试、fixture sync/data source adapter、本地 fixture 回放、三类静态海报模板和预览、群预测分享卡回流和群榜 TOP3、好友 PK 固定 seed 模拟和战报摘要、全服每日榜和隐私降级、结算双倍资源激励视频、远程功能开关和合规门禁、MVP 自动回归命令、M15/UX01C 竖屏 Cocos/微信开发者工具 GUI 手点复核、M16 本地 10k 结算压测和灾备演练、T11 试玩材料、T12 telemetry POC、M01 telemetry 真实触发点。
-当前主要缺口：M17 灰度未执行；M18 RC 检查未执行；M05/M06 CloudBase live smoke 未执行；M13 remoteConfigs/adRewardGrants live 索引未验证；真实 API key/live 样例未验证；真实用户试玩数据未沉淀。
+阶段 1 已完成核心 POC：客户端场景接线、L1/L2/L3/SUPER 提交合同、今日赛程与 L1/L2/L3/SUPER 最小预测 UI、admin 假结果录入、settlement/reward/claim、player.upgrade、赛后领奖到训练点升级 fallback UI、最小外观/装备只读展示、CloudBase store 边界和 smoke 脚本、fake CloudBase 幂等事务测试、fixture sync/data source adapter、本地 fixture 回放、三类静态海报模板和预览、群预测分享卡回流和群榜 TOP3、好友 PK 固定 seed 模拟和战报摘要、全服每日榜和隐私降级、结算双倍资源激励视频、远程功能开关和合规门禁、MVP 自动回归命令、M15/UX01C 竖屏 Cocos/微信开发者工具 GUI 手点复核、M16 本地 10k 结算压测和灾备演练、M17 灰度执行包、T11 试玩材料、T12 telemetry POC、M01 telemetry 真实触发点。
+当前主要缺口：M17 真实灰度数据未产生；M18 RC 检查未执行；M05/M06 CloudBase live smoke 未执行；M13 remoteConfigs/adRewardGrants live 索引未验证；真实 API key/live 样例未验证；飞书私有表和飞书证据目录已确认但 U001-U020 匿名映射未建，`client:gray` 目标环境仍待确认。
 关键决策：项目名为夏日足球杯；支付/通行证默认关闭；重复预测提交拒绝；API-Football 主源、football-data.org 备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不自动结算；阶段 1 段位分暂用消耗训练点累加。
 ```
 
@@ -40,6 +40,7 @@
 | M14 | 一条命令的 MVP 自动回归，串起 shared/client typecheck、T04/T06A/T08/T09/T12、M01-M13 脚本、manifest 覆盖自测 | `docs/plans/mvp-test-plan.md`、`tools/test/mvp-regression.mjs`、`tools/seed/README.md` | 仍不替代 CloudBase live 和真实 API |
 | M15、UX01-UX01C | 竖屏 720x1280 改造、Cocos/WDT portrait 正式截图和微信开发者工具手点主流程录屏；M15-P1-003 已 Fixed / Manual Verified | `ops/playtest/m15-gui-qa/m15-full-qa-report.md`、`ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md`、`docs/plans/mvp-test-plan.md` | UX01-P1-001 已代码侧修复，RC 手点补修复后截图 |
 | M16 | 本地 10k 结算压测、数据源延迟/结果冲突/部分失败/重复触发/重复领奖灾备演练，重复发奖数为 0 | `tools/loadtest/README.md`、`docs/plans/mvp-test-plan.md`、`docs/architecture/settlement.md` | dev/staging CloudBase live 压测和索引验证仍待环境凭据 |
+| M17 | 灰度执行包、招募日历、漏斗表、P0/P1/P2 台账和 Go/No-Go 口径已建立；飞书私有表、飞书证据目录、测试入口和 P1 代号 owner 已确认 | `ops/playtest/m17-gray-rollout/`、`ops/content-calendar/2026-05-14-to-2026-05-31-m17-gray.md`、`docs/plans/mvp-test-plan.md` | Blocked：U001-U020 匿名映射未建，真实 100-300 人灰度数据未产生；可先做 10-20 人 Dry Run |
 | O01-O04 | 合规/支付关闭、数据源口径、美术资产范围、冷启动试玩 SOP | `ops/compliance/README.md`、`ops/data-source/README.md`、`docs/product/art-scope.md`、`ops/playtest/` | 规则和价格类信息提审前复核 |
 | 0001-0007 | 已固化决策：项目结构、函数路由、重复提交、支付关闭、名称、数据源等 | `docs/decisions/` | 新决策继续补 ADR |
 
@@ -74,6 +75,8 @@
 | 缺口 | 影响 | 对应任务 |
 | --- | --- | --- |
 | UX01-P1-001 修复后仍缺 RC 手点确认 | 代码侧已纳入 M15:gui-entrypoints review/gray/production 可见性覆盖；下次 RC 手点补修复后截图 | M18 |
+| M17 真实灰度未执行 | 当前公开记录进入人数、首预测、闭环、分享/PK/广告有效操作均为 0；不能标 Done | M17 |
+| M17 Dry Run 匿名映射未建 | 飞书私有表和飞书证据目录已确认，但 U001-U020 匿名映射未建；`client:gray` 目标环境仍待 `E` 确认 | M17 |
 | M05/M06 CloudBase live smoke 未执行 | dev/staging 真实集合读写与事务路径尚未用凭据跑通 | 环境准备 |
 | M13 live 配置与索引未验证 | remoteConfigs 文档、remoteConfigs.id 唯一索引、adRewardGrants.idempotencyKey 唯一索引仍待 dev/staging 确认 | 环境准备/M18 |
 | 真实 API key/live 样例未验证 | M07 已有本地 fixture 回放，但还不能证明真实接口字段稳定 | 环境准备/M18 |
@@ -99,7 +102,7 @@
 | M14 | MVP Automated Regression Suite | 测试 | P0 | Done | 5/25 | M01-M13 |
 | M15 | Cocos/微信开发者工具 Full QA | 测试 | P0 | Done | 5/27 | M14 |
 | M16 | Settlement Load Test + Disaster Drill | 测试/后端 | P0 | Done | 5/29 | M06/M07 |
-| M17 | 100-300 人灰度与问题清零 | 运营/测试 | P0 | Ready | 5/31 | M15/M16 |
+| M17 | 100-300 人灰度与问题清零 | 运营/测试 | P0 | Blocked | 5/31 | M15/M16 |
 | M18 | Launch RC Checklist | 发布 | P0 | Ready | 6/05 | M17 |
 
 ## 6. 推荐推进顺序
@@ -115,7 +118,7 @@ Wave C：5/18-5/24
 M13 已完成，补齐 MVP 功能开关
 
 Wave D：5/25-6/05
-M14/M15/M16 已完成；当前推进 M17 -> M18，完成灰度、RC，并补 CloudBase live/API live 环境验证
+M14/M15/M16 已完成；M17 执行包就绪但真实数据未产生，当前先补 U001-U020 匿名映射，再做 10-20 人 Dry Run、CloudBase live smoke、API live sample 和 `client:gray` 目标环境确认，最后决定是否放量到 100+
 ```
 
 ## 7. MVP 完成门禁
