@@ -37,9 +37,64 @@ async function main(event = {}, context = {}) {
     return getGroupRank(event, context);
   }
 
+  if (action === "resolveGroupContext") {
+    return resolveGroupContext(event, context);
+  }
+
   return fail(
     "REQUEST_INVALID",
     `Unsupported social action: ${action || "empty"}`,
+    context,
+  );
+}
+
+async function resolveGroupContext(event, context) {
+  const openid = resolveOpenId(event, context);
+
+  if (!openid) {
+    return fail("AUTH_REQUIRED", "需要登录后继续", context);
+  }
+
+  const payload = getPayload(event);
+  const providedGroupKey = normalizeProvidedGroupKey(payload.sourceGroupKey);
+  const resolvedAt = toIso(getServerNow(event));
+
+  if (providedGroupKey) {
+    return ok(
+      {
+        sourceGroupKey: providedGroupKey,
+        groupKeyMode: providedGroupKey.startsWith("mock_") ? "mock" : "provided",
+        resolved: true,
+        resolvedAt,
+      },
+      context,
+    );
+  }
+
+  const decryptedGroupId = readDecryptedGroupId(payload);
+
+  if (decryptedGroupId) {
+    return ok(
+      {
+        sourceGroupKey: makeWechatGroupKey(decryptedGroupId),
+        groupKeyMode: "wechat_group",
+        resolved: true,
+        resolvedAt,
+      },
+      context,
+    );
+  }
+
+  return ok(
+    {
+      sourceGroupKey: MOCK_GROUP_KEY,
+      groupKeyMode: "mock",
+      resolved: false,
+      fallbackReason: payload.shareTicket
+        ? "group_decrypt_unavailable"
+        : "share_ticket_missing",
+      resolvedAt,
+    },
     context,
   );
 }
@@ -169,6 +224,46 @@ function normalizeGroupKey(sourceGroupKey) {
   return value;
 }
 
+function normalizeProvidedGroupKey(sourceGroupKey) {
+  const value = typeof sourceGroupKey === "string" ? sourceGroupKey.trim() : "";
+
+  if (!value || !GROUP_KEY_PATTERN.test(value)) {
+    return "";
+  }
+
+  return value;
+}
+
+function readDecryptedGroupId(payload) {
+  const value =
+    payload.decryptedGroupId ||
+    payload.openGId ||
+    payload.openGid ||
+    payload.groupOpenId;
+  const text = typeof value === "string" ? value.trim() : "";
+
+  if (!text || text.length < 3) {
+    return "";
+  }
+
+  return text;
+}
+
+function makeWechatGroupKey(decryptedGroupId) {
+  return `wxgrp_${hashString(decryptedGroupId).toString(36)}`;
+}
+
+function hashString(value) {
+  let hash = 2166136261;
+
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return hash >>> 0;
+}
+
 function getPredictionRankScore(prediction) {
   if (
     typeof prediction.groupRankScore === "number" &&
@@ -276,6 +371,7 @@ module.exports = {
     MOCK_GROUP_KEY,
     buildGroupRankEntries,
     getPredictionRankScore,
+    makeWechatGroupKey,
     normalizeGroupKey,
   },
 };

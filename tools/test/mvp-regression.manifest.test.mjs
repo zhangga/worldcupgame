@@ -20,11 +20,15 @@ const requiredIds = [
   "M06",
   "M07",
   "M08",
+  "M18:poster-runtime",
   "M09",
+  "M18:group-context",
   "M10",
+  "M18:pk-opponents",
   "M11",
   "M12",
   "M13",
+  "M18:admin-compensation",
 ];
 
 const checkIds = REGRESSION_CHECKS.map((check) => check.id);

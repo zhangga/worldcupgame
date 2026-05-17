@@ -12,12 +12,16 @@ export const REQUIRED_M14_COVERAGE = [
   "new_user",
   "prediction",
   "admin_result",
+  "admin_compensation",
   "settlement",
   "claim",
   "upgrade",
   "idempotency",
   "ad_double_reward",
   "feature_flags",
+  "poster_runtime",
+  "group_context",
+  "pk_opponents",
 ];
 
 const tsx = (scriptPath, extraArgs = []) => [
@@ -184,6 +188,13 @@ export const REGRESSION_CHECKS = [
     coverage: ["social_poster"],
   }),
   check({
+    id: "M18:poster-runtime",
+    task: "M18",
+    name: "poster runtime render and metadata save",
+    command: tsx("cloudbase/functions/poster/m18-poster-runtime.test.mjs"),
+    coverage: ["social_poster", "poster_runtime"],
+  }),
+  check({
     id: "M09",
     task: "M09",
     name: "group prediction share and rank",
@@ -191,11 +202,25 @@ export const REGRESSION_CHECKS = [
     coverage: ["prediction", "group_share"],
   }),
   check({
+    id: "M18:group-context",
+    task: "M18",
+    name: "wechat group context resolution and fallback",
+    command: tsx("cloudbase/functions/social/m18-group-context.test.mjs"),
+    coverage: ["group_share", "group_context"],
+  }),
+  check({
     id: "M10",
     task: "M10",
     name: "friend PK simulation",
     command: tsx("cloudbase/functions/pk/m10-pk-simulate.test.mjs"),
     coverage: ["friend_pk", "social_poster"],
+  }),
+  check({
+    id: "M18:pk-opponents",
+    task: "M18",
+    name: "friend PK opponent candidates",
+    command: tsx("cloudbase/functions/pk/m18-pk-opponents.test.mjs"),
+    coverage: ["friend_pk", "pk_opponents"],
   }),
   check({
     id: "M11",
@@ -217,6 +242,13 @@ export const REGRESSION_CHECKS = [
     name: "feature flags and compliance gates",
     command: tsx("cloudbase/functions/config/m13-feature-flags.test.mjs"),
     coverage: ["feature_flags"],
+  }),
+  check({
+    id: "M18:admin-compensation",
+    task: "M18",
+    name: "admin compensation audit trail",
+    command: tsx("cloudbase/functions/admin/m18-compensation-audit.test.mjs"),
+    coverage: ["admin_result", "admin_compensation"],
   }),
   check({
     id: "client:cocos-boundary",

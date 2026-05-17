@@ -33,6 +33,7 @@ const EVENT_TYPES = [
   "tackle",
   "chance",
 ];
+const DEFAULT_CANDIDATE_LIMIT = 5;
 
 async function main(event = {}, context = {}) {
   const action = getAction(event);
@@ -41,9 +42,59 @@ async function main(event = {}, context = {}) {
     return simulate(event, context);
   }
 
+  if (action === "listOpponentCandidates") {
+    return listOpponentCandidates(event, context);
+  }
+
   return fail(
     "REQUEST_INVALID",
     `Unsupported pk action: ${action || "empty"}`,
+    context,
+  );
+}
+
+async function listOpponentCandidates(event, context) {
+  const openid = resolveOpenId(event, context);
+
+  if (!openid) {
+    return fail("AUTH_REQUIRED", "需要登录后继续", context);
+  }
+
+  const payload = getPayload(event);
+  const playerId = readRequiredString(payload.playerId, "playerId");
+
+  if (!playerId.ok) {
+    return fail("REQUEST_INVALID", playerId.message, context);
+  }
+
+  const store = createStore(event, context);
+  const currentUserId = `user_${openid}`;
+  const currentPlayer = await findPlayerById(store, playerId.value, currentUserId);
+
+  if (!currentPlayer) {
+    return fail("PLAYER_NOT_FOUND", "PK 球员不存在", context);
+  }
+
+  const limit = clampCandidateLimit(payload.limit);
+  const sourceGroupKey =
+    typeof payload.sourceGroupKey === "string" ? payload.sourceGroupKey.trim() : "";
+  const players = await listCandidatePlayers(store);
+  const groupPlayerIds = await listGroupPlayerIds(store, sourceGroupKey);
+  const candidates = players
+    .filter((player) => player.id !== currentPlayer.id)
+    .map((player) => toOpponentCandidate(player, groupPlayerIds))
+    .sort(compareOpponentCandidates)
+    .slice(0, limit);
+
+  return ok(
+    {
+      playerId: currentPlayer.id,
+      sourceGroupKey: sourceGroupKey || undefined,
+      candidates,
+      fallbackText:
+        "微信好友链未就绪时，先用群内预测和全服榜单推荐 PK 对手",
+      updatedAt: toIso(getServerNow(event)),
+    },
     context,
   );
 }
@@ -341,6 +392,83 @@ async function findPlayerById(store, playerId, userId) {
   return null;
 }
 
+async function listCandidatePlayers(store) {
+  if (store.kind === "memory") {
+    return state.players.map(clone);
+  }
+
+  if (typeof store._list === "function") {
+    return store._list("players", {}, 100);
+  }
+
+  return [];
+}
+
+async function listGroupPlayerIds(store, sourceGroupKey) {
+  if (!sourceGroupKey) {
+    return new Set();
+  }
+
+  const predictions =
+    store.kind === "memory"
+      ? state.predictions
+      : typeof store._list === "function"
+        ? await store._list("predictions", { sourceGroupKey }, 200)
+        : [];
+
+  return new Set(
+    predictions
+      .filter((prediction) => prediction.sourceGroupKey === sourceGroupKey)
+      .map((prediction) => prediction.playerId),
+  );
+}
+
+function toOpponentCandidate(player, groupPlayerIds) {
+  const profile = toPkProfile(player);
+  const source = groupPlayerIds.has(player.id) ? "group" : "leaderboard";
+
+  return {
+    playerId: player.id,
+    userId: player.userId,
+    playerName: player.name,
+    rank: player.rank,
+    rankLabel: RANK_LABELS[player.rank] || player.rank,
+    rankScore: player.rankScore || 0,
+    overallPower: profile.overallPower,
+    source,
+    reason:
+      source === "group"
+        ? "来自同一群预测入口"
+        : "来自全服段位榜候选",
+  };
+}
+
+function compareOpponentCandidates(left, right) {
+  if (left.source !== right.source) {
+    return left.source === "group" ? -1 : 1;
+  }
+
+  if (right.rankScore !== left.rankScore) {
+    return right.rankScore - left.rankScore;
+  }
+
+  if (right.overallPower !== left.overallPower) {
+    return right.overallPower - left.overallPower;
+  }
+
+  return left.playerId.localeCompare(right.playerId);
+}
+
+function clampCandidateLimit(value) {
+  const numberValue = Number(value);
+
+  if (!Number.isFinite(numberValue)) {
+    return DEFAULT_CANDIDATE_LIMIT;
+  }
+
+  return clamp(Math.floor(numberValue), 1, DEFAULT_CANDIDATE_LIMIT);
+}
+
 function readRequiredString(value, fieldName) {
   if (typeof value !== "string" || value.trim().length === 0) {
     return {
@@ -394,11 +522,16 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
+function clone(value) {
+  return value === undefined ? value : JSON.parse(JSON.stringify(value));
+}
+
 module.exports = {
   main,
   _internals: {
     calculateGoals,
     createSeededRandom,
+    listOpponentCandidates,
     simulatePkMatch,
     toPkProfile,
   },

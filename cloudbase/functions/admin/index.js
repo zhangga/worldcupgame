@@ -9,6 +9,7 @@ const {
   resolveOpenId,
   toIso,
   userIdFromOpenId,
+  state,
 } = require("../match/mock-store");
 const { createStore } = require("../_shared/store");
 
@@ -18,6 +19,12 @@ const VALID_RESULT_EVENT_TYPES = new Set([
   "red_card",
   "late_goal",
   "penalty_awarded",
+]);
+const VALID_COMPENSATION_OPERATIONS = new Set([
+  "manual_review",
+  "retry_settlement",
+  "rollback_settlement",
+  "reward_reissue",
 ]);
 const SCORE_MIN = 0;
 const SCORE_MAX = 20;
@@ -29,9 +36,55 @@ async function main(event = {}, context = {}) {
     return setMatchResult(event, context);
   }
 
+  if (action === "recordCompensationAction") {
+    return recordCompensationAction(event, context);
+  }
+
   return fail(
     "REQUEST_INVALID",
     `Unsupported admin action: ${action || "empty"}`,
+    context,
+  );
+}
+
+async function recordCompensationAction(event, context) {
+  if (!isAdminRequest(event, context)) {
+    return fail("AUTH_REQUIRED", "需要管理员权限", context);
+  }
+
+  const payload = getPayload(event);
+  const validation = validateCompensationActionInput(payload);
+
+  if (!validation.ok) {
+    return fail("REQUEST_INVALID", validation.message, context);
+  }
+
+  const recordedAt = toIso(getServerNow(event));
+  const openid = resolveOpenId(event, context);
+  const auditLog = {
+    id: makeAuditLogId({
+      operation: validation.value.operation,
+      matchId: validation.value.matchId,
+      targetId: validation.value.targetId,
+      requestId: getContextRequestId(context),
+    }),
+    operation: validation.value.operation,
+    matchId: validation.value.matchId,
+    targetId: validation.value.targetId,
+    reason: validation.value.reason,
+    evidenceIds: validation.value.evidenceIds,
+    operator: openid ? userIdFromOpenId(openid) : "admin_local",
+    requestId: getContextRequestId(context),
+    status: "recorded",
+    createdAt: recordedAt,
+    updatedAt: recordedAt,
+  };
+  const savedAuditLog = await saveAuditLog(createStore(event, context), auditLog);
+
+  return ok(
+    {
+      auditLog: savedAuditLog,
+    },
     context,
   );
 }
@@ -178,6 +231,40 @@ function validateSetMatchResultInput(payload) {
   });
 }
 
+function validateCompensationActionInput(payload) {
+  if (!VALID_COMPENSATION_OPERATIONS.has(payload.operation)) {
+    return validationFailure(
+      "operation must be manual_review, retry_settlement, rollback_settlement, or reward_reissue",
+    );
+  }
+
+  if (
+    !payload.matchId ||
+    typeof payload.matchId !== "string" ||
+    payload.matchId.trim().length === 0
+  ) {
+    return validationFailure("matchId is required");
+  }
+
+  if (
+    typeof payload.reason !== "string" ||
+    payload.reason.trim().length < 4
+  ) {
+    return validationFailure("reason is required");
+  }
+
+  return validationSuccess({
+    operation: payload.operation,
+    matchId: payload.matchId.trim(),
+    targetId:
+      typeof payload.targetId === "string" && payload.targetId.trim()
+        ? payload.targetId.trim()
+        : undefined,
+    reason: payload.reason.trim().slice(0, 240),
+    evidenceIds: normalizeEvidenceIds(payload.evidenceIds || []),
+  });
+}
+
 function readFinalScore(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return validationFailure("finalScore must be an object");
@@ -267,6 +354,14 @@ function normalizeReviewEvidence(value) {
   return validationSuccess(value);
 }
 
+function normalizeEvidenceIds(value) {
+  const list = Array.isArray(value) ? value : [value];
+
+  return list
+    .filter((item) => typeof item === "string" && item.trim())
+    .map((item) => item.trim().slice(0, 80));
+}
+
 function hasDisabledMvpFields(payload) {
   return (
     payload.mvp !== undefined ||
@@ -301,6 +396,53 @@ function stableStringify(value) {
   return JSON.stringify(value);
 }
 
+async function saveAuditLog(store, auditLog) {
+  if (store.kind === "memory") {
+    const auditLogs = ensureAdminAuditLogs();
+    auditLogs.push(clone(auditLog));
+    return clone(auditLog);
+  }
+
+  if (typeof store._upsertById === "function") {
+    return store._upsertById("adminAuditLogs", auditLog);
+  }
+
+  return auditLog;
+}
+
+function ensureAdminAuditLogs() {
+  if (!Array.isArray(state.adminAuditLogs)) {
+    state.adminAuditLogs = [];
+  }
+
+  return state.adminAuditLogs;
+}
+
+function makeAuditLogId({ operation, matchId, targetId, requestId }) {
+  return `admin_audit_${hashString(
+    `${operation}:${matchId}:${targetId || ""}:${requestId}`,
+  ).toString(36)}`;
+}
+
+function getContextRequestId(context) {
+  return context?.requestId || context?.request_id || "req_admin_local";
+}
+
+function hashString(value) {
+  let hash = 2166136261;
+
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return hash >>> 0;
+}
+
+function clone(value) {
+  return value === undefined ? value : JSON.parse(JSON.stringify(value));
+}
+
 function validationSuccess(value) {
   return {
     ok: true,
@@ -316,4 +458,5 @@ function validationFailure(message) {
 }
 
 exports.main = main;
+exports.recordCompensationAction = recordCompensationAction;
 exports.setMatchResult = setMatchResult;
