@@ -12,6 +12,7 @@ const {
   state,
 } = require("../match/mock-store");
 const { createStore } = require("../_shared/store");
+const settlementFunction = require("../settlement/index.js");
 
 const VALID_FIRST_GOAL_SIDES = new Set(["home", "away", "none"]);
 const VALID_RESULT_EVENT_TYPES = new Set([
@@ -34,6 +35,10 @@ async function main(event = {}, context = {}) {
 
   if (action === "setMatchResult") {
     return setMatchResult(event, context);
+  }
+
+  if (action === "retrySettlement") {
+    return retrySettlement(event, context);
   }
 
   if (action === "recordCompensationAction") {
@@ -59,31 +64,108 @@ async function recordCompensationAction(event, context) {
     return fail("REQUEST_INVALID", validation.message, context);
   }
 
-  const recordedAt = toIso(getServerNow(event));
-  const openid = resolveOpenId(event, context);
-  const auditLog = {
-    id: makeAuditLogId({
-      operation: validation.value.operation,
-      matchId: validation.value.matchId,
-      targetId: validation.value.targetId,
-      requestId: getContextRequestId(context),
-    }),
+  const store = createStore(event, context);
+  const affectedPredictionIds = await resolveAffectedPredictionIds(
+    store,
+    validation.value.matchId,
+    validation.value.affectedPredictionIds,
+  );
+  const common = makeAuditContext(event, context);
+  const auditLog = makeAdminAuditLog({
+    ...common,
     operation: validation.value.operation,
     matchId: validation.value.matchId,
     targetId: validation.value.targetId,
     reason: validation.value.reason,
     evidenceIds: validation.value.evidenceIds,
-    operator: openid ? userIdFromOpenId(openid) : "admin_local",
-    requestId: getContextRequestId(context),
+    affectedPredictionIds,
+    affectedRewardIds: validation.value.affectedRewardIds,
+    affectedUserIds: validation.value.affectedUserIds,
     status: "recorded",
-    createdAt: recordedAt,
-    updatedAt: recordedAt,
-  };
-  const savedAuditLog = await saveAuditLog(createStore(event, context), auditLog);
+    scope: validation.value.scope,
+  });
+  const savedAuditLog = await saveAuditLog(store, auditLog);
+  const compensationRecord = shouldWriteCompensationRecord(validation.value.operation)
+    ? await saveCompensationRecord(
+        store,
+        makeCompensationRecord({
+          ...common,
+          auditLog: savedAuditLog,
+          operation: validation.value.operation,
+          matchId: validation.value.matchId,
+          targetId: validation.value.targetId,
+          reason: validation.value.reason,
+          evidenceIds: validation.value.evidenceIds,
+          affectedPredictionIds,
+          affectedRewardIds: validation.value.affectedRewardIds,
+          affectedUserIds: validation.value.affectedUserIds,
+          status: "recorded",
+          scope: validation.value.scope,
+        }),
+      )
+    : undefined;
 
   return ok(
     {
       auditLog: savedAuditLog,
+      ...(compensationRecord ? { compensationRecord } : {}),
+    },
+    context,
+  );
+}
+
+async function retrySettlement(event, context) {
+  if (!isAdminRequest(event, context)) {
+    return fail("AUTH_REQUIRED", "需要管理员权限", context);
+  }
+
+  const payload = getPayload(event);
+  const validation = validateRetrySettlementInput(payload);
+
+  if (!validation.ok) {
+    return fail("REQUEST_INVALID", validation.message, context);
+  }
+
+  const store = createStore(event, context);
+  const beforeAffectedPredictionIds = await resolveAffectedPredictionIds(
+    store,
+    validation.value.matchId,
+    validation.value.affectedPredictionIds,
+  );
+  const settlementResponse = await settlementFunction.main(
+    {
+      ...event,
+      action: "settleMatch",
+      matchId: validation.value.matchId,
+    },
+    context,
+  );
+  const scope = makeSettlementRetryScope(settlementResponse, beforeAffectedPredictionIds);
+  const common = makeAuditContext(event, context);
+  const auditLog = await saveAuditLog(
+    store,
+    makeAdminAuditLog({
+      ...common,
+      operation: "retry_settlement",
+      matchId: validation.value.matchId,
+      reason: validation.value.reason,
+      evidenceIds: validation.value.evidenceIds,
+      affectedPredictionIds: scope.settledPredictionIds,
+      affectedRewardIds: scope.rewardIds,
+      affectedUserIds: scope.userIds,
+      status: settlementResponse.ok ? "completed" : "failed",
+      scope,
+    }),
+  );
+
+  if (!settlementResponse.ok) {
+    return fail(settlementResponse.errorCode, settlementResponse.message, context);
+  }
+
+  return ok(
+    {
+      settlement: settlementResponse.data,
+      auditLog,
     },
     context,
   );
@@ -109,17 +191,69 @@ async function setMatchResult(event, context) {
     return fail("MATCH_NOT_FOUND", "比赛不存在", context);
   }
 
+  const affectedPredictionIds = await resolveAffectedPredictionIds(
+    store,
+    input.matchId,
+    [],
+  );
+  const common = makeAuditContext(event, context);
+  const resultReason = input.reason || "录入比赛最终结果";
+
   if (match.resultInput) {
     if (stableStringify(match.resultInput) === stableStringify(input.resultInput)) {
+      const auditLog = await saveAuditLog(
+        store,
+        makeAdminAuditLog({
+          ...common,
+          operation: "set_match_result",
+          matchId: input.matchId,
+          reason: resultReason,
+          affectedPredictionIds,
+          status: "idempotent",
+          scope: {
+            resultSource: input.resultInput.resultSource,
+          },
+        }),
+      );
+
       return ok(
         {
           match,
           result: match.result,
           idempotent: true,
+          auditLog,
         },
         context,
       );
     }
+
+    const conflictReason = input.reason || "比赛结果冲突，进入人工复核";
+    const auditLog = await saveAuditLog(
+      store,
+      makeAdminAuditLog({
+        ...common,
+        operation: "manual_review",
+        matchId: input.matchId,
+        reason: conflictReason,
+        affectedPredictionIds,
+        status: "needs_review",
+        scope: {
+          existingResultInput: match.resultInput,
+          incomingResultInput: input.resultInput,
+        },
+      }),
+    );
+
+    await markMatchNeedsReview(store, match, {
+      requestId: common.requestId,
+      operator: common.operator,
+      reason: conflictReason,
+      affectedPredictionIds,
+      existingResultInput: match.resultInput,
+      incomingResultInput: input.resultInput,
+      reviewedAt: common.nowIso,
+      auditLogId: auditLog.id,
+    });
 
     return fail(
       "MATCH_RESULT_CONFLICT",
@@ -151,12 +285,27 @@ async function setMatchResult(event, context) {
     },
   };
   const updatedMatch = await store.updateMatch(match.id, patch);
+  const auditLog = await saveAuditLog(
+    store,
+    makeAdminAuditLog({
+      ...common,
+      operation: "set_match_result",
+      matchId: input.matchId,
+      reason: resultReason,
+      affectedPredictionIds,
+      status: "recorded",
+      scope: {
+        resultSource: input.resultInput.resultSource,
+      },
+    }),
+  );
 
   return ok(
     {
       match: updatedMatch,
       result: updatedMatch.result,
       idempotent: false,
+      auditLog,
     },
     context,
   );
@@ -217,6 +366,7 @@ function validateSetMatchResultInput(payload) {
 
   return validationSuccess({
     matchId: payload.matchId.trim(),
+    reason: normalizeReason(payload.reason),
     resultInput: {
       finalScore: {
         home: score.value.home,
@@ -228,6 +378,29 @@ function validateSetMatchResultInput(payload) {
       reviewEvidence: reviewEvidence.value,
       resultSource: payload.resultSource.trim(),
     },
+  });
+}
+
+function validateRetrySettlementInput(payload) {
+  if (
+    !payload.matchId ||
+    typeof payload.matchId !== "string" ||
+    payload.matchId.trim().length === 0
+  ) {
+    return validationFailure("matchId is required");
+  }
+
+  const reason = normalizeReason(payload.reason);
+
+  if (!reason) {
+    return validationFailure("reason is required");
+  }
+
+  return validationSuccess({
+    matchId: payload.matchId.trim(),
+    reason,
+    evidenceIds: normalizeEvidenceIds(payload.evidenceIds || []),
+    affectedPredictionIds: normalizeIdList(payload.affectedPredictionIds || []),
   });
 }
 
@@ -262,6 +435,13 @@ function validateCompensationActionInput(payload) {
         : undefined,
     reason: payload.reason.trim().slice(0, 240),
     evidenceIds: normalizeEvidenceIds(payload.evidenceIds || []),
+    affectedPredictionIds: normalizeIdList(payload.affectedPredictionIds || []),
+    affectedRewardIds: normalizeIdList(payload.affectedRewardIds || []),
+    affectedUserIds: normalizeIdList(payload.affectedUserIds || []),
+    scope:
+      payload.scope && typeof payload.scope === "object" && !Array.isArray(payload.scope)
+        ? clone(payload.scope)
+        : {},
   });
 }
 
@@ -355,11 +535,38 @@ function normalizeReviewEvidence(value) {
 }
 
 function normalizeEvidenceIds(value) {
-  const list = Array.isArray(value) ? value : [value];
+  return normalizeIdList(value, 80);
+}
 
-  return list
-    .filter((item) => typeof item === "string" && item.trim())
-    .map((item) => item.trim().slice(0, 80));
+function normalizeIdList(value, maxLength = 120) {
+  const list = Array.isArray(value) ? value : [value];
+  const seen = new Set();
+  const normalized = [];
+
+  for (const item of list) {
+    if (typeof item !== "string" || !item.trim()) {
+      continue;
+    }
+
+    const nextItem = item.trim().slice(0, maxLength);
+
+    if (seen.has(nextItem)) {
+      continue;
+    }
+
+    seen.add(nextItem);
+    normalized.push(nextItem);
+  }
+
+  return normalized;
+}
+
+function normalizeReason(value, fallback = "") {
+  if (typeof value === "string" && value.trim()) {
+    return value.trim().slice(0, 240);
+  }
+
+  return fallback;
 }
 
 function hasDisabledMvpFields(payload) {
@@ -396,9 +603,191 @@ function stableStringify(value) {
   return JSON.stringify(value);
 }
 
+function makeAuditContext(event, context) {
+  const nowIso = toIso(getServerNow(event));
+  const openid = resolveOpenId(event, context);
+
+  return {
+    nowIso,
+    operator: openid ? userIdFromOpenId(openid) : "admin_local",
+    requestId: getContextRequestId(context),
+  };
+}
+
+function makeAdminAuditLog({
+  operation,
+  matchId,
+  targetId,
+  reason,
+  evidenceIds = [],
+  operator,
+  requestId,
+  status,
+  affectedPredictionIds = [],
+  affectedRewardIds = [],
+  affectedUserIds = [],
+  scope = {},
+  nowIso,
+}) {
+  return {
+    id: makeAuditLogId({
+      operation,
+      matchId,
+      targetId,
+      requestId,
+    }),
+    operation,
+    matchId,
+    ...(targetId ? { targetId } : {}),
+    reason,
+    evidenceIds,
+    operator,
+    requestId,
+    affectedPredictionIds,
+    affectedRewardIds,
+    affectedUserIds,
+    scope,
+    status,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+}
+
+function makeCompensationRecord({
+  auditLog,
+  operation,
+  matchId,
+  targetId,
+  reason,
+  evidenceIds,
+  operator,
+  requestId,
+  status,
+  affectedPredictionIds,
+  affectedRewardIds,
+  affectedUserIds,
+  scope,
+  nowIso,
+}) {
+  return {
+    id: makeCompensationRecordId({
+      operation,
+      matchId,
+      targetId,
+      requestId,
+    }),
+    auditLogId: auditLog.id,
+    operation,
+    matchId,
+    ...(targetId ? { targetId } : {}),
+    reason,
+    evidenceIds,
+    operator,
+    requestId,
+    affectedPredictionIds,
+    affectedRewardIds,
+    affectedUserIds,
+    scope,
+    status,
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  };
+}
+
+async function resolveAffectedPredictionIds(store, matchId, explicitIds = []) {
+  if (explicitIds.length > 0) {
+    return explicitIds;
+  }
+
+  if (typeof store.listPredictionsForMatch !== "function") {
+    return [];
+  }
+
+  const predictions = await store.listPredictionsForMatch(matchId);
+  return normalizeIdList(predictions.map((prediction) => prediction.id));
+}
+
+async function markMatchNeedsReview(
+  store,
+  match,
+  {
+    requestId,
+    operator,
+    reason,
+    affectedPredictionIds,
+    existingResultInput,
+    incomingResultInput,
+    reviewedAt,
+    auditLogId,
+  },
+) {
+  await store.updateMatch(match.id, {
+    needsManualReview: true,
+    reviewStatus: "needs_review",
+    manualReview: {
+      status: "needs_review",
+      requestId,
+      operator,
+      reason,
+      matchId: match.id,
+      affectedPredictionIds,
+      existingResultInput,
+      incomingResultInput,
+      auditLogId,
+      createdAt: reviewedAt,
+      updatedAt: reviewedAt,
+    },
+    updatedAt: reviewedAt,
+  });
+}
+
+function makeSettlementRetryScope(settlementResponse, fallbackPredictionIds) {
+  if (!settlementResponse.ok) {
+    return {
+      settledPredictionIds: [],
+      pendingPredictionIds: fallbackPredictionIds,
+      skippedCount: 0,
+      failedCount: 0,
+      rewardIds: [],
+      userIds: [],
+      errorCode: settlementResponse.errorCode,
+    };
+  }
+
+  const settlement = settlementResponse.data;
+  const settledPredictionIds = normalizeIdList(
+    (settlement.settlements || []).map((item) => item.predictionId),
+  );
+  const pendingPredictionIds = normalizeIdList(
+    (settlement.pendingPredictions || []).map((item) => item.id),
+  );
+  const rewardIds = normalizeIdList((settlement.rewards || []).map((item) => item.id));
+  const userIds = normalizeIdList((settlement.rewards || []).map((item) => item.userId));
+
+  return {
+    settledPredictionIds,
+    pendingPredictionIds,
+    skippedCount: settlement.skippedCount || 0,
+    failedCount: settlement.failedCount || 0,
+    rewardIds,
+    userIds,
+  };
+}
+
+function shouldWriteCompensationRecord(operation) {
+  return operation === "rollback_settlement" || operation === "reward_reissue";
+}
+
 async function saveAuditLog(store, auditLog) {
   if (store.kind === "memory") {
     const auditLogs = ensureAdminAuditLogs();
+    const existingIndex = auditLogs.findIndex((item) => item.id === auditLog.id);
+
+    if (existingIndex >= 0) {
+      auditLogs[existingIndex] = clone(auditLog);
+      return clone(auditLog);
+    }
+
     auditLogs.push(clone(auditLog));
     return clone(auditLog);
   }
@@ -410,6 +799,29 @@ async function saveAuditLog(store, auditLog) {
   return auditLog;
 }
 
+async function saveCompensationRecord(store, compensationRecord) {
+  if (store.kind === "memory") {
+    const compensationRecords = ensureAdminCompensationRecords();
+    const existingIndex = compensationRecords.findIndex(
+      (item) => item.id === compensationRecord.id,
+    );
+
+    if (existingIndex >= 0) {
+      compensationRecords[existingIndex] = clone(compensationRecord);
+      return clone(compensationRecord);
+    }
+
+    compensationRecords.push(clone(compensationRecord));
+    return clone(compensationRecord);
+  }
+
+  if (typeof store._upsertById === "function") {
+    return store._upsertById("adminCompensationRecords", compensationRecord);
+  }
+
+  return compensationRecord;
+}
+
 function ensureAdminAuditLogs() {
   if (!Array.isArray(state.adminAuditLogs)) {
     state.adminAuditLogs = [];
@@ -418,8 +830,22 @@ function ensureAdminAuditLogs() {
   return state.adminAuditLogs;
 }
 
+function ensureAdminCompensationRecords() {
+  if (!Array.isArray(state.adminCompensationRecords)) {
+    state.adminCompensationRecords = [];
+  }
+
+  return state.adminCompensationRecords;
+}
+
 function makeAuditLogId({ operation, matchId, targetId, requestId }) {
   return `admin_audit_${hashString(
+    `${operation}:${matchId}:${targetId || ""}:${requestId}`,
+  ).toString(36)}`;
+}
+
+function makeCompensationRecordId({ operation, matchId, targetId, requestId }) {
+  return `admin_compensation_${hashString(
     `${operation}:${matchId}:${targetId || ""}:${requestId}`,
   ).toString(36)}`;
 }
@@ -459,4 +885,5 @@ function validationFailure(message) {
 
 exports.main = main;
 exports.recordCompensationAction = recordCompensationAction;
+exports.retrySettlement = retrySettlement;
 exports.setMatchResult = setMatchResult;

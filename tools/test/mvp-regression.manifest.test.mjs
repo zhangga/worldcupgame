@@ -28,6 +28,7 @@ const requiredIds = [
   "M11",
   "M12",
   "M13",
+  "W0-04",
   "M18:admin-compensation",
 ];
 

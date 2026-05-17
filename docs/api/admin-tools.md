@@ -1,8 +1,8 @@
 # Admin Tools API
 
-更新日期：2026-05-08
-适用阶段：阶段 1 主循环 MVP
-范围：T08 本地 POC，供内部测试录入假比赛结果和触发 settlement stub
+更新日期：2026-05-17
+适用阶段：首发产品版 v1.0 / W0-04 Admin Settlement Ops
+范围：内部 admin 赛果录入、人工复核、结算重试、补发/回滚审计；普通客户端不得调用
 
 ## 1. 权限占位
 
@@ -36,6 +36,7 @@ Admin 接口不暴露给普通客户端。当前本地 POC 使用以下任一条
 type AdminSetMatchResultRequest = {
   action: "setMatchResult"
   matchId: string
+  reason?: string
   finalScore: {
     home: number
     away: number
@@ -87,6 +88,7 @@ type AdminSetMatchResultResponse = {
   }
   result: unknown
   idempotent: boolean
+  auditLog: AdminAuditLog
 }
 ```
 
@@ -102,7 +104,10 @@ type AdminSetMatchResultResponse = {
 幂等与冲突：
 
 - 重复录入完全相同的结果返回 `ok: true` 且 `idempotent: true`。
-- 已有结果后录入不同结果返回 `MATCH_RESULT_CONFLICT`，不覆盖原结果。后续如需覆盖，需要单独设计人工确认或 rollback/override action。
+- 已有结果后录入不同结果返回 `MATCH_RESULT_CONFLICT`，不覆盖原结果。
+- 冲突会写入 `adminAuditLogs`，操作为 `manual_review`，并把 `matches.needsManualReview=true`、`matches.reviewStatus=needs_review`、`matches.manualReview` 写入当前 match。
+- `settlement.settleMatch` 遇到 `needsManualReview` / `needs_review` 时返回 `MATCH_NEEDS_REVIEW`，冲突解除前不结算。
+- 每次首次录入、重复录入和冲突复核都会记录 `requestId`、`operator`、`reason`、`matchId`、`affectedPredictionIds`。
 
 错误：
 
@@ -111,9 +116,116 @@ type AdminSetMatchResultResponse = {
 - `REQUEST_INVALID`
 - `MATCH_RESULT_CONFLICT`
 
-## 3. settlement.settleMatch / settlement.enqueue
+## 3. admin.retrySettlement
 
-用途：T08 的结算触发 stub。它只按 `matchId` 找出当前 `submitted` 预测并生成内存 `settlementJob`，不做预测命中判定、不创建 reward、不修改 prediction 状态。
+用途：人工修复坏数据或确认赛果后，对同一 `matchId` 补跑结算。该接口只编排并审计；真正结算仍委托 `settlement.settleMatch`，不直接写 reward 或 inventory。
+
+请求：
+
+```ts
+type AdminRetrySettlementRequest = {
+  action: "retrySettlement"
+  matchId: string
+  reason: string
+  evidenceIds?: string[]
+  affectedPredictionIds?: string[]
+}
+```
+
+响应：
+
+```ts
+type AdminRetrySettlementResponse = {
+  settlement: SettlementSettleMatchResponse
+  auditLog: AdminAuditLog & {
+    operation: "retry_settlement"
+    status: "completed" | "failed"
+    scope: {
+      settledPredictionIds: string[]
+      pendingPredictionIds: string[]
+      skippedCount: number
+      failedCount: number
+      rewardIds: string[]
+      userIds: string[]
+    }
+  }
+}
+```
+
+规则：
+
+- 必须有 admin 权限。
+- 必须提供 `reason`。
+- 只补 `submitted` 且未有 `settlement:${matchId}:${predictionId}` 的 prediction。
+- 已结算 prediction 只计入 `skippedCount`，不重复创建 settlement/reward。
+- 失败时仍写审计，`status=failed`，但不吞掉 settlement 错误。
+
+## 4. admin.recordCompensationAction
+
+用途：记录人工复核、重试说明、补发审计或回滚审计。`reward_reissue` 和 `rollback_settlement` 只写 `adminAuditLogs` 与 `adminCompensationRecords`，不直接修改 `rewards`、`inventories` 或 `settlements`。
+
+请求：
+
+```ts
+type AdminRecordCompensationActionRequest = {
+  action: "recordCompensationAction"
+  operation:
+    | "manual_review"
+    | "retry_settlement"
+    | "rollback_settlement"
+    | "reward_reissue"
+  matchId: string
+  targetId?: string
+  reason: string
+  evidenceIds?: string[]
+  affectedPredictionIds?: string[]
+  affectedRewardIds?: string[]
+  affectedUserIds?: string[]
+  scope?: Record<string, unknown>
+}
+```
+
+响应：
+
+```ts
+type AdminRecordCompensationActionResponse = {
+  auditLog: AdminAuditLog
+  compensationRecord?: AdminCompensationRecord
+}
+```
+
+`AdminAuditLog` 核心字段：
+
+```ts
+type AdminAuditLog = {
+  id: string
+  operation: string
+  matchId: string
+  targetId?: string
+  reason: string
+  evidenceIds: string[]
+  operator: string
+  requestId: string
+  affectedPredictionIds: string[]
+  affectedRewardIds: string[]
+  affectedUserIds: string[]
+  scope: Record<string, unknown>
+  status: string
+  createdAt: string
+  updatedAt: string
+}
+```
+
+规则：
+
+- `manual_review` / `retry_settlement` 默认只写 audit。
+- `reward_reissue` / `rollback_settlement` 写 audit 和 compensation record。
+- 如果未传 `affectedPredictionIds`，服务端会按 `matchId` 尝试列出当前 match 下的 prediction 作为影响范围。
+- 补发和回滚的实际资源处理必须后续走 settlement/reward/inventory 的幂等链路，不能在 admin 接口直接改库存。
+
+## 5. settlement.settleMatch / settlement.enqueue
+
+用途：按 `matchId` 找出当前 `submitted` 预测，复用 shared 结算规则生成 `settlements` 和 `rewards`，并把成功处理的 prediction 标记为 `settled`。重复触发依赖 settlement/reward 幂等键跳过已处理 prediction。
 
 请求：
 
@@ -165,20 +277,22 @@ type SettlementSettleMatchResponse = {
 
 - 首次触发创建 `settlement_job_${matchId}`。
 - 重复触发返回同一 job，`idempotent: true`。
-- T09 已在 settlement POC 中补充 `settlements`、`rewards` 和 prediction 状态更新；T08 文档仍保留 admin 触发入口说明。
+- W0-04 的 admin retry 也委托该入口执行，不另写 reward 或 inventory。
 
 错误：
 
 - `AUTH_REQUIRED`
 - `MATCH_NOT_FOUND`
+- `MATCH_NEEDS_REVIEW`
 - `SETTLEMENT_NOT_READY`
 - `REQUEST_INVALID`
 
-## 4. 本地验收
+## 6. 本地验收
 
 从仓库根目录运行：
 
 ```bash
+npm exec --yes --package=tsx -- tsx cloudbase/functions/admin/w0-04-admin-settlement-ops.test.mjs
 node tools/seed/t08-admin-settlement.test.mjs
 ```
 
@@ -186,15 +300,18 @@ node tools/seed/t08-admin-settlement.test.mjs
 
 ```text
 T08 admin settlement stub passed
+W0-04 admin settlement ops passed
 ```
 
-该脚本覆盖：
+这些脚本覆盖：
 
 - 用户提交一条预测。
 - 普通客户端调用 `admin.setMatchResult` 被拒绝。
 - Admin 录入比分、胜平负、首球方、红牌、late goal、点球事件和人工复核证据。
 - 重复录入同一结果保持幂等。
-- 不同结果返回 `MATCH_RESULT_CONFLICT`。
+- 不同结果返回 `MATCH_RESULT_CONFLICT`，并进入 `needs_review`，阻止 settlement。
 - MVP/POTM 类事件被拒绝。
 - `settlement.settleMatch` 找到待结算预测并输出 pending 列表。
 - 重复触发 settlement stub 返回同一 job。
+- `admin.retrySettlement` 只补未结算 prediction，已结算 prediction 计入 skipped。
+- `reward_reissue` / `rollback_settlement` 只写审计和补偿记录，不改 reward/inventory。

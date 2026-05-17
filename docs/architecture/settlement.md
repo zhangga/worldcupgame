@@ -1,8 +1,8 @@
 # Settlement Architecture
 
-更新日期：2026-05-13
-适用阶段：MVP 功能完成与测试
-范围：T09 Settlement + Reward Engine POC、M05 CloudBase store、M06 幂等事务测试、M16 结算压测与灾备演练
+更新日期：2026-05-17
+适用阶段：首发产品版 v1.0 / W0-04 Admin Settlement Ops
+范围：T09 Settlement + Reward Engine POC、M05 CloudBase store、M06 幂等事务测试、M16 结算压测与灾备演练、W0-04 admin 复核/重试/补偿审计
 
 ## 1. 目标
 
@@ -97,6 +97,17 @@ unique(rewards.sourceType, rewards.sourceId, rewards.userId)
 
 任一唯一键冲突都视为已处理，返回幂等跳过，不再生成第二份 reward。
 
+### 3.2.1 W0-04 admin 结算重试
+
+`admin.retrySettlement` 只负责权限、原因、影响范围和审计记录，然后委托 `settlement.settleMatch` 执行真实结算。它不得直接写 `settlements`、`rewards` 或 `inventories`。
+
+重试响应按现有 settlement 幂等规则解释：
+
+- 新补结算的 prediction 进入 `settledCount`，其 prediction id 写入 audit 的 `affectedPredictionIds`。
+- 已经 settled 或已有 `settlement:${matchId}:${predictionId}` 的 prediction 进入 `skippedCount`。
+- 新 reward id 写入 audit 的 `affectedRewardIds` 和 `scope.rewardIds`。
+- 重试失败仍写一条 `retry_settlement` audit，`status=failed`，错误按 settlement 原样返回。
+
 ### 3.3 奖励领取
 
 `settlement.claim` 只允许奖励所属用户领取。CloudBase store 在事务内先读取 reward 和 inventory，再用以下条件更新 reward：
@@ -169,16 +180,31 @@ T09 POC 不实现 `void`、`failed` 重试队列和补偿事务；这些留给 C
 ## 6. 降级与人工处理
 
 - 比赛无最终比分或状态未到 `finished/settled`：返回 `SETTLEMENT_NOT_READY`。
-- 主源和备源比分冲突：不要调用 `settlement.settleMatch`，由 admin 先确认并录入最终结果。
+- 主源和备源比分冲突：`admin.setMatchResult` 对已有不同结果返回 `MATCH_RESULT_CONFLICT`，写入 `manual_review` audit，并将比赛标记为 `needsManualReview=true` / `reviewStatus=needs_review`。此状态下 `settlement.settleMatch` 返回 `MATCH_NEEDS_REVIEW`，不创建 settlement/reward。
 - L3/SUPER 所需稳定事件缺失：后续真实数据源实现可将相关 prediction 标记为 `failed` 或 `void`，T09 POC 暂按已录入事件判定。
 - 点球大战胜者不影响 L1/L2 判定；如要预测晋级方，另开字段。
 - MVP/POTM 不录入、不结算。
+
+### 6.1 W0-04 admin 审计字段
+
+所有 admin 赛果、人工复核、结算重试、补发和回滚操作都必须至少记录：
+
+```text
+requestId
+operator
+reason
+matchId
+affectedPredictionIds
+```
+
+补发和回滚还可以记录 `affectedRewardIds`、`affectedUserIds`、`targetId` 和 `scope`。`reward_reissue` / `rollback_settlement` 只写 `adminAuditLogs` 与 `adminCompensationRecords`，实际资源变动必须另走 settlement/reward/inventory 幂等链路。
 
 ## 7. 本地验收
 
 ```bash
 node tools/seed/t09-settlement-reward.test.mjs
 node tools/seed/m06-cloudbase-idempotency.test.mjs
+npm exec --yes --package=tsx -- tsx cloudbase/functions/admin/w0-04-admin-settlement-ops.test.mjs
 ```
 
 T09 覆盖：
@@ -256,7 +282,7 @@ npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs
 处理：
 
 1. admin 写入第二个不同结果时返回 `MATCH_RESULT_CONFLICT`。
-2. 将比赛标记为 `needs_review` 运营状态，不触发 settlement。
+2. 将比赛标记为 `needsManualReview=true` / `reviewStatus=needs_review`，写入 `manual_review` audit，不触发 settlement。
 3. 人工复核常规时间 + 加时赛比分、红牌、80 分钟后进球和零封口径。
 4. 确认后以 `manual_admin` 录入最终结果，并写入 `reviewEvidence`。
 
@@ -272,8 +298,20 @@ npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs
 2. 失败 prediction 保持 `submitted`，`settleMatch` 返回 `failedCount` 和 `pendingPredictions`。
 3. 修复异常数据后再次触发同一 `matchId`。
 4. 重试时已经 settled 的 prediction 只计入 `skippedCount`，只为未结算 prediction 创建 reward。
+5. 运营后台使用 `admin.retrySettlement` 时，同步写入 `retry_settlement` audit，记录新增结算 prediction、skipped 数、failed 数和新 reward id。
 
 用户侧：已生成 pending reward 的用户可正常领取；仍失败的用户显示“结算中”。如果失败范围较大，运营可临时关闭奖励入口或延迟发奖。
+
+### 9.6 补发与回滚审计
+
+触发条件：人工确认某用户奖励展示异常、赛果误录需要回滚记录、或运营需要登记补偿动作。
+
+处理：
+
+1. 使用 `admin.recordCompensationAction`，operation 为 `reward_reissue` 或 `rollback_settlement`。
+2. 写入 `adminAuditLogs` 与 `adminCompensationRecords`，包含 requestId、operator、reason、matchId、affectedPredictionIds、affectedRewardIds、affectedUserIds。
+3. 不直接修改 `rewards`、`settlements`、`inventories`。
+4. 后续若确需补资源，必须通过单独的幂等 reward/compensation 发放链路，并保留 idempotencyKey。
 
 ### 9.4 重复触发
 

@@ -4,6 +4,8 @@
 项目：夏日足球杯
 目标：在 2026-06-05 前完成并验证 MVP 全功能，进入发布候选阶段。
 
+> **历史参考：** 本文件记录 M01-M18 的 MVP 完成计划和灰度追溯材料。2026-05-17 起，新任务主入口已迁移到 `docs/plans/v1-launch-product-plan.md`，派单以 `docs/project-progress-board.md` 和 `docs/subagent-dispatch-quickstart.md` 的最新口径为准。
+
 ## 1. 计划口径
 
 MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。MVP 必须让用户完整体验：
@@ -51,7 +53,7 @@ MVP 指可上线测试的 v1.0 核心版本，不等于阶段 1 的本地 POC。
 - M14 已补本地自动回归，M15/UX01C 已补 GUI QA，M16 已补本地 10k 压测；仍缺灰度记录。
 - M15/UX01C 已补 Cocos/微信开发者工具竖屏 GUI 复核、正式截图和主流程录屏；UX01-P1-001 已代码侧修复，下次 RC 手点补修复后截图。
 - M16 已补本地结算压测和灾备演练；真实 dev/staging CloudBase live 压测仍待环境凭据。
-- M17 已补灰度执行包，飞书私有表、飞书证据目录、测试入口和 P1 代号 owner 已确认；但 U001-U020 匿名映射未建立，真实 100-300 人灰度数据尚未产生，当前不能标 Done。
+- M17 已补灰度执行包，飞书私有表、飞书证据目录、测试入口和 P1 代号 owner 已确认；U001-U020 匿名映射准备状态、字段口径和关闭证据口径已明确，但真实联系人 20/20 行完整性和运营记录链路 smoke 仍需主线程在飞书复核，真实 100-300 人灰度数据尚未产生，当前不能标 Done。
 
 ## 3. 执行波次
 
@@ -86,7 +88,7 @@ M01-M16 已完成，不再作为派单入口；M17 执行包已完成但真实�
 | M14 | `node tools/test/mvp-regression.mjs` 已串起自动回归；M15 接入后当前为 26 项检查，覆盖新用户、预测、录结果、结算、领奖、升级、重复保护、广告双倍和功能开关；manifest 自测保证覆盖点不漏 | `docs/plans/mvp-test-plan.md`、`tools/test/mvp-regression.mjs`、`tools/test/mvp-regression.manifest.test.mjs` | CloudBase live 和真实 API live sample 留后续 |
 | M15、UX01-UX01C | 竖屏 720x1280 改造、Cocos/WDT portrait 正式截图、微信开发者工具手点主流程录屏已完成；M15-P1-003 已 Fixed / Manual Verified；UX01-P1-001 已代码侧修复 | `ops/playtest/m15-gui-qa/m15-full-qa-report.md`、`ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md`、`docs/plans/mvp-test-plan.md` | RC 手点补 UX01-P1-001 修复后截图 |
 | M16 | 本地 10k 结算压测、数据源延迟/结果冲突/部分失败/重复触发/重复领奖灾备演练已完成；重复发奖数 0 | `tools/loadtest/README.md`、`docs/plans/mvp-test-plan.md`、`docs/architecture/settlement.md` | dev/staging CloudBase live 压测和索引验证留后续 |
-| M17 | 灰度执行包、招募日历、匿名编号口径、漏斗表、P0/P1/P2 台账和 Go/No-Go 口径已完成；飞书私有表、飞书证据目录、测试入口和 P1 代号 owner 已确认；真实指标仍为 0 | `ops/playtest/m17-gray-rollout/`、`ops/content-calendar/2026-05-14-to-2026-05-31-m17-gray.md`、`docs/plans/mvp-test-plan.md` | Blocked：U001-U020 匿名映射未建；live smoke/API sample/`client:gray` 仍需执行或降级确认，之后先跑 10-20 人 Dry Run |
+| M17 | 灰度执行包、招募日历、匿名编号口径、漏斗表、P0/P1/P2 台账和 Go/No-Go 口径已完成；飞书私有表、飞书证据目录、测试入口、P1 代号 owner、U001-U020 匿名映射准备状态和字段口径已确认；真实指标仍为 0 | `ops/playtest/m17-gray-rollout/`、`ops/content-calendar/2026-05-14-to-2026-05-31-m17-gray.md`、`docs/plans/mvp-test-plan.md` | Needs Review：需主线程复核飞书 20/20 行真实联系人完整性和运营记录链路 smoke；live smoke/API sample/`client:gray` 仍需执行或降级确认，之后先跑 10-20 人 Dry Run |
 
 ### M17-DryRun 10-20 人受控灰度
 
@@ -95,10 +97,11 @@ M01-M16 已完成，不再作为派单入口；M17 执行包已完成但真实�
 
 目标：在 M17 放量前跑 10-20 人 Dry Run，验证私有记录、外部证据目录、灰度开关、反馈收集和核心闭环。
 
-当前前置状态（2026-05-13）：
+当前前置状态（2026-05-16）：
 
 - 飞书私有表、飞书证据目录和 Dry Run 入口已确认。
-- U001-U020 匿名映射未建立，仍阻塞真实邀请。
+- U001-U020 匿名映射准备状态和字段口径已明确，真实联系人 20/20 行完整性需主线程按 `FEISHU-M17-MAP-001` 在飞书复核。
+- 运营记录链路需 `A` 按 `FEISHU-M17-OPS-001` 做一条匿名 smoke。
 - CloudBase live smoke 负责人 `C`，截止 2026-05-15 18:00。
 - 真实 API live sample 负责人 `D`，截止 2026-05-15 18:00。
 - 运营记录链路负责人 `A`，截止 2026-05-14 12:00。
@@ -107,7 +110,8 @@ M01-M16 已完成，不再作为派单入口；M17 执行包已完成但真实�
 验收：
 
 - 真实联系方式表和外部证据目录已由运营确认，但不写入仓库。
-- U001-U020 匿名映射已在私有表中建立。
+- 主线程已按 `FEISHU-M17-MAP-001` 复核 U001-U020 20/20 行真实联系人映射。
+- `A` 已按 `FEISHU-M17-OPS-001` 完成一条匿名运营记录链路 smoke。
 - 10-20 人进入，至少 8 人完成首预测，至少 5 人完成结算/领奖/升级闭环。
 - 记录分享/PK/广告入口操作或降级结论。
 - P0 为 0；P1 均有代号 owner 和截止时间，真实联系方式只留在私有协作渠道。

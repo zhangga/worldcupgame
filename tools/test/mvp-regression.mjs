@@ -244,6 +244,13 @@ export const REGRESSION_CHECKS = [
     coverage: ["feature_flags"],
   }),
   check({
+    id: "W0-04",
+    task: "W0-04",
+    name: "admin settlement ops audit, retry, and compensation records",
+    command: tsx("cloudbase/functions/admin/w0-04-admin-settlement-ops.test.mjs"),
+    coverage: ["admin_result", "admin_compensation", "settlement", "idempotency"],
+  }),
+  check({
     id: "M18:admin-compensation",
     task: "M18",
     name: "admin compensation audit trail",

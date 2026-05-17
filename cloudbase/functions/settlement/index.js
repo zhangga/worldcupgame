@@ -87,6 +87,10 @@ async function settleMatch(event, context) {
     return fail("MATCH_NOT_FOUND", "比赛不存在", context);
   }
 
+  if (match.needsManualReview || match.reviewStatus === "needs_review") {
+    return fail("MATCH_NEEDS_REVIEW", "比赛结果待人工复核", context);
+  }
+
   if (!match.score || !["finished", "settled"].includes(match.status)) {
     return fail("SETTLEMENT_NOT_READY", "比赛结果尚未录入", context);
   }

@@ -1,8 +1,8 @@
 # MVP Test Plan
 
-更新日期：2026-05-13
+更新日期：2026-05-17
 项目：夏日足球杯
-当前状态：M14 自动回归已完成并纳入 M15 GUI 入口检查；M15 Cocos P1/P2 已代码侧修复；UX01C 已补 Cocos Preview 与微信开发者工具 portrait 正式证据；微信开发者工具纯 GUI 手点主流程已通过，`M15-P1-003` 为 Fixed / Manual Verified；M16 本地 10k 结算压测和灾备演练已通过；`UX01-P1-001` 已代码侧修复并纳入 `M15:gui-entrypoints` review/gray/production 可见性覆盖；M17 灰度执行包已建立；M17-DryRun 已确认飞书私有表、飞书证据目录、测试入口和 P1 代号 owner，但因 U001-U020 匿名映射未建立而 Blocked，不能放量到 100+
+当前状态：M14 自动回归已完成并纳入 M15 GUI 入口检查；M15 Cocos P1/P2 已代码侧修复；UX01C 已补 Cocos Preview 与微信开发者工具 portrait 正式证据；微信开发者工具纯 GUI 手点主流程已通过，`M15-P1-003` 为 Fixed / Manual Verified；M16 本地 10k 结算压测和灾备演练已通过；`UX01-P1-001` 已代码侧修复并纳入 `M15:gui-entrypoints` review/gray/production 可见性覆盖；M17 灰度执行包已建立；M17-DryRun 已确认飞书私有表、飞书证据目录、测试入口和 P1 代号 owner，U001-U020 匿名映射准备状态和字段口径已明确，真实联系人完整性仍需主线程在飞书复核，不能放量到 100+
 
 ## 1. 自动回归命令
 
@@ -67,11 +67,16 @@ node tools/test/mvp-regression.mjs --verbose
 | `M06` | M06 | `npm exec --yes --package=tsx -- tsx tools/seed/m06-cloudbase-idempotency.test.mjs` |
 | `M07` | M07 | `npm exec --yes --package=tsx -- tsx tools/seed/m07-fixture-replay.test.mjs` |
 | `M08` | M08 | `npm exec --yes --package=tsx -- tsx tools/poster-preview/poster-preview.test.mjs` |
+| `M18:poster-runtime` | W2-01 / M18 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/poster/m18-poster-runtime.test.mjs` |
 | `M09` | M09 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/social/m09-social.test.mjs` |
+| `M18:group-context` | W2-02 / M18 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/social/m18-group-context.test.mjs` |
 | `M10` | M10 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/pk/m10-pk-simulate.test.mjs` |
+| `M18:pk-opponents` | W2-03 / M18 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/pk/m18-pk-opponents.test.mjs` |
 | `M11` | M11 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/leaderboard/m11-leaderboard.test.mjs` |
 | `M12` | M12 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/ad/m12-rewarded-video.test.mjs` |
 | `M13` | M13 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/config/m13-feature-flags.test.mjs` |
+| `M18:admin-compensation` | W0-04 / M18 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/admin/m18-compensation-audit.test.mjs` |
+| `W0-04:admin-settlement-ops` | W0-04 | `npm exec --yes --package=tsx -- tsx cloudbase/functions/admin/w0-04-admin-settlement-ops.test.mjs` |
 | `client:cocos-boundary` | client | `npm exec --yes --package=tsx -- tsx tools/client-tests/cocos-assets-boundary.test.mjs` |
 | `M15:gui-entrypoints` | M15 | `npm exec --yes --package=tsx -- tsx tools/client-tests/features/app/M15GuiEntrypoints.test.mjs` |
 
@@ -80,6 +85,8 @@ node tools/test/mvp-regression.mjs --verbose
 - M14 默认只跑 repeatable local / memory / fake CloudBase 检查，不依赖真实 CloudBase 凭据或真实赛事 API key。
 - M05/M06 live CloudBase smoke、M07 live API sample 仍属于后续环境补跑；Cocos Preview 和微信开发者工具 GUI 验收已由 M15/UX01C 形成当前证据闭环。
 - `M08` 会刷新 `tools/poster-preview/poster-preview.html`，用于确认三类静态海报预览仍可生成。
+- W0-05 复核时，`tools/test/mvp-regression.mjs` 配置为 30 项检查，包含 `M18:poster-runtime`、`M18:group-context`、`M18:pk-opponents`、`M18:admin-compensation`，当时结果为 30/30 Pass。
+- W0-04 完成后，`tools/test/mvp-regression.mjs` 新增 `W0-04:admin-settlement-ops`，当前基准为 31 项检查。2026-05-17 已运行 `node tools/test/mvp-regression.mjs`，结果为 31/31 Pass；后续派单和 RC 门禁以本节当前 31 项清单为准。
 
 ## 5. M15 GUI QA 核验范围
 
@@ -107,6 +114,16 @@ UX01 后，客户端 GUI 验收统一按竖屏手机视口执行：
 | telemetry | 关键路径点击时控制台或 mock buffer 可看到对应事件，无敏感字段 |
 
 每条 GUI 记录至少包含：平台、版本、步骤编号、截图/录屏编号、结果、缺陷等级。真实联系方式、手机号、微信号和可识别私人信息不得写入仓库。
+
+### UX02 MVP Game UI Upgrade 验收口径
+
+UX02 在 UX01 竖屏基准上只升级客户端展示层，不改变预测、结算、领奖、升级、广告发奖或功能开关合同。
+
+- 视觉方向：明亮夏日球场主视觉，预测与成长模块使用卡片/战术板结构；不得出现官方赛事/IP、真实球队/球星或博彩暗示。
+- 程序化素材：首轮只使用 Cocos `Node`、`Label`、`Button`、`Graphics` 和轻量 tween，不新增 PNG 首包素材。
+- 必查场景：boot splash、选角 hero/selector、赛程卡、比赛详情预测卡、球员主页 hero、训练点钱包、属性条、领奖/升级卡、赛后分享 band。
+- 功能开关：`PosterRoot`、`GroupPredictionRoot`、`AdRewardRoot`、`RewardedVideoRoot` 等节点名保持稳定，review 下群分享/广告隐藏，poster 保持可见。
+- 自动检查：`M15:gui-entrypoints` 必须覆盖 UX02 UI kit helper、夏日背景、赛后分享 band、竖屏 touch target 和 review/gray/production 显隐。
 
 ## 6. M15 GUI QA 执行记录
 
@@ -190,7 +207,7 @@ Dry Run 报告：`ops/playtest/m17-gray-rollout/m17-dryrun-report.md`
 
 M17 当前为 Execution Ready / Awaiting Real Gray Data。仓库内尚未出现真实灰度进入人数、首预测完成数、闭环完成数、分享/PK/广告入口有效操作、私有联系方式表索引或外部证据目录索引，因此不能把 M17 判定为 Done。
 
-M17-DryRun 已做前置核查：飞书私有表、飞书证据目录、Dry Run 入口和 P1 代号 owner 已确认，但 U001-U020 匿名映射未建立，因此当前不能执行真实邀请。是否放量到 100+，取决于 Dry Run 真实数据、live smoke/降级确认、P0=0 和 P1 执行结果齐备。
+M17-DryRun 已做前置核查并补齐匿名映射准备：飞书私有表、飞书证据目录、Dry Run 入口和 P1 代号 owner 已确认；U001-U020 的公开匿名状态、字段口径、P0 前置关闭证据口径和运营记录链路 smoke 口径已明确。真实联系人完整性仍需主线程在飞书复核，复核前不发真实邀请。是否放量到 100+，取决于 Dry Run 真实数据、live smoke/降级确认、P0=0 和 P1 执行结果齐备。
 
 ### 8.2 M17 验收门槛
 
@@ -215,17 +232,18 @@ M17-DryRun 已做前置核查：飞书私有表、飞书证据目录、Dry Run �
 | 分享入口操作 | 记录操作或降级结论 | 0 | 未执行 |
 | PK 入口操作 | 记录操作或降级结论 | 0 | 未执行 |
 | 广告入口操作 | 记录操作或降级结论 | 0 | 未执行 |
-| 未解决 P0 | 0 | 1 个执行前置阻塞项 | 未达标 |
+| 未解决产品 P0 | 0 | 0 | 当前公开台账满足，但未经过 Dry Run 验证 |
+| 执行前置 P0 | 0 | 1 个待飞书主线程复核 | `M17-DRYRUN-BLOCK-001` 可按 Dry Run 报告证据口径关闭 |
 | P1 代号 owner 和截止时间 | 100% | 4/4 | 已补齐代号 owner，仍待实际执行 |
 
 ### 8.3 前置阻塞与处理口径
 
 | 编号 | 等级 | 风险 | 负责人角色 | 截止时间 | 当前处理 |
 | --- | --- | --- | --- | --- | --- |
-| M17-DRYRUN-BLOCK-001 | P0 | 飞书私有表和飞书证据目录已确认，但 U001-U020 匿名映射未建立 | `ZZQ` / `A` | 2026-05-14 12:00 | 映射完成前不执行真实 Dry Run |
+| M17-DRYRUN-BLOCK-001 | P0 | U001-U020 匿名映射字段口径已准备；真实联系人映射需主线程在飞书私有表复核 | `ZZQ` / `A` | 2026-05-14 12:00 | 关闭证据：`FEISHU-M17-MAP-001` 20/20 行完整、仓库无真实联系人、`FEISHU-M17-OPS-001` 链路 smoke 通过 |
 | M17-GATE-001 | P1 | dev/staging CloudBase live smoke 未记录通过 | `C` | 2026-05-15 18:00 | 未通过前不得宣布真实环境 M17 Done；可用 mock/staging 降级 |
 | M17-GATE-002 | P1 | 真实 API key/live 样例未记录通过 | `D` | 2026-05-15 18:00 | 未通过前使用人工假结果，真实数据源不计入 M17 |
-| M17-GATE-003 | P1 | 真实 Dry Run 记录链路待确认 | `A` | 2026-05-14 12:00 | 完成前不发外部邀请 |
+| M17-GATE-003 | P1 | 真实 Dry Run 记录链路口径已准备，待飞书 smoke 复核 | `A` | 2026-05-14 12:00 | 复核通过后可发 U001-U020 邀请；失败则不执行真实 Dry Run |
 | M17-GATE-004 | P1 | `client:gray` 目标环境功能开关需确认，当前暂用 mock | `E` | 2026-05-15 18:00 | 无法确认时关闭广告、群分享、榜单，仅测核心闭环 |
 | M15-P2-003 | P2 | 微信开发者工具内部错误观察项 | `E` | 2026-05-24 18:00 | 真机灰度若复现且影响用户，升级 P1 |
 
@@ -247,4 +265,4 @@ M17-DryRun 已做前置核查：飞书私有表、飞书证据目录、Dry Run �
 | Conditional Go | 核心闭环达标，但社交/广告入口使用 mock 降级，或仍有非阻塞 P1；可进入 M18 RC，但必须带降级清单 |
 | No-Go | 样本不足、主循环不达标、未解决 P0、重复发奖/错误扣资源、P1 无 owner/截止、或用户普遍误解为博彩/现金奖励 |
 
-截至 2026-05-13 的建议：No-Go to 100+；Blocked before Dry Run execution。恢复路径是先由 `ZZQ` / `A` 建立 U001-U020 匿名映射，再由 `A` 执行运营记录链路，`C` / `D` / `E` 并行补 live/API/gray 结果或降级结论。
+截至 2026-05-16 的建议：No-Go to 100+；Conditional Go to Dry Run after mapping review。恢复路径是先由主线程复核飞书私有表 U001-U020 20/20 行真实联系人映射，再由 `A` 执行匿名运营记录链路 smoke，`C` / `D` / `E` 并行补 live/API/gray 结果或降级结论。

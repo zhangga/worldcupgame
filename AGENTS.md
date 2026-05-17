@@ -3,10 +3,10 @@
 本文件是进入本仓库工作的 agent/subagent 协作说明。请先读本文件，再读具体任务卡。
 
 项目：夏日足球杯
-当前日期口径：2026-05-13
+当前日期口径：2026-05-17
 目标上线：2026-06-11
-当前阶段：MVP 功能完成与测试
-主目标：完成并验证可上线测试的 v1.0 MVP 功能闭环
+当前阶段：首发产品版 v1.0 产品化与真实环境上线
+主目标：把已跑通的 MVP 升级为真实环境可上线、玩法清楚、UI 有正式项目质感的首发版本
 
 ## 1. 必读顺序
 
@@ -14,10 +14,11 @@
 
 1. `docs/2026-football-mini-game-dual-track-plan.md`
 2. `docs/project-progress-board.md`
-3. `docs/plans/mvp-completion-plan.md`
+3. `docs/plans/v1-launch-product-plan.md`
 4. `docs/subagent-dispatch-quickstart.md`
-5. `docs/archive/README.md`（仅在追溯历史任务时阅读）
-6. 本次分配给你的具体任务卡
+5. `docs/plans/mvp-completion-plan.md`（仅在追溯 M01-M18 时阅读）
+6. `docs/archive/README.md`（仅在追溯历史任务时阅读）
+7. 本次分配给你的具体任务卡
 
 如果任务卡和这些文档冲突，以任务卡为准；如果任务卡不清楚，以 `docs/project-progress-board.md` 的写入范围和验收标准为准。
 
@@ -50,72 +51,34 @@ v1.0 不做或尽量延后：
 
 ### 当前压缩上下文
 
-阶段 0B 开发主线已完成：工程骨架、shared 类型规则、CloudBase 合同、Cocos 启动、L1 POC、选角流程。
+已完成：工程骨架、shared 类型/规则、CloudBase 合同、本地 store 边界、Cocos 720x1280 竖屏、选角、L1/L2/L3/SUPER 预测、锁盘、admin 录结果、结算/领奖/升级、装备展示、telemetry、静态海报模板、群预测回流、PK 模拟、排行榜、激励视频双倍、功能开关、MVP 自动回归、Cocos/WDT GUI、M16 本地 10k 压测。
 
-阶段 1 已完成：T05A 客户端场景接线；T06A L1/L2/L3/SUPER 预测提交合同；T07A 今日赛程与 L1 预测 UI；T08 admin 结果录入和 settlement trigger stub；T09 结算判定、pending reward 和 claim 入账 POC；T10 训练点分配、属性升级、段位变化 POC；O04 内容预热、种子用户池、访谈提纲和试玩 SOP；T11 验收计划、试玩脚本和反馈记录模板；T12 telemetry 服务、telemetry.log 云函数 POC、事件白名单和敏感字段过滤；M01-M16 已完成 MVP 本地功能、GUI、功能开关和结算压测闭环；M17 已完成灰度执行包，飞书私有表、飞书证据目录、测试入口和 P1 代号 owner 已确认，但 U001-U020 匿名映射未建、真实 100-300 人数据未产生，因此状态为 Blocked / Mapping Pending。正式 CloudBase live smoke、真实 API key 样例验证、真实灰度和 RC 检查留给后续。
+需复核：UX02/UX Game-Feel Player Home 已进入当前分支，但还缺 720x1280 人工视觉验收；M17 飞书匿名映射准备完成，但还缺主线程复核 20/20 行和运营链路 smoke。
 
-T11 当前只完成验收材料，不代表阶段 1 已通过。阶段 1 Go/Conditional Go/No-Go 必须等 10-20 人真实试玩、反馈表和 P0/P1 缺陷结论后判断。M01 已把 `telemetry.track` 接到选角、比赛详情、预测提交和属性升级；奖励领取事件可在 M12 或后续广告/领奖联调时补齐。
+当前开发主线：按 `docs/plans/v1-launch-product-plan.md` 的 Wave 0-4 推进首发产品版 v1.0。先清 CloudBase live、赛事 API live、remoteConfigs、admin/settlement 补偿审计等技术卡点，再做核心玩法 UI 产品化、社交传播产品化、稳定性风控和 RC。
 
-当前 MVP 主计划已迁移到 `docs/plans/mvp-completion-plan.md`。接下来默认使用 M01-M18 任务推进，目标是补齐灰度和发布候选检查。MVP 自动回归当前 26/26 通过；M15 竖屏 GUI 复核已完成；M16 本地压测已完成；M17 先补 U001-U020 匿名映射，再进入 10-20 人 Dry Run 和前置环境补跑，不直接标 Done。
+当前运营线：M17-DryRun、100-300 人灰度、飞书联系人/证据目录和种子用户测试并行推进，不阻塞开发继续前进。
 
-阶段 1 段位分口径：暂用 `newRankScore = oldRankScore + spentTrainingPoints`。后续若启用独立 `rank_score` 资源，必须统一调整 shared 和云函数，不由客户端自行换算。
+产品边界：支付、通行证、商店、技能系统、2v2、复杂战队、资源互赠、传奇报告不进 v1.0 首发阻塞项；支付/通行证所有环境默认关闭。
 
-支付/通行证默认关闭，不作为阶段 1 或 v1.0 首发必达项。
+合规边界：正式项目名为“夏日足球杯”；不使用 FIFA/World Cup 官方表达、真实球星/队徽/IP、博彩/下注/彩票表达。
 
-正式项目名为“夏日足球杯”，客户端首屏、海报、分享卡、运营物料和新文档默认使用该名称。
+赛事数据源口径：API-Football 为主源，football-data.org 为备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不进 v1.0 自动结算，缺字段进入 `needs_review` 或人工复核。
 
-赛事数据源口径：API-Football 为主源，football-data.org 为备源；L1/L2 淘汰赛不含点球大战；MVP/POTM 不进 v1.0 自动结算。
+段位分口径：暂用 `newRankScore = oldRankScore + spentTrainingPoints`。后续若启用独立 `rank_score` 资源，必须统一调整 shared 和云函数，不由客户端自行换算。
 
-美术资产口径：首包只保留选角、预测、升级基础资产；海报、稀有外观、传奇报告素材走分包；外包先做 `balanced_rookie` 试稿。
+历史长回报不再复制。已完成任务与对应文档索引见 `docs/project-progress-board.md` 第 2 节；新任务以 `docs/plans/v1-launch-product-plan.md` 为准。
 
-后续默认只引用上面九句，不展开 T00-T05/T05A/T06A/T07A/T08/T09/T10/O04/T11/T12/M01-M17/UX01 材料的长任务详情；M15 只引用 QA 报告和手点复核结论，M16 只引用压测报告和灾备结论，M17 只引用灰度执行包和真实指标状态。已完成任务与对应文档索引见 `docs/project-progress-board.md` 第 2 节；MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
+### 当前推进方式
 
-### 阶段历史概览
+近期默认先派 Wave 0：
 
-- 阶段 0B（4/28-4/30）已完成工程地基：仓库、shared、CloudBase 合同、Cocos 骨架、假赛程/L1 POC、选角草案、合规/数据源/美术启动。
-- 阶段 1（5/1-5/13）已完成主循环 POC 和验收材料：预测提交合同、L1 UI、admin 录结果、结算/领奖/升级 POC、telemetry POC 与客户端触发点、试玩 SOP。
-- 上述阶段的长派单材料已归档到 `docs/archive/`，不再作为新任务入口。
+1. W0-01 CloudBase Live Smoke & Indexes：覆盖真实集合、索引、事务、权限，以及 W0-04 新增 admin/settlement 审计路径。
+2. W0-02 Data Source Live Sample。
+3. W0-03 Client Config Freeze。
+4. UX Game-Feel GUI Review。
 
-### 当前 MVP 推进方式
-
-当前只按 `docs/plans/mvp-completion-plan.md` 的 M01-M18 任务推进。短期重点是 U001-U020 匿名映射、M17 10-20 人 Dry Run、CloudBase live smoke、真实数据源 live sample 和 `client:gray` 目标环境确认；这些完成后再放量到 100+。
-
-### 阶段 2：社交与变现（5/14-5/30）
-
-目标：补齐 v1.0 传播与收入能力。
-
-优先级：
-
-1. 晋升卡、神预测卡、PK 战报静态海报。
-2. 微信群预测卡片和群排行。
-3. 好友 PK AI 模拟。
-4. 排行榜。
-5. 激励视频奖励校验。
-6. 通行证与支付（默认关闭，只有资质确认后再派发）。
-7. 订阅消息。
-
-### 阶段 3：打磨与预热（5/31-6/10）
-
-目标：稳定、合规、可上线。
-
-重点：
-
-- 结算压测。
-- 反作弊。
-- 全链路埋点。
-- 审核材料。
-- 500-2000 人公测。
-- 数据源延迟、结算误判、支付回调、海报失败的灾备演练。
-
-### 阶段 4：开幕与赛中迭代（6/11 起）
-
-开幕日只做稳定性响应，不做大功能发布。
-
-赛中优先：
-
-- 修复 P0/P1 问题。
-- 根据数据决定 v1.1 内容。
-- 7/1 前完成传奇报告长图生成器。
+Wave 1-4 的 UI 产品化、社交传播产品化、上线级风控和 RC 准备，按 `docs/plans/v1-launch-product-plan.md` 继续拆派。
 
 ## 4. 推荐目录结构
 
@@ -149,7 +112,7 @@ docs/                           # 产品、架构、API、计划、决策文档
 - O03：`ops/art/`、`docs/product/art-scope.md`。
 - O04：`ops/content-calendar/`、`ops/playtest/`。
 
-MVP 当前任务写入范围以 `docs/plans/mvp-completion-plan.md` 的 M01-M18 任务卡为准。
+当前任务写入范围以 `docs/plans/v1-launch-product-plan.md` 的 Wave 任务卡为准。`docs/plans/mvp-completion-plan.md` 只用于追溯 M01-M18 历史任务。
 
 如果你必须改范围外文件：
 
@@ -274,15 +237,16 @@ type ApiResponse<T> = {
 
 ## 9. 历史任务归档
 
-T00-T05、O01-O04、T05A-T12 已完成或形成阶段材料。历史长任务卡已归档，MVP 新任务以 `docs/plans/mvp-completion-plan.md` 为准。
+T00-T05、O01-O04、T05A-T12、M01-M17、UX01 已完成或形成阶段材料。历史长任务卡已归档，首发 v1.0 新任务以 `docs/plans/v1-launch-product-plan.md` 为准。
 
 | 归档 | 内容 |
 | --- | --- |
 | `docs/archive/stage-0b/subagent-dispatch-quickstart.md` | 阶段 0B 第一批派单：T00-T03、O01-O03，以及 T04/T05/O04 派发条件 |
 | `docs/archive/stage-1/stage-1-next-work-plan.md` | 阶段 1 主循环 MVP 历史计划：T05A-T13 |
 | `docs/archive/stage-1/stage-1-dispatch-quickstart.md` | 阶段 1 历史派单提示词 |
+| `docs/plans/mvp-completion-plan.md` | M01-M18 历史 MVP 计划和 M17/M18 追溯材料 |
 
-不要把归档文档作为新任务依据。当前派单入口是 `docs/subagent-dispatch-quickstart.md`，当前总计划是 `docs/plans/mvp-completion-plan.md`。
+不要把归档文档作为新任务依据。当前派单入口是 `docs/subagent-dispatch-quickstart.md`，当前总计划是 `docs/plans/v1-launch-product-plan.md`。
 
 ## 10. 决策优先级
 
@@ -291,7 +255,7 @@ T00-T05、O01-O04、T05A-T12 已完成或形成阶段材料。历史长任务卡
 1. 合规结论优先于营销表达。
 2. 数据源实际可得字段优先于玩法设想。
 3. 服务端/shared 规则优先于客户端展示。
-4. MVP 里程碑优先于 v1.1/v1.2 想象空间。
+4. 首发 v1.0 里程碑优先于 v1.1/v1.2 想象空间。
 5. 可验收闭环优先于视觉细节。
 
 ## 11. 禁止事项
@@ -302,7 +266,7 @@ T00-T05、O01-O04、T05A-T12 已完成或形成阶段材料。历史长任务卡
 - 不要把密钥、token、账号、私有报价联系人写入公开文档。
 - 不要把 `ops/playtest/**/evidence/` 原始截图/录屏提交到仓库；只提交报告、索引和结论。
 - 不要绕过服务端直接从客户端修改奖励、预测、结算状态。
-- 不要把 v1.1/v1.2 功能混进当前 MVP 交付。
+- 不要把 v1.1/v1.2 功能混进当前首发 v1.0 交付。
 - 不要在没有新决策记录的情况下实现或展示支付、通行证、充值、商店购买入口。
 
 ## 12. 完成定义

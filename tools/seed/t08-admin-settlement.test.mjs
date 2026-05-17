@@ -223,7 +223,7 @@ const forbiddenMvp = await adminFunction.main(
 assert.equal(forbiddenMvp.ok, false);
 assert.equal(forbiddenMvp.errorCode, "REQUEST_INVALID");
 
-const settlement = await settlementFunction.main(
+const blockedSettlement = await settlementFunction.main(
   {
     ...baseEvent,
     __mockAdmin: true,
@@ -234,12 +234,66 @@ const settlement = await settlementFunction.main(
   mockContext,
 );
 
+assert.equal(blockedSettlement.ok, false);
+assert.equal(blockedSettlement.errorCode, "MATCH_NEEDS_REVIEW");
+
+const settlementSubmit = await predictionFunction.main(
+  {
+    ...baseEvent,
+    action: "submit",
+    matchId: "match_mock_003",
+    playerId: "player_t08_settlement_user",
+    level: "L1",
+    pick: {
+      level: "L1",
+      outcome: "home_win",
+    },
+  },
+  mockContext,
+);
+
+assert.equal(settlementSubmit.ok, true);
+
+const setSettlementResult = await adminFunction.main(
+  {
+    ...baseEvent,
+    __mockAdmin: true,
+    __mockOpenid: "openid_t08_admin",
+    action: "setMatchResult",
+    matchId: "match_mock_003",
+    finalScore: {
+      home: 2,
+      away: 1,
+    },
+    outcome: "home_win",
+    firstGoalSide: "home",
+    specialEvents: [],
+    reviewEvidence: ["T08 settlement happy path"],
+    resultSource: "manual_admin",
+    reason: "T08 settlement happy path",
+  },
+  mockContext,
+);
+
+assert.equal(setSettlementResult.ok, true);
+
+const settlement = await settlementFunction.main(
+  {
+    ...baseEvent,
+    __mockAdmin: true,
+    __mockOpenid: "openid_t08_admin",
+    action: "settleMatch",
+    matchId: "match_mock_003",
+  },
+  mockContext,
+);
+
 assert.equal(settlement.ok, true);
-assert.equal(settlement.data.matchId, "match_mock_001");
+assert.equal(settlement.data.matchId, "match_mock_003");
 assert.equal(settlement.data.settledCount, 1);
 assert.equal(settlement.data.pendingCount, 0);
 assert.equal(settlement.data.pendingPredictions.length, 0);
-assert.equal(settlement.data.settlements[0].predictionId, submit.data.prediction.id);
+assert.equal(settlement.data.settlements[0].predictionId, settlementSubmit.data.prediction.id);
 assert.equal(settlement.data.rewardCount, 1);
 assert.equal(settlement.data.idempotent, false);
 
@@ -249,7 +303,7 @@ const repeatedSettlement = await settlementFunction.main(
     __mockAdmin: true,
     __mockOpenid: "openid_t08_admin",
     action: "enqueue",
-    matchId: "match_mock_001",
+    matchId: "match_mock_003",
   },
   mockContext,
 );
