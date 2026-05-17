@@ -29,6 +29,18 @@ const onboardingSource = await readFile(
   ),
   "utf8",
 );
+const gameUiThemeSource = await readFile(
+  path.join(repoRoot, "client/assets/scripts/ui/GameUiTheme.ts"),
+  "utf8",
+);
+const gameUiFactorySource = await readFile(
+  path.join(repoRoot, "client/assets/scripts/ui/GameUiFactory.ts"),
+  "utf8",
+);
+const gameUiMotionSource = await readFile(
+  path.join(repoRoot, "client/assets/scripts/ui/GameUiMotion.ts"),
+  "utf8",
+);
 const mainScene = JSON.parse(
   await readFile(
     path.join(repoRoot, "client/assets/scenes/Main.scene"),
@@ -137,6 +149,151 @@ assert.match(
   playerHomeSource,
   /PORTRAIT_BUTTON_HEIGHT/,
   "Player home reward and upgrade buttons should use portrait-sized touch targets.",
+);
+
+[
+  "GameUiTheme",
+  "GAME_UI_SAFE_AREA",
+  "GAME_UI_COLORS",
+  "GAME_UI_TYPOGRAPHY",
+].forEach((exportName) => {
+  assert.match(
+    gameUiThemeSource,
+    new RegExp(`export .*${exportName}`),
+    `UX02 theme should export ${exportName}.`,
+  );
+});
+
+[
+  "pitchDeep",
+  "stadiumDark",
+  "highlightGold",
+  "cyan",
+  "rankKing",
+  "cardSurfaceDark",
+].forEach((tokenName) => {
+  assert.match(
+    gameUiThemeSource,
+    new RegExp(`${tokenName}:`),
+    `UX02 game-feel theme should define ${tokenName}.`,
+  );
+});
+
+[
+  "createGameLabel",
+  "createGameButton",
+  "createGameCard",
+  "createGameChip",
+  "createStatBar",
+  "createPlayerAvatarPlaceholder",
+  "createPitchPanel",
+  "createPlayerCardFrame",
+  "createRankShield",
+  "createEquipmentChip",
+  "createCompactAttributeMeter",
+  "paintRankShield",
+].forEach((exportName) => {
+  assert.match(
+    gameUiFactorySource,
+    new RegExp(`export function ${exportName}`),
+    `UX02 factory should export ${exportName}.`,
+  );
+});
+
+assert.match(
+  gameUiFactorySource,
+  /enableWrapText/,
+  "UX02 labels should wrap inside their fixed portrait containers.",
+);
+assert.match(
+  gameUiFactorySource,
+  /Label\.Overflow\.CLAMP/,
+  "UX02 labels should clamp overflow instead of drawing outside cards.",
+);
+assert.match(
+  gameUiFactorySource,
+  /PitchStripeLeft[\s\S]*paintTrapezoid/,
+  "Reviewed player-home pitch stripes should use perspective graphics instead of flat rectangular grass blocks.",
+);
+assert.match(
+  gameUiFactorySource,
+  /trackWidth/,
+  "Compact attribute meters should expose their track width for later repainting.",
+);
+
+["playPressFeedback", "playRewardHighlight"].forEach((exportName) => {
+  assert.match(
+    gameUiMotionSource,
+    new RegExp(`export function ${exportName}`),
+    `UX02 motion should export ${exportName}.`,
+  );
+});
+
+[
+  appBootstrapSource,
+  onboardingSource,
+  matchCenterSource,
+  playerHomeSource,
+].forEach((source, index) => {
+  assert.match(
+    source,
+    /GameUiFactory|createGame/,
+    `UX02 scene controller ${index + 1} should use the shared programmatic UI kit.`,
+  );
+});
+
+assert.match(
+  appBootstrapSource,
+  /SummerFieldBackground/,
+  "App shell should create a persistent UX02 summer football background.",
+);
+assert.match(
+  appBootstrapSource,
+  /SummerSun/,
+  "UX02 background should include a brighter summer-field focal element.",
+);
+assert.match(
+  appBootstrapSource,
+  /PostMatchShareBand/,
+  "Social and ad fallback entries should be grouped in the UX02 post-match share band.",
+);
+assert.match(
+  onboardingSource,
+  /OnboardingHeroCard[\s\S]*setSiblingIndex\(0\)/,
+  "Onboarding cards should stay behind labels and controls.",
+);
+assert.match(
+  matchCenterSource,
+  /MatchDetailGameCard[\s\S]*setSiblingIndex\(0\)/,
+  "Match detail cards should stay behind status text and prediction controls.",
+);
+assert.match(
+  playerHomeSource,
+  /PlayerHeroCard[\s\S]*setSiblingIndex\(0\)/,
+  "Player home cards should stay behind profile and wallet labels.",
+);
+[
+  "PlayerCardFrame",
+  "PlayerOverallLabel",
+  "PlayerRankBadge",
+  "PlayerEquipmentChipRoot",
+  "BootsEquipmentChip",
+  "GuardEquipmentChip",
+  "GlovesEquipmentChip",
+  "getJerseyNumber",
+  "createCompactAttributeMeter",
+  "createEquipmentChip",
+].forEach((marker) => {
+  assert.match(
+    playerHomeSource,
+    new RegExp(marker),
+    `Player home should include the UX02 player-card marker ${marker}.`,
+  );
+});
+assert.doesNotMatch(
+  playerHomeSource,
+  /const trackWidth = 246/,
+  "Player home should repaint meters from the factory-provided track width, not a magic number.",
 );
 
 [

@@ -1,11 +1,8 @@
 import {
   _decorator,
-  Button,
   Component,
   Label,
   Node,
-  UITransform,
-  Vec3,
 } from "cc";
 import type { ApiClient } from "../../services/api/ApiClient";
 import type {
@@ -33,6 +30,18 @@ import {
   trackMatchViewed,
   type MatchTelemetryTracker,
 } from "./MatchTelemetry";
+import {
+  createGameButton,
+  createGameCard,
+  createGameChip,
+  createGameLabel,
+  type GameButtonBinding,
+} from "../../ui/GameUiFactory";
+import {
+  GAME_UI_DIMENSIONS,
+  GAME_UI_TYPOGRAPHY,
+} from "../../ui/GameUiTheme";
+import { playPressFeedback } from "../../ui/GameUiMotion";
 
 const { ccclass, property } = _decorator;
 
@@ -117,6 +126,18 @@ export class MatchCenterEntry extends Component {
   };
 
   private fallbackUiCreated = false;
+
+  private matchListCard: Node | null = null;
+
+  private matchDetailCard: Node | null = null;
+
+  private predictionPanelCard: Node | null = null;
+
+  private matchListBadgeLabel: Label | null = null;
+
+  private matchDetailBadgeLabel: Label | null = null;
+
+  private predictionBoardTitleLabel: Label | null = null;
 
   private matchButtons: MatchButtonBinding[] = [];
 
@@ -426,6 +447,20 @@ export class MatchCenterEntry extends Component {
       this.errorLabel.string = this.detailState.errorMessage || "";
     }
 
+    if (this.matchListCard) {
+      this.matchListCard.active = !showingDetail;
+    }
+
+    if (this.matchDetailCard) {
+      this.matchDetailCard.active = showingDetail;
+    }
+
+    if (this.predictionPanelCard) {
+      this.predictionPanelCard.active = showingDetail;
+    }
+
+    this.renderSceneBadges(showingDetail);
+
     this.renderMatchButtons(showingDetail);
     this.renderPlayerHomeButton();
     this.renderDetailButtons(showingDetail);
@@ -471,21 +506,14 @@ export class MatchCenterEntry extends Component {
         viewModel.canSubmitPrediction,
       ),
     ];
-    const submittedText =
-      viewModel.myPredictions.length > 0
-        ? viewModel.myPredictions
-            .map((prediction) => {
-              return `${getPredictionLevelLabel(prediction.level)} ${getPredictionPickSummary(prediction)}`;
-            })
-            .join(" / ")
-        : "暂无";
-
     return [
       `${viewModel.title} · ${viewModel.statusLabel}`,
       `服务端 ${viewModel.serverTimeText} · 锁盘 ${viewModel.lockAtText}`,
-      `提交 ${viewModel.canSubmitPrediction ? "可提交" : "已锁盘"} · 已预测 ${submittedText}`,
-      `${levelTexts[0]} / ${levelTexts[1]}`,
-      `${levelTexts[2]} / ${levelTexts[3]}`,
+      `提交 ${viewModel.canSubmitPrediction ? "可提交" : "已锁盘"} · 已预测 ${viewModel.myPredictions.length}/4`,
+      levelTexts[0],
+      levelTexts[1],
+      levelTexts[2],
+      levelTexts[3],
     ].join("\n");
   }
 
@@ -552,6 +580,44 @@ export class MatchCenterEntry extends Component {
     });
   }
 
+  private renderSceneBadges(showingDetail: boolean): void {
+    if (this.matchListBadgeLabel) {
+      this.matchListBadgeLabel.node.parent!.active = !showingDetail;
+      this.matchListBadgeLabel.string = this.state.loading
+        ? "赛程加载中"
+        : `${this.state.matches.length} 场可预测`;
+    }
+
+    if (!this.matchDetailBadgeLabel) {
+      if (this.predictionBoardTitleLabel) {
+        this.predictionBoardTitleLabel.node.parent!.active = showingDetail;
+      }
+      return;
+    }
+
+    this.matchDetailBadgeLabel.node.parent!.active = showingDetail;
+    if (this.predictionBoardTitleLabel) {
+      this.predictionBoardTitleLabel.node.parent!.active = showingDetail;
+    }
+
+    if (this.detailState.loading) {
+      this.matchDetailBadgeLabel.string = "读取比赛";
+      return;
+    }
+
+    const detail = this.detailState.detail;
+
+    if (!detail) {
+      this.matchDetailBadgeLabel.string = "未选择";
+      return;
+    }
+
+    const viewModel = toMatchDetailViewModel(detail);
+    this.matchDetailBadgeLabel.string = viewModel.canSubmitPrediction
+      ? "赛前可提交"
+      : "已锁盘";
+  }
+
   private getSubmittedPrediction(
     viewModel: MatchDetailViewModel | undefined,
     level: PredictionLevel | undefined,
@@ -582,7 +648,7 @@ export class MatchCenterEntry extends Component {
         "",
         0,
         530,
-        26,
+        GAME_UI_TYPOGRAPHY.title,
         PORTRAIT_SAFE_WIDTH,
         72,
       );
@@ -594,7 +660,7 @@ export class MatchCenterEntry extends Component {
         "",
         0,
         285,
-        20,
+        GAME_UI_TYPOGRAPHY.body,
         PORTRAIT_SAFE_WIDTH,
         360,
         Label.VerticalAlign.TOP,
@@ -607,7 +673,7 @@ export class MatchCenterEntry extends Component {
         "",
         0,
         315,
-        17,
+        GAME_UI_TYPOGRAPHY.body,
         PORTRAIT_SAFE_WIDTH,
         240,
         Label.VerticalAlign.TOP,
@@ -620,7 +686,7 @@ export class MatchCenterEntry extends Component {
         "",
         0,
         45,
-        20,
+        GAME_UI_TYPOGRAPHY.section,
         PORTRAIT_SAFE_WIDTH,
         72,
       );
@@ -632,7 +698,7 @@ export class MatchCenterEntry extends Component {
         "",
         0,
         135,
-        16,
+        GAME_UI_TYPOGRAPHY.small,
         PORTRAIT_SAFE_WIDTH,
         56,
       );
@@ -642,19 +708,91 @@ export class MatchCenterEntry extends Component {
       return;
     }
 
+    this.matchListCard = createGameCard({
+      name: "MatchListGameCard",
+      parent: this.node,
+      x: 0,
+      y: 180,
+      width: 640,
+      height: 560,
+      fill: "card",
+      stroke: "white",
+      alpha: 232,
+      shadow: true,
+    });
+    this.matchListCard.setSiblingIndex(0);
+    this.matchDetailCard = createGameCard({
+      name: "MatchDetailGameCard",
+      parent: this.node,
+      x: 0,
+      y: 250,
+      width: 640,
+      height: 430,
+      fill: "card",
+      stroke: "accent",
+      alpha: 234,
+      shadow: true,
+    });
+    this.matchDetailCard.setSiblingIndex(0);
+    this.predictionPanelCard = createGameCard({
+      name: "PredictionTacticalCard",
+      parent: this.node,
+      x: 0,
+      y: -95,
+      width: 640,
+      height: 370,
+      fill: "cardGreen",
+      stroke: "white",
+      alpha: 228,
+      shadow: true,
+    });
+    this.predictionPanelCard.setSiblingIndex(0);
+    this.matchListBadgeLabel = createGameChip({
+      name: "MatchScheduleBadge",
+      parent: this.node,
+      text: "赛程加载中",
+      x: 0,
+      y: 435,
+      width: 180,
+      height: 36,
+      fill: "navy",
+      color: "white",
+    });
+    this.matchDetailBadgeLabel = createGameChip({
+      name: "MatchDetailStatusBadge",
+      parent: this.node,
+      text: "赛前可提交",
+      x: 0,
+      y: 435,
+      width: 190,
+      height: 36,
+      fill: "teal",
+      color: "white",
+    });
+    this.predictionBoardTitleLabel = createGameChip({
+      name: "PredictionBoardTitle",
+      parent: this.node,
+      text: "预测战术板",
+      x: 0,
+      y: 133,
+      width: 190,
+      height: 34,
+      fill: "primaryDark",
+      color: "white",
+    });
     this.matchButtons = [
       this.createButton("MatchButton1", "第 1 场", 0, 20, () => {
         void this.openMatchByIndex(0);
-      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18),
+      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18, "secondary"),
       this.createButton("MatchButton2", "第 2 场", 0, -55, () => {
         void this.openMatchByIndex(1);
-      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18),
+      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18, "secondary"),
       this.createButton("MatchButton3", "第 3 场", 0, -130, () => {
         void this.openMatchByIndex(2);
-      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18),
+      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18, "secondary"),
       this.createButton("MatchButton4", "第 4 场", 0, -205, () => {
         void this.openMatchByIndex(3);
-      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18),
+      }, PORTRAIT_BUTTON_WIDTH, PORTRAIT_BUTTON_HEIGHT, 18, "secondary"),
     ];
     this.playerHomeButton = this.createButton(
       "OpenPlayerHomeButton",
@@ -667,66 +805,67 @@ export class MatchCenterEntry extends Component {
       220,
       54,
       18,
+      "primary",
     );
     this.detailButtons = [
       {
         ...this.createButton("BackToMatchListButton", "返回赛程", 0, -520, () => {
           this.backToMatchList();
-        }, 220, 54, 18),
+        }, 220, 54, 18, "ghost"),
         alwaysVisible: true,
       },
       {
         ...this.createButton("SubmitHomeWinButton", "主胜", -210, 70, () => {
           this.submitHomeWin();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16, "primary"),
         level: "L1",
       },
       {
         ...this.createButton("SubmitDrawButton", "平局", 0, 70, () => {
           this.submitDraw();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16, "secondary"),
         level: "L1",
       },
       {
         ...this.createButton("SubmitAwayWinButton", "客胜", 210, 70, () => {
           this.submitAwayWin();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16, "primary"),
         level: "L1",
       },
       {
         ...this.createButton("SubmitL2HomeScoreButton", "L2 1-0", -210, 0, () => {
           this.submitL2HomeScore();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16, "secondary"),
         level: "L2",
       },
       {
         ...this.createButton("SubmitL2DrawScoreButton", "L2 1-1", 0, 0, () => {
           this.submitL2DrawScore();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16, "secondary"),
         level: "L2",
       },
       {
         ...this.createButton("SubmitL2AwayScoreButton", "L2 0-1", 210, 0, () => {
           this.submitL2AwayScore();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 16, "secondary"),
         level: "L2",
       },
       {
         ...this.createButton("SubmitL3CleanSheetButton", "L3 1-0零封", -210, -70, () => {
           this.submitL3CleanSheet();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15, "accent"),
         level: "L3",
       },
       {
         ...this.createButton("SubmitL3RedCardButton", "L3 1-1红牌", 0, -70, () => {
           this.submitL3RedCard();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15, "accent"),
         level: "L3",
       },
       {
         ...this.createButton("SubmitL3LateGoalButton", "L3 2-1 80+", 210, -70, () => {
           this.submitL3LateGoal();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 15, "accent"),
         level: "L3",
       },
       {
@@ -741,13 +880,14 @@ export class MatchCenterEntry extends Component {
           PORTRAIT_SMALL_BUTTON_WIDTH,
           PORTRAIT_SMALL_BUTTON_HEIGHT,
           14,
+          "danger",
         ),
         level: "SUPER",
       },
       {
         ...this.createButton("SubmitSuperRedCardButton", "SUPER 1-1红牌", 0, -140, () => {
           this.submitSuperRedCard();
-        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 14),
+        }, PORTRAIT_SMALL_BUTTON_WIDTH, PORTRAIT_SMALL_BUTTON_HEIGHT, 14, "danger"),
         level: "SUPER",
       },
       {
@@ -762,6 +902,7 @@ export class MatchCenterEntry extends Component {
           PORTRAIT_SMALL_BUTTON_WIDTH,
           PORTRAIT_SMALL_BUTTON_HEIGHT,
           14,
+          "danger",
         ),
         level: "SUPER",
       },
@@ -779,19 +920,18 @@ export class MatchCenterEntry extends Component {
     height = 160,
     verticalAlign = Label.VerticalAlign.CENTER,
   ): Label {
-    const labelNode = new Node(name);
-    labelNode.parent = this.node;
-    labelNode.setPosition(new Vec3(x, y, 0));
-    labelNode.addComponent(UITransform).setContentSize(width, height);
-
-    const label = labelNode.addComponent(Label);
-    label.string = value;
-    label.fontSize = fontSize;
-    label.lineHeight = fontSize + 6;
-    label.horizontalAlign = Label.HorizontalAlign.CENTER;
-    label.verticalAlign = verticalAlign;
-
-    return label;
+    return createGameLabel({
+      name,
+      parent: this.node,
+      text: value,
+      x,
+      y,
+      width,
+      height,
+      fontSize,
+      color: "ink",
+      verticalAlign,
+    });
   }
 
   private createButton(
@@ -803,24 +943,28 @@ export class MatchCenterEntry extends Component {
     width = 180,
     height = 44,
     fontSize = 18,
+    variant: "primary" | "secondary" | "accent" | "danger" | "ghost" = "primary",
   ): MatchButtonBinding {
-    const buttonNode = new Node(name);
-    buttonNode.parent = this.node;
-    buttonNode.setPosition(new Vec3(x, y, 0));
-    buttonNode.addComponent(UITransform).setContentSize(width, height);
-    buttonNode.addComponent(Button);
-    buttonNode.on(Button.EventType.CLICK, onClick, this);
-
-    const label = buttonNode.addComponent(Label);
-    label.string = value;
-    label.fontSize = fontSize;
-    label.lineHeight = fontSize + 6;
-    label.horizontalAlign = Label.HorizontalAlign.CENTER;
-    label.verticalAlign = Label.VerticalAlign.CENTER;
+    const binding: GameButtonBinding = createGameButton({
+      name,
+      parent: this.node,
+      label: value,
+      x,
+      y,
+      width,
+      height: Math.max(height, GAME_UI_DIMENSIONS.touchTargetMin),
+      fontSize,
+      variant,
+      target: this,
+      onClick: () => {
+        playPressFeedback(binding.node);
+        onClick();
+      },
+    });
 
     return {
-      node: buttonNode,
-      label,
+      node: binding.node,
+      label: binding.label,
     };
   }
 }

@@ -1,6 +1,5 @@
 import {
   _decorator,
-  Button,
   Component,
   Label,
   Node,
@@ -43,6 +42,18 @@ import {
 } from "../features/social/GroupPredictionCard";
 import { PosterMvpEntry } from "../features/social/PosterMvpEntry";
 import { GroupPredictionMvpEntry } from "../features/social/GroupPredictionMvpEntry";
+import {
+  createGameButton,
+  createGameCard,
+  createGameChip,
+  createGameLabel,
+} from "../ui/GameUiFactory";
+import {
+  GAME_UI_DIMENSIONS,
+  GAME_UI_SAFE_AREA,
+  GAME_UI_TYPOGRAPHY,
+} from "../ui/GameUiTheme";
+import { playPressFeedback } from "../ui/GameUiMotion";
 
 const { ccclass, property } = _decorator;
 
@@ -118,6 +129,10 @@ export class AppBootstrap extends Component {
 
   private mvpFeatureUiCreated = false;
 
+  private summerFieldBackgroundCreated = false;
+
+  private bootSurfaceCreated = false;
+
   private unsubscribeStore: (() => void) | null = null;
 
   private unsubscribeRoute: (() => void) | null = null;
@@ -134,6 +149,7 @@ export class AppBootstrap extends Component {
   }
 
   protected start(): void {
+    this.ensureSummerFieldBackground();
     this.ensureFallbackLabels();
 
     if (this.autoStart) {
@@ -244,6 +260,7 @@ export class AppBootstrap extends Component {
   }
 
   private render(state = this.store.getState()): void {
+    this.ensureSummerFieldBackground();
     this.ensureFallbackLabels();
     this.resolveSceneBindings();
     this.ensureMvpFeatureFallbackUi();
@@ -452,6 +469,33 @@ export class AppBootstrap extends Component {
   }
 
   private ensureFallbackLabels(): void {
+    if (!this.bootSurfaceCreated) {
+      createGameCard({
+        name: "BootSplashCard",
+        parent: this.node,
+        x: 0,
+        y: 120,
+        width: 560,
+        height: 320,
+        fill: "card",
+        stroke: "white",
+        alpha: 238,
+        shadow: true,
+      });
+      createGameLabel({
+        name: "BootSplashHintLabel",
+        parent: this.node,
+        text: "赛前预测 · 赛后成长 · 晒出你的足球传奇",
+        x: 0,
+        y: -18,
+        width: 500,
+        height: 52,
+        fontSize: GAME_UI_TYPOGRAPHY.body,
+        color: "primaryDark",
+      });
+      this.bootSurfaceCreated = true;
+    }
+
     if (this.titleLabel && this.statusLabel && this.routeLabel) {
       return;
     }
@@ -461,8 +505,8 @@ export class AppBootstrap extends Component {
         "TitleLabel",
         "夏日足球杯",
         0,
-        230,
-        36,
+        220,
+        GAME_UI_TYPOGRAPHY.brand,
         this.node,
         PORTRAIT_SAFE_WIDTH,
         76,
@@ -475,7 +519,7 @@ export class AppBootstrap extends Component {
         "启动中",
         0,
         120,
-        22,
+        GAME_UI_TYPOGRAPHY.section,
         this.node,
         PORTRAIT_SAFE_WIDTH,
         56,
@@ -488,7 +532,7 @@ export class AppBootstrap extends Component {
         "",
         0,
         50,
-        22,
+        GAME_UI_TYPOGRAPHY.body,
         this.node,
         PORTRAIT_SAFE_WIDTH,
         56,
@@ -501,14 +545,69 @@ export class AppBootstrap extends Component {
       return;
     }
 
-    const posterRoot = this.createChildRoot(
-      "PosterRoot",
-      -165,
-      -375,
-      PORTRAIT_PANEL_WIDTH,
-      180,
+    const shareBand = this.createChildRoot(
+      "PostMatchShareBand",
+      0,
+      -435,
+      640,
+      300,
       this.playerHomeRoot,
     );
+    createGameCard({
+      name: "PostMatchShareBandCard",
+      parent: shareBand,
+      x: 0,
+      y: 0,
+      width: 628,
+      height: 292,
+      fill: "card",
+      stroke: "accent",
+      alpha: 232,
+      shadow: true,
+    });
+    createGameLabel({
+      name: "PostMatchShareBandTitle",
+      parent: shareBand,
+      text: "赛后分享",
+      x: 0,
+      y: 118,
+      width: 560,
+      height: 32,
+      fontSize: GAME_UI_TYPOGRAPHY.section,
+      color: "primaryDark",
+    });
+    createGameChip({
+      name: "PostMatchShareBandChip",
+      parent: shareBand,
+      text: "海报 · 群榜 · 双倍资源",
+      x: 0,
+      y: 84,
+      width: 260,
+      height: 30,
+      fill: "navy",
+      color: "white",
+    });
+
+    const posterRoot = this.createChildRoot(
+      "PosterRoot",
+      -155,
+      28,
+      PORTRAIT_PANEL_WIDTH,
+      160,
+      shareBand,
+    );
+    createGameCard({
+      name: "PosterEntryCard",
+      parent: posterRoot,
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 150,
+      fill: "cardGreen",
+      stroke: "white",
+      alpha: 238,
+      shadow: true,
+    });
     const posterMvpRoot = this.createChildRoot(
       "PosterMvpRoot",
       0,
@@ -523,7 +622,7 @@ export class AppBootstrap extends Component {
       "",
       0,
       52,
-      14,
+      GAME_UI_TYPOGRAPHY.small,
       posterMvpRoot,
       292,
       30,
@@ -533,7 +632,7 @@ export class AppBootstrap extends Component {
       "",
       0,
       8,
-      12,
+      GAME_UI_TYPOGRAPHY.chip,
       posterMvpRoot,
       292,
       66,
@@ -543,34 +642,46 @@ export class AppBootstrap extends Component {
       "",
       0,
       -34,
-      12,
+      GAME_UI_TYPOGRAPHY.chip,
       posterMvpRoot,
       292,
       28,
     );
     this.createButton("PosterButton", "晋升卡", -76, -68, () => {
       posterEntry.showPromotionPosterPlaceholder();
-    }, posterMvpRoot, 120, PORTRAIT_BUTTON_HEIGHT, 13);
+    }, posterMvpRoot, 120, PORTRAIT_BUTTON_HEIGHT, 13, "accent");
     this.createButton("SharePosterButton", "分享海报", 76, -68, () => {
       posterEntry.shareCurrentPosterPlaceholder();
-    }, posterMvpRoot, 126, PORTRAIT_BUTTON_HEIGHT, 13);
+    }, posterMvpRoot, 126, PORTRAIT_BUTTON_HEIGHT, 13, "secondary");
     this.posterMvpEntry = posterEntry;
 
     const groupRoot = this.createChildRoot(
       "GroupPredictionRoot",
-      165,
-      -375,
+      155,
+      28,
       PORTRAIT_PANEL_WIDTH,
-      180,
-      this.playerHomeRoot,
+      160,
+      shareBand,
     );
+    createGameCard({
+      name: "GroupPredictionEntryCard",
+      parent: groupRoot,
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 150,
+      fill: "cardSoft",
+      stroke: "white",
+      alpha: 238,
+      shadow: true,
+    });
     const groupEntry = groupRoot.addComponent(GroupPredictionMvpEntry);
     groupEntry.statusLabel = this.createLabel(
       "GroupPredictionStatusLabel",
       "群预测入口",
       0,
       46,
-      14,
+      GAME_UI_TYPOGRAPHY.small,
       groupRoot,
       292,
       34,
@@ -580,27 +691,39 @@ export class AppBootstrap extends Component {
       "群榜 TOP3 mock",
       0,
       0,
-      12,
+      GAME_UI_TYPOGRAPHY.chip,
       groupRoot,
       292,
       58,
     );
     this.createButton("GroupPredictionButton", "群榜刷新", -76, -68, () => {
       void groupEntry.refreshGroupRank();
-    }, groupRoot, 120, PORTRAIT_BUTTON_HEIGHT, 13);
+    }, groupRoot, 120, PORTRAIT_BUTTON_HEIGHT, 13, "secondary");
     this.createButton("GroupShareButton", "群分享", 76, -68, () => {
       groupEntry.shareCurrentMatchPlaceholder();
-    }, groupRoot, 118, PORTRAIT_BUTTON_HEIGHT, 13);
+    }, groupRoot, 118, PORTRAIT_BUTTON_HEIGHT, 13, "primary");
     this.groupPredictionEntry = groupEntry;
 
     const adRoot = this.createChildRoot(
       "AdRewardRoot",
       0,
-      -540,
+      -106,
       500,
-      110,
-      this.playerHomeRoot,
+      96,
+      shareBand,
     );
+    createGameCard({
+      name: "AdRewardEntryCard",
+      parent: adRoot,
+      x: 0,
+      y: 0,
+      width: 490,
+      height: 88,
+      fill: "card",
+      stroke: "white",
+      alpha: 238,
+      shadow: true,
+    });
     const rewardedRoot = this.createChildRoot(
       "RewardedVideoRoot",
       0,
@@ -614,17 +737,17 @@ export class AppBootstrap extends Component {
       "广告双倍入口 mock",
       0,
       28,
-      14,
+      GAME_UI_TYPOGRAPHY.small,
       rewardedRoot,
       470,
       32,
     );
     this.createButton("WatchVideoDoubleButton", "完整观看", -100, -24, () => {
       this.setAdStatus("完整观看完成：翻倍奖励 mock 已发放");
-    }, rewardedRoot, 145, PORTRAIT_BUTTON_HEIGHT, 13);
+    }, rewardedRoot, 145, PORTRAIT_BUTTON_HEIGHT, 13, "accent");
     this.createButton("DoubleRewardButton", "失败兜底", 100, -24, () => {
       this.setAdStatus("广告失败：不分享，稍后再试");
-    }, rewardedRoot, 145, PORTRAIT_BUTTON_HEIGHT, 13);
+    }, rewardedRoot, 145, PORTRAIT_BUTTON_HEIGHT, 13, "ghost");
 
     this.mvpFeatureUiCreated = true;
     this.configureMvpFeatureEntries();
@@ -722,19 +845,17 @@ export class AppBootstrap extends Component {
     width = 640,
     height = 64,
   ): Label {
-    const labelNode = new Node(name);
-    labelNode.parent = parent;
-    labelNode.setPosition(new Vec3(x, y, 0));
-    labelNode.addComponent(UITransform).setContentSize(width, height);
-
-    const label = labelNode.addComponent(Label);
-    label.string = value;
-    label.fontSize = fontSize;
-    label.lineHeight = fontSize + 6;
-    label.horizontalAlign = Label.HorizontalAlign.CENTER;
-    label.verticalAlign = Label.VerticalAlign.CENTER;
-
-    return label;
+    return createGameLabel({
+      name,
+      parent,
+      text: value,
+      x,
+      y,
+      width,
+      height,
+      fontSize,
+      color: "ink",
+    });
   }
 
   private createChildRoot(
@@ -763,19 +884,185 @@ export class AppBootstrap extends Component {
     width = 120,
     height = 32,
     fontSize = 14,
+    variant: "primary" | "secondary" | "accent" | "danger" | "ghost" = "primary",
   ): void {
-    const buttonNode = new Node(name);
-    buttonNode.parent = parent;
-    buttonNode.setPosition(new Vec3(x, y, 0));
-    buttonNode.addComponent(UITransform).setContentSize(width, height);
-    buttonNode.addComponent(Button);
-    buttonNode.on(Button.EventType.CLICK, onClick, this);
+    const binding = createGameButton({
+      name,
+      parent,
+      label: value,
+      x,
+      y,
+      width,
+      height,
+      fontSize,
+      variant,
+      target: this,
+      onClick: () => {
+        playPressFeedback(binding.node);
+        onClick();
+      },
+    });
+  }
 
-    const label = buttonNode.addComponent(Label);
-    label.string = value;
-    label.fontSize = fontSize;
-    label.lineHeight = fontSize + 5;
-    label.horizontalAlign = Label.HorizontalAlign.CENTER;
-    label.verticalAlign = Label.VerticalAlign.CENTER;
+  private ensureSummerFieldBackground(): void {
+    if (this.summerFieldBackgroundCreated) {
+      return;
+    }
+
+    const root = new Node("SummerFieldBackground");
+    root.parent = this.node;
+    root.setSiblingIndex(0);
+    root.addComponent(UITransform).setContentSize(
+      GAME_UI_SAFE_AREA.canvasWidth,
+      GAME_UI_SAFE_AREA.canvasHeight,
+    );
+
+    createGameCard({
+      name: "SummerSky",
+      parent: root,
+      x: 0,
+      y: 210,
+      width: 720,
+      height: 860,
+      fill: "skyTop",
+      stroke: "skyBottom",
+      alpha: 255,
+      radius: 0,
+      lineWidth: 0,
+    });
+    createGameCard({
+      name: "SummerCloudGlow",
+      parent: root,
+      x: -185,
+      y: 310,
+      width: 250,
+      height: 120,
+      fill: "white",
+      stroke: "skyBottom",
+      alpha: 86,
+      radius: 8,
+      lineWidth: 0,
+    });
+    createGameCard({
+      name: "SummerSun",
+      parent: root,
+      x: 246,
+      y: 445,
+      width: 108,
+      height: 108,
+      fill: "sun",
+      stroke: "sunDeep",
+      alpha: 235,
+      strokeAlpha: 110,
+      radius: 54,
+      lineWidth: 2,
+    });
+    createGameCard({
+      name: "SummerLightLeft",
+      parent: root,
+      x: -305,
+      y: 130,
+      width: 26,
+      height: 230,
+      fill: "white",
+      stroke: "white",
+      alpha: 50,
+      radius: 8,
+      lineWidth: 0,
+    });
+    createGameCard({
+      name: "SummerLightRight",
+      parent: root,
+      x: 305,
+      y: 130,
+      width: 26,
+      height: 230,
+      fill: "white",
+      stroke: "white",
+      alpha: 50,
+      radius: 8,
+      lineWidth: 0,
+    });
+    createGameCard({
+      name: "SummerPitch",
+      parent: root,
+      x: 0,
+      y: -385,
+      width: 720,
+      height: 520,
+      fill: "grass",
+      stroke: "grassDark",
+      alpha: 255,
+      radius: 0,
+      lineWidth: 0,
+    });
+    createGameCard({
+      name: "SummerPitchStripeLeft",
+      parent: root,
+      x: -190,
+      y: -385,
+      width: 84,
+      height: 520,
+      fill: "grassLight",
+      stroke: "grassLight",
+      alpha: 70,
+      radius: 0,
+      lineWidth: 0,
+    });
+    createGameCard({
+      name: "SummerPitchStripeRight",
+      parent: root,
+      x: 190,
+      y: -385,
+      width: 84,
+      height: 520,
+      fill: "grassLight",
+      stroke: "grassLight",
+      alpha: 70,
+      radius: 0,
+      lineWidth: 0,
+    });
+    createGameCard({
+      name: "SummerCenterCircle",
+      parent: root,
+      x: 0,
+      y: -360,
+      width: 210,
+      height: 210,
+      fill: "fieldLine",
+      stroke: "fieldLine",
+      alpha: 26,
+      strokeAlpha: 80,
+      radius: 105,
+      lineWidth: 2,
+    });
+    createGameCard({
+      name: "SummerCenterLine",
+      parent: root,
+      x: 0,
+      y: -360,
+      width: 2,
+      height: 330,
+      fill: "fieldLine",
+      stroke: "fieldLine",
+      alpha: 120,
+      radius: 0,
+      lineWidth: 0,
+    });
+    createGameCard({
+      name: "SummerGoalBox",
+      parent: root,
+      x: 0,
+      y: -500,
+      width: 430,
+      height: 130,
+      fill: "fieldLine",
+      stroke: "fieldLine",
+      alpha: 45,
+      radius: GAME_UI_DIMENSIONS.cardRadius,
+      lineWidth: 1,
+    });
+
+    this.summerFieldBackgroundCreated = true;
   }
 }

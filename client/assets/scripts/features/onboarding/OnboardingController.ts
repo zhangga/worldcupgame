@@ -5,8 +5,6 @@ import {
   EditBox,
   Label,
   Node,
-  UITransform,
-  Vec3,
 } from "cc";
 import type { ApiClient } from "../../services/api/ApiClient";
 import type {
@@ -18,6 +16,10 @@ import {
   INITIAL_EQUIPMENT_OPTIONS,
   PLAYER_TEMPLATE_OPTIONS,
   UNIFORM_COLOR_OPTIONS,
+  getEquipmentOption,
+  getHairOption,
+  getPlayerTemplateOption,
+  getUniformColorOption,
 } from "./OnboardingOptions";
 import {
   createInitialOnboardingState,
@@ -33,6 +35,21 @@ import {
   trackPlayerCreated,
   type OnboardingTelemetryTracker,
 } from "./OnboardingTelemetry";
+import {
+  createGameButton,
+  createGameCard,
+  createGameChip,
+  createGameLabel,
+  createPlayerAvatarPlaceholder,
+  paintRoundRect,
+  type GameButtonBinding,
+} from "../../ui/GameUiFactory";
+import {
+  colorFromHex,
+  GAME_UI_DIMENSIONS,
+  GAME_UI_TYPOGRAPHY,
+} from "../../ui/GameUiTheme";
+import { playPressFeedback } from "../../ui/GameUiMotion";
 
 const { ccclass, property } = _decorator;
 
@@ -71,6 +88,20 @@ export class OnboardingController extends Component {
   private primaryActionLabel: Label | null = null;
 
   private primaryActionButton: Button | null = null;
+
+  private templateSelectorLabel: Label | null = null;
+
+  private hairSelectorLabel: Label | null = null;
+
+  private uniformSelectorLabel: Label | null = null;
+
+  private equipmentSelectorLabel: Label | null = null;
+
+  private uniformSwatch: Node | null = null;
+
+  private avatarRoot: Node | null = null;
+
+  private templateBadgeLabel: Label | null = null;
 
   private fallbackUiCreated = false;
 
@@ -239,6 +270,8 @@ export class OnboardingController extends Component {
     if (this.primaryActionButton) {
       this.primaryActionButton.interactable = viewModel.canSubmit;
     }
+
+    this.renderSelectorLabels();
   }
 
   private ensureFallbackUi(): void {
@@ -247,10 +280,10 @@ export class OnboardingController extends Component {
         "OnboardingTitleLabel",
         "",
         0,
-        470,
-        28,
+        542,
+        GAME_UI_TYPOGRAPHY.brand,
         PORTRAIT_SAFE_WIDTH,
-        108,
+        72,
       );
     }
 
@@ -259,10 +292,10 @@ export class OnboardingController extends Component {
         "OnboardingSubtitleLabel",
         "",
         0,
-        345,
-        20,
+        490,
+        GAME_UI_TYPOGRAPHY.body,
         PORTRAIT_SAFE_WIDTH,
-        88,
+        56,
       );
     }
 
@@ -270,11 +303,11 @@ export class OnboardingController extends Component {
       this.summaryLabel = this.createLabel(
         "OnboardingSummaryLabel",
         "",
-        0,
-        150,
-        20,
-        PORTRAIT_SAFE_WIDTH,
-        230,
+        108,
+        228,
+        GAME_UI_TYPOGRAPHY.body,
+        390,
+        190,
       );
     }
 
@@ -283,8 +316,8 @@ export class OnboardingController extends Component {
         "OnboardingErrorLabel",
         "",
         0,
-        -260,
-        18,
+        -390,
+        GAME_UI_TYPOGRAPHY.small,
         PORTRAIT_SAFE_WIDTH,
         72,
       );
@@ -294,12 +327,138 @@ export class OnboardingController extends Component {
       return;
     }
 
-    const primary = this.createButton("CreatePlayerButton", "创建球员", 0, -480, () => {
-      void this.submit();
+    const heroCard = createGameCard({
+      name: "OnboardingHeroCard",
+      parent: this.node,
+      x: 0,
+      y: 205,
+      width: 640,
+      height: 300,
+      fill: "card",
+      stroke: "white",
+      alpha: 238,
+      shadow: true,
     });
+    heroCard.setSiblingIndex(0);
+    this.avatarRoot = createPlayerAvatarPlaceholder({
+      name: "OnboardingPlayerAvatar",
+      parent: this.node,
+      x: -205,
+      y: 215,
+      width: 160,
+      height: 210,
+      uniformColor: getUniformColorOption(this.state.draft.uniformColorId)?.hex,
+    });
+    createGameLabel({
+      name: "OnboardingJerseyNumberLabel",
+      parent: this.avatarRoot,
+      text: "10",
+      x: 0,
+      y: -44,
+      width: 64,
+      height: 34,
+      fontSize: GAME_UI_TYPOGRAPHY.section,
+      color: "white",
+    });
+    this.uniformSwatch = createGameCard({
+      name: "OnboardingUniformSwatch",
+      parent: this.node,
+      x: -205,
+      y: 68,
+      width: 112,
+      height: 34,
+      fill: getUniformColorOption(this.state.draft.uniformColorId)?.hex ?? "#16a34a",
+      stroke: "white",
+      alpha: 245,
+      shadow: true,
+    });
+    this.templateBadgeLabel = createGameChip({
+      name: "OnboardingTemplateBadge",
+      parent: this.node,
+      text: "均衡新星",
+      x: 116,
+      y: 334,
+      width: 190,
+      height: 38,
+      fill: "navy",
+      color: "white",
+    });
+    createGameChip({
+      name: "OnboardingRoleChip",
+      parent: this.node,
+      text: "30 秒开赛",
+      x: 258,
+      y: 334,
+      width: 118,
+      height: 38,
+      fill: "orange",
+      color: "white",
+    });
+    const selectorCard = createGameCard({
+      name: "OnboardingSelectorCard",
+      parent: this.node,
+      x: 0,
+      y: -150,
+      width: 640,
+      height: 370,
+      fill: "cardGreen",
+      stroke: "white",
+      alpha: 228,
+      shadow: true,
+    });
+    selectorCard.setSiblingIndex(0);
+    this.templateSelectorLabel = this.createButton(
+      "SelectTemplateButton",
+      "模板",
+      -160,
+      -30,
+      () => this.selectNextTemplate(),
+      280,
+      54,
+      16,
+      "secondary",
+    ).label;
+    this.hairSelectorLabel = this.createButton(
+      "SelectHairButton",
+      "发型",
+      160,
+      -30,
+      () => this.selectNextHair(),
+      280,
+      54,
+      16,
+      "secondary",
+    ).label;
+    this.uniformSelectorLabel = this.createButton(
+      "SelectUniformColorButton",
+      "队服",
+      -160,
+      -105,
+      () => this.selectNextUniformColor(),
+      280,
+      54,
+      16,
+      "accent",
+    ).label;
+    this.equipmentSelectorLabel = this.createButton(
+      "SelectEquipmentButton",
+      "装备",
+      160,
+      -105,
+      () => this.selectNextEquipment(),
+      280,
+      54,
+      16,
+      "secondary",
+    ).label;
+
+    const primary = this.createButton("CreatePlayerButton", "创建球员", 0, -500, () => {
+      void this.submit();
+    }, PORTRAIT_PRIMARY_BUTTON_WIDTH, PORTRAIT_PRIMARY_BUTTON_HEIGHT, 20, "primary");
     this.primaryActionButton = primary.button;
     this.primaryActionLabel = primary.label;
     this.fallbackUiCreated = true;
+    this.renderSelectorLabels();
   }
 
   private createLabel(
@@ -311,19 +470,17 @@ export class OnboardingController extends Component {
     width: number,
     height = 72,
   ): Label {
-    const labelNode = new Node(name);
-    labelNode.parent = this.node;
-    labelNode.setPosition(new Vec3(x, y, 0));
-    labelNode.addComponent(UITransform).setContentSize(width, height);
-
-    const label = labelNode.addComponent(Label);
-    label.string = value;
-    label.fontSize = fontSize;
-    label.lineHeight = fontSize + 6;
-    label.horizontalAlign = Label.HorizontalAlign.CENTER;
-    label.verticalAlign = Label.VerticalAlign.CENTER;
-
-    return label;
+    return createGameLabel({
+      name,
+      parent: this.node,
+      text: value,
+      x,
+      y,
+      width,
+      height,
+      fontSize,
+      color: "ink",
+    });
   }
 
   private createButton(
@@ -332,27 +489,81 @@ export class OnboardingController extends Component {
     x: number,
     y: number,
     onClick: () => void,
-  ): { button: Button; label: Label } {
-    const buttonNode = new Node(name);
-    buttonNode.parent = this.node;
-    buttonNode.setPosition(new Vec3(x, y, 0));
-    buttonNode
-      .addComponent(UITransform)
-      .setContentSize(PORTRAIT_PRIMARY_BUTTON_WIDTH, PORTRAIT_PRIMARY_BUTTON_HEIGHT);
+    width = PORTRAIT_PRIMARY_BUTTON_WIDTH,
+    height = PORTRAIT_PRIMARY_BUTTON_HEIGHT,
+    fontSize = 22,
+    variant: "primary" | "secondary" | "accent" | "danger" | "ghost" = "primary",
+  ): GameButtonBinding {
+    const binding = createGameButton({
+      name,
+      parent: this.node,
+      label: value,
+      x,
+      y,
+      width,
+      height: Math.max(height, GAME_UI_DIMENSIONS.touchTargetMin),
+      fontSize,
+      variant,
+      target: this,
+      onClick: () => {
+        playPressFeedback(binding.node);
+        onClick();
+      },
+    });
 
-    const button = buttonNode.addComponent(Button);
-    buttonNode.on(Button.EventType.CLICK, onClick, this);
+    return binding;
+  }
 
-    const label = buttonNode.addComponent(Label);
-    label.string = value;
-    label.fontSize = 22;
-    label.lineHeight = 30;
-    label.horizontalAlign = Label.HorizontalAlign.CENTER;
-    label.verticalAlign = Label.VerticalAlign.CENTER;
+  private renderSelectorLabels(): void {
+    const draft = this.state.draft;
+    const template = getPlayerTemplateOption(draft.templateId);
+    const hair = getHairOption(draft.hairId);
+    const uniform = getUniformColorOption(draft.uniformColorId);
+    const equipment = getEquipmentOption(draft.initialEquipmentId);
 
-    return {
-      button,
-      label,
-    };
+    if (this.templateSelectorLabel) {
+      this.templateSelectorLabel.string = `模板 ${template?.label ?? draft.templateId}`;
+    }
+
+    if (this.hairSelectorLabel) {
+      this.hairSelectorLabel.string = `发型 ${hair?.label ?? draft.hairId}`;
+    }
+
+    if (this.uniformSelectorLabel) {
+      this.uniformSelectorLabel.string = `队服 ${uniform?.label ?? draft.uniformColorId}`;
+    }
+
+    if (this.equipmentSelectorLabel) {
+      this.equipmentSelectorLabel.string = `装备 ${equipment?.label ?? draft.initialEquipmentId}`;
+    }
+
+    if (this.uniformSwatch) {
+      paintRoundRect(this.uniformSwatch, {
+        width: 112,
+        height: 34,
+        radius: 8,
+        fill: colorFromHex(uniform?.hex ?? "#16a34a", 245),
+        stroke: colorFromHex("#ffffff", 190),
+        lineWidth: 2,
+        shadow: true,
+      });
+    }
+
+    const avatarBody = this.avatarRoot?.getChildByName(
+      "OnboardingPlayerAvatarBody",
+    );
+
+    if (avatarBody) {
+      paintRoundRect(avatarBody, {
+        width: 77,
+        height: 80,
+        radius: 8,
+        fill: colorFromHex(uniform?.hex ?? "#16a34a"),
+      });
+    }
+
+    if (this.templateBadgeLabel) {
+      this.templateBadgeLabel.string = template?.label ?? draft.templateId;
+    }
   }
 }
