@@ -1,0 +1,279 @@
+{
+  "version": "w3-04-staging-load-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W3-04",
+  "status": "awaiting_staging_load_review",
+  "acceptedReviewVersion": "w3-04-staging-load-review-report-20260519",
+  "expectedReviewPaths": [
+    "ops/release/w3-04-staging-load-review-intake-report.json"
+  ],
+  "profile": {
+    "id": "hot-match-100k",
+    "predictions": 100000,
+    "failures": 370,
+    "claimSample": 256,
+    "acceptanceTarget": "hot_match_100k_predictions",
+    "liveRequired": true
+  },
+  "requiredRequirementIds": [
+    "cloudbase_staging_environment",
+    "unique_indexes_deployed",
+    "transaction_retry_behavior",
+    "duplicate_trigger_idempotency",
+    "partial_failure_retry",
+    "latency_error_budget",
+    "rollback_plan"
+  ],
+  "requiredProductionRequirementIds": [
+    "cloudbase_staging_environment",
+    "unique_indexes_deployed",
+    "transaction_retry_behavior",
+    "duplicate_trigger_idempotency",
+    "partial_failure_retry",
+    "latency_error_budget",
+    "rollback_plan"
+  ],
+  "requiredEvidenceKeys": [
+    "staging_environment_name",
+    "w0_01_live_suite_pass_request_ids",
+    "loadtest_operator",
+    "rollback_owner",
+    "owner_conclusion_cloudbase_staging_environment",
+    "staging_settlements_idempotencyKey_index",
+    "staging_settlements_predictionId_index",
+    "staging_rewards_source_unique_index",
+    "owner_conclusion_unique_indexes_deployed",
+    "staging_transaction_retry_count",
+    "staging_failed_prediction_count",
+    "staging_retry_settled_count",
+    "owner_conclusion_transaction_retry_behavior",
+    "staging_duplicate_trigger_run",
+    "duplicate_trigger_reward_delta_zero",
+    "staging_duplicate_settlement_count",
+    "owner_conclusion_duplicate_trigger_idempotency",
+    "staging_partial_failure_sample",
+    "staging_retry_unsettled_only",
+    "staging_duplicate_reward_count_zero",
+    "owner_conclusion_partial_failure_retry",
+    "staging_p95_duration",
+    "staging_p99_duration",
+    "staging_error_rate",
+    "cloudbase_quota_observation",
+    "owner_conclusion_latency_error_budget",
+    "staging_data_cleanup_owner",
+    "loadtest_flag_rollback_owner",
+    "post_run_health_check",
+    "owner_conclusion_rollback_plan"
+  ],
+  "requirementTargets": [
+    {
+      "targetId": "cloudbase_staging_environment",
+      "type": "staging_load_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "CloudBase staging environment readiness",
+      "owner": "C",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "staging_environment_name",
+        "w0_01_live_suite_pass_request_ids",
+        "loadtest_operator",
+        "rollback_owner",
+        "owner_conclusion_cloudbase_staging_environment"
+      ],
+      "missingEvidence": [
+        "staging_environment_name",
+        "w0_01_live_suite_pass_request_ids",
+        "loadtest_operator",
+        "rollback_owner"
+      ],
+      "outputRefs": [
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w3-04-staging-load-review-intake-contract.json",
+        "ops/release/w3-04-staging-load-review-intake-result.json",
+        "ops/release/w0-01-cloudbase-live-evidence-index.json"
+      ]
+    },
+    {
+      "targetId": "unique_indexes_deployed",
+      "type": "staging_load_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "Settlement and reward unique indexes deployed",
+      "owner": "C",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "staging_settlements_idempotencyKey_index",
+        "staging_settlements_predictionId_index",
+        "staging_rewards_source_unique_index",
+        "owner_conclusion_unique_indexes_deployed"
+      ],
+      "missingEvidence": [
+        "staging_settlements_idempotencyKey_index",
+        "staging_settlements_predictionId_index",
+        "staging_rewards_source_unique_index"
+      ],
+      "outputRefs": [
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w3-04-staging-load-review-intake-contract.json",
+        "ops/release/w3-04-staging-load-review-intake-result.json",
+        "cloudbase/database/m05-indexes.json"
+      ]
+    },
+    {
+      "targetId": "transaction_retry_behavior",
+      "type": "staging_load_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "CloudBase transaction and retry behavior",
+      "owner": "压测负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "staging_transaction_retry_count",
+        "staging_failed_prediction_count",
+        "staging_retry_settled_count",
+        "owner_conclusion_transaction_retry_behavior"
+      ],
+      "missingEvidence": [
+        "staging_transaction_retry_count",
+        "staging_failed_prediction_count",
+        "staging_retry_settled_count"
+      ],
+      "outputRefs": [
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w3-04-staging-load-review-intake-contract.json",
+        "ops/release/w3-04-staging-load-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    },
+    {
+      "targetId": "duplicate_trigger_idempotency",
+      "type": "staging_load_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "Duplicate trigger creates no extra rewards",
+      "owner": "压测负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "staging_duplicate_trigger_run",
+        "duplicate_trigger_reward_delta_zero",
+        "staging_duplicate_settlement_count",
+        "owner_conclusion_duplicate_trigger_idempotency"
+      ],
+      "missingEvidence": [
+        "staging_duplicate_trigger_run",
+        "duplicate_trigger_reward_delta_zero",
+        "staging_duplicate_settlement_count"
+      ],
+      "outputRefs": [
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w3-04-staging-load-review-intake-contract.json",
+        "ops/release/w3-04-staging-load-review-intake-result.json",
+        "docs/architecture/settlement.md"
+      ]
+    },
+    {
+      "targetId": "partial_failure_retry",
+      "type": "staging_load_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "Partial failure can be retried without double rewards",
+      "owner": "压测负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "staging_partial_failure_sample",
+        "staging_retry_unsettled_only",
+        "staging_duplicate_reward_count_zero",
+        "owner_conclusion_partial_failure_retry"
+      ],
+      "missingEvidence": [
+        "staging_partial_failure_sample",
+        "staging_retry_unsettled_only",
+        "staging_duplicate_reward_count_zero"
+      ],
+      "outputRefs": [
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w3-04-staging-load-review-intake-contract.json",
+        "ops/release/w3-04-staging-load-review-intake-result.json",
+        "docs/api/admin-tools.md",
+        "docs/architecture/settlement.md"
+      ]
+    },
+    {
+      "targetId": "latency_error_budget",
+      "type": "staging_load_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "Latency and error budget summary",
+      "owner": "压测负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "staging_p95_duration",
+        "staging_p99_duration",
+        "staging_error_rate",
+        "cloudbase_quota_observation",
+        "owner_conclusion_latency_error_budget"
+      ],
+      "missingEvidence": [
+        "staging_p95_duration",
+        "staging_p99_duration",
+        "staging_error_rate",
+        "cloudbase_quota_observation"
+      ],
+      "outputRefs": [
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w3-04-staging-load-review-intake-contract.json",
+        "ops/release/w3-04-staging-load-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    },
+    {
+      "targetId": "rollback_plan",
+      "type": "staging_load_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "Loadtest rollback and cleanup plan",
+      "owner": "发布负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "staging_data_cleanup_owner",
+        "loadtest_flag_rollback_owner",
+        "post_run_health_check",
+        "owner_conclusion_rollback_plan"
+      ],
+      "missingEvidence": [
+        "staging_data_cleanup_owner",
+        "loadtest_flag_rollback_owner",
+        "post_run_health_check"
+      ],
+      "outputRefs": [
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w3-04-staging-load-review-intake-contract.json",
+        "ops/release/w3-04-staging-load-review-intake-result.json",
+        "ops/release/w4-02-rc-checklist.json"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review must include every W3-04 staging load requirement before gate closure",
+    "each requirement must include all missingEvidence keys plus an owner conclusion before gate closure",
+    "each requirement must include redactionVerified=true before gate closure",
+    "each requirement must include metricSummaryAccepted=true before gate closure",
+    "each requirement must include rollbackVerified=true before gate closure",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values",
+    "review text must not contain raw load evidence, local evidence paths, personal identifiers, credential values, database exports, full console screenshots, or banned compliance terms"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w3-04-staging-load-evidence-index.json",
+    "rawMetricsCommitted": false,
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "evidence id",
+    "staging environment or run id",
+    "sanitized request-id summary",
+    "aggregate metric summary",
+    "rollback or cleanup conclusion",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/w3-04-staging-load-evidence-index.json"
+  ]
+}

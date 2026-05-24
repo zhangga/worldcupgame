@@ -4,6 +4,10 @@ import type {
   RewardDto,
   RewardItemDto,
 } from "../../services/api/ApiTypes";
+import {
+  trackRewardedVideoCompleted,
+  type MonetizationTelemetryTracker,
+} from "./MonetizationTelemetry";
 
 export const REWARDED_VIDEO_DOUBLE_SCENE = "settlement_double_reward";
 
@@ -82,6 +86,7 @@ export interface RewardedVideoDoubleRewardResult {
 export interface RewardedVideoDoubleRewardControllerOptions {
   adApi: RewardedVideoDoubleAdApi;
   videoAd: RewardedVideoAdapter;
+  telemetry?: MonetizationTelemetryTracker;
 }
 
 export class RewardedVideoDoubleRewardController {
@@ -89,9 +94,12 @@ export class RewardedVideoDoubleRewardController {
 
   private readonly videoAd: RewardedVideoAdapter;
 
+  private readonly telemetry: MonetizationTelemetryTracker | undefined;
+
   public constructor(options: RewardedVideoDoubleRewardControllerOptions) {
     this.adApi = options.adApi;
     this.videoAd = options.videoAd;
+    this.telemetry = options.telemetry;
   }
 
   public async requestDoubleReward(
@@ -150,6 +158,16 @@ export class RewardedVideoDoubleRewardController {
         rewardId: reward.id,
       });
     }
+
+    void trackRewardedVideoCompleted(
+      {
+        userId: reward.userId,
+        rewardId: reward.id,
+        adScene: REWARDED_VIDEO_DOUBLE_SCENE,
+        watchStatus: "completed",
+      },
+      this.telemetry,
+    );
 
     const granted = await this.adApi.grantReward({
       rewardId: reward.id,

@@ -55,6 +55,8 @@ export interface GroupRankViewModel {
 }
 
 const GROUP_KEY_PATTERN = /^[A-Za-z0-9_-]{3,64}$/;
+const GROUP_RANK_UNAVAILABLE_MESSAGE =
+  "群榜暂时加载失败，请稍后再试；预测主流程不受影响";
 
 export function resolveGroupKey(sourceGroupKey?: string): {
   sourceGroupKey: string;
@@ -132,6 +134,13 @@ export function toGroupRankViewModel(
     rows,
     updatedAtText: response.updatedAt ? formatDateTime(response.updatedAt) : "",
   };
+}
+
+export function formatGroupRankFailureMessage(_response?: {
+  errorCode?: string;
+  message?: string;
+}): string {
+  return GROUP_RANK_UNAVAILABLE_MESSAGE;
 }
 
 function normalizeGroupKey(sourceGroupKey?: string): string {

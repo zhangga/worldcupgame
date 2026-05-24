@@ -1,0 +1,4036 @@
+{
+  "version": "w4-02-owner-review-template-pack-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W4-02",
+  "status": "awaiting_redacted_owner_review_reports",
+  "policy": {
+    "templateOnly": true,
+    "rawEvidenceCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "skeletonsMustFailIntakeValidation": true,
+    "redactedReviewOnly": true
+  },
+  "summary": {
+    "validateCommandCount": 12,
+    "uniqueReportPathCount": 12,
+    "templateCount": 12,
+    "ownerCount": 8,
+    "itemCount": 14,
+    "skeletonBlockedTemplateCount": 12,
+    "privateInputTemplateCount": 2,
+    "privateInputReportPaths": [
+      "ops/release/w4-02-release-owner-downgrade-intake-report.json",
+      "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json"
+    ]
+  },
+  "templates": [
+    {
+      "reportPath": "ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+      "outputPath": "ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+      "outputPaths": [
+        "ops/release/w0-01-live-smoke-report-intake-result.<env>.json"
+      ],
+      "contractPath": "ops/release/w0-01-live-smoke-report-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w0-01-live-smoke-report-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json"
+      ],
+      "owners": [
+        "C"
+      ],
+      "itemIds": [
+        "cloudbase_live_smoke"
+      ],
+      "requiredForProductionItemIds": [
+        "cloudbase_live_smoke"
+      ],
+      "sourceTypes": [
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w0-01-cloudbase-live-smoke-report-20260518",
+      "requiredIds": [],
+      "requiredEvidenceKeys": [],
+      "skeleton": {
+        "version": "w0-01-cloudbase-live-smoke-report-20260518",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "ok": "<true|false>",
+        "redactedEnv": {
+          "TCB_ENV": "<redacted TCB_ENV for <env>>"
+        },
+        "missingEnv": [],
+        "indexManifest": {
+          "status": "<ready|blocked>"
+        },
+        "commandPlan": [
+          {
+            "id": "W0-01:index-manifest",
+            "category": "index_manifest"
+          },
+          {
+            "id": "W0-01:m05-live-smoke",
+            "category": "live_smoke"
+          },
+          {
+            "id": "W0-01:m06-live-idempotency",
+            "category": "live_idempotency"
+          }
+        ],
+        "commandResults": [
+          {
+            "id": "W0-01:index-manifest",
+            "category": "index_manifest",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          },
+          {
+            "id": "W0-01:m05-live-smoke",
+            "category": "live_smoke",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          },
+          {
+            "id": "W0-01:m06-live-idempotency",
+            "category": "live_idempotency",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          }
+        ],
+        "failedCommands": [],
+        "verification": {
+          "requiredEnvironments": [
+            "TCB_ENV"
+          ],
+          "commandIds": [
+            "W0-01:index-manifest",
+            "W0-01:m05-live-smoke",
+            "W0-01:m06-live-idempotency"
+          ],
+          "liveCommandIds": [
+            "W0-01:m05-live-smoke",
+            "W0-01:m06-live-idempotency"
+          ],
+          "failedCommandIds": [],
+          "liveSmokeComplete": "<true|false>"
+        }
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-01-live-smoke-report-intake-contract.json",
+        "expectedStatus": "blocked_missing_live_smoke_report",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/w0-01-cloudbase-live-review-intake-report.json",
+      "outputPath": "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+      "outputPaths": [
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json"
+      ],
+      "contractPath": "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w0-01-cloudbase-live-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json"
+      ],
+      "owners": [
+        "C"
+      ],
+      "itemIds": [
+        "cloudbase_live_smoke"
+      ],
+      "requiredForProductionItemIds": [
+        "cloudbase_live_smoke"
+      ],
+      "sourceTypes": [
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w0-01-cloudbase-live-review-report-20260519",
+      "requiredIds": [
+        "index_manifest_deployment",
+        "cloudbase_core_smoke",
+        "idempotency_transactions",
+        "remote_configs_live",
+        "admin_settlement_ops_live",
+        "auth_group_session_live",
+        "poster_ad_leaderboard_live",
+        "rollback_and_cleanup"
+      ],
+      "requiredEvidenceKeys": [
+        "dev_index_deployment_confirmation",
+        "staging_index_deployment_confirmation",
+        "unique_index_conflict_review",
+        "owner_conclusion_index_manifest_deployment",
+        "dev_m05_live_request_ids",
+        "staging_m05_live_request_ids",
+        "cloudbase_collection_permission_confirmation",
+        "smoke_data_cleanup_confirmation",
+        "owner_conclusion_cloudbase_core_smoke",
+        "dev_m06_live_result",
+        "staging_m06_live_result",
+        "staging_duplicate_trigger_idempotency",
+        "transaction_retry_observation",
+        "owner_conclusion_idempotency_transactions",
+        "remoteConfigs_live_read_request_ids",
+        "remoteConfigs_live_write_or_import_confirmation",
+        "payment_pass_shop_forced_off_live",
+        "remote_disable_switch_smoke",
+        "owner_conclusion_remote_configs_live",
+        "adminAuditLogs_live_request_id",
+        "needs_review_live_match_id",
+        "retrySettlement_live_request_id",
+        "adminCompensationRecords_live_request_id",
+        "owner_conclusion_admin_settlement_ops_live",
+        "auth_login_live_request_id",
+        "wechatSessions_live_write_confirmation",
+        "group_decrypt_live_request_id",
+        "wdt_or_real_device_group_reentry",
+        "owner_conclusion_auth_group_session_live",
+        "posterMetas_live_write_request_id",
+        "adRewardGrants_live_request_id_or_disabled_signoff",
+        "leaderboard_live_recalculate_request_id",
+        "remote_disable_switch_result",
+        "owner_conclusion_poster_ad_leaderboard_live",
+        "rollback_owner_signoff",
+        "failed_command_triage_template_if_needed",
+        "release_owner_no_go_confirmation",
+        "owner_conclusion_rollback_and_cleanup"
+      ],
+      "skeleton": {
+        "version": "w0-01-cloudbase-live-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "rawPayloadCommitted": false,
+        "flows": [
+          {
+            "flowId": "index_manifest_deployment",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "dev_index_deployment_confirmation",
+                "evidenceId": "<redacted evidence id for dev_index_deployment_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_index_deployment_confirmation",
+                "evidenceId": "<redacted evidence id for staging_index_deployment_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "unique_index_conflict_review",
+                "evidenceId": "<redacted evidence id for unique_index_conflict_review>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_index_manifest_deployment",
+                "evidenceId": "<redacted evidence id for owner_conclusion_index_manifest_deployment>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "cloudbase_core_smoke",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "dev_m05_live_request_ids",
+                "evidenceId": "<redacted evidence id for dev_m05_live_request_ids>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_m05_live_request_ids",
+                "evidenceId": "<redacted evidence id for staging_m05_live_request_ids>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "cloudbase_collection_permission_confirmation",
+                "evidenceId": "<redacted evidence id for cloudbase_collection_permission_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "smoke_data_cleanup_confirmation",
+                "evidenceId": "<redacted evidence id for smoke_data_cleanup_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_cloudbase_core_smoke",
+                "evidenceId": "<redacted evidence id for owner_conclusion_cloudbase_core_smoke>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "idempotency_transactions",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "dev_m06_live_result",
+                "evidenceId": "<redacted evidence id for dev_m06_live_result>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_m06_live_result",
+                "evidenceId": "<redacted evidence id for staging_m06_live_result>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_duplicate_trigger_idempotency",
+                "evidenceId": "<redacted evidence id for staging_duplicate_trigger_idempotency>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "transaction_retry_observation",
+                "evidenceId": "<redacted evidence id for transaction_retry_observation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_idempotency_transactions",
+                "evidenceId": "<redacted evidence id for owner_conclusion_idempotency_transactions>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "remote_configs_live",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "remoteConfigs_live_read_request_ids",
+                "evidenceId": "<redacted evidence id for remoteConfigs_live_read_request_ids>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "remoteConfigs_live_write_or_import_confirmation",
+                "evidenceId": "<redacted evidence id for remoteConfigs_live_write_or_import_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "payment_pass_shop_forced_off_live",
+                "evidenceId": "<redacted evidence id for payment_pass_shop_forced_off_live>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "remote_disable_switch_smoke",
+                "evidenceId": "<redacted evidence id for remote_disable_switch_smoke>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_remote_configs_live",
+                "evidenceId": "<redacted evidence id for owner_conclusion_remote_configs_live>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "admin_settlement_ops_live",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "adminAuditLogs_live_request_id",
+                "evidenceId": "<redacted evidence id for adminAuditLogs_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "needs_review_live_match_id",
+                "evidenceId": "<redacted evidence id for needs_review_live_match_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "retrySettlement_live_request_id",
+                "evidenceId": "<redacted evidence id for retrySettlement_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "adminCompensationRecords_live_request_id",
+                "evidenceId": "<redacted evidence id for adminCompensationRecords_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_admin_settlement_ops_live",
+                "evidenceId": "<redacted evidence id for owner_conclusion_admin_settlement_ops_live>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "auth_group_session_live",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "auth_login_live_request_id",
+                "evidenceId": "<redacted evidence id for auth_login_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wechatSessions_live_write_confirmation",
+                "evidenceId": "<redacted evidence id for wechatSessions_live_write_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "group_decrypt_live_request_id",
+                "evidenceId": "<redacted evidence id for group_decrypt_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_or_real_device_group_reentry",
+                "evidenceId": "<redacted evidence id for wdt_or_real_device_group_reentry>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_auth_group_session_live",
+                "evidenceId": "<redacted evidence id for owner_conclusion_auth_group_session_live>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "poster_ad_leaderboard_live",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "posterMetas_live_write_request_id",
+                "evidenceId": "<redacted evidence id for posterMetas_live_write_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "adRewardGrants_live_request_id_or_disabled_signoff",
+                "evidenceId": "<redacted evidence id for adRewardGrants_live_request_id_or_disabled_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "leaderboard_live_recalculate_request_id",
+                "evidenceId": "<redacted evidence id for leaderboard_live_recalculate_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "remote_disable_switch_result",
+                "evidenceId": "<redacted evidence id for remote_disable_switch_result>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_poster_ad_leaderboard_live",
+                "evidenceId": "<redacted evidence id for owner_conclusion_poster_ad_leaderboard_live>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "rollback_and_cleanup",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "rollback_owner_signoff",
+                "evidenceId": "<redacted evidence id for rollback_owner_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "smoke_data_cleanup_confirmation",
+                "evidenceId": "<redacted evidence id for smoke_data_cleanup_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "failed_command_triage_template_if_needed",
+                "evidenceId": "<redacted evidence id for failed_command_triage_template_if_needed>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "release_owner_no_go_confirmation",
+                "evidenceId": "<redacted evidence id for release_owner_no_go_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_rollback_and_cleanup",
+                "evidenceId": "<redacted evidence id for owner_conclusion_rollback_and_cleanup>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/w4-02-release-owner-downgrade-intake-report.json",
+      "outputPath": "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+      "outputPaths": [
+        "ops/release/w4-02-release-owner-downgrade-intake-result.json"
+      ],
+      "contractPath": "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w4-02-release-owner-downgrade-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json"
+      ],
+      "owners": [
+        "C",
+        "D",
+        "E",
+        "观测负责人",
+        "压测负责人",
+        "社交传播负责人"
+      ],
+      "itemIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "cocos_wdt_manual",
+        "ux_game_feel_review",
+        "cocos_wdt_rc_flow",
+        "telemetry_live",
+        "staging_load_test",
+        "poster_share",
+        "poster_save_share",
+        "group_code2session_decrypt"
+      ],
+      "requiredForProductionItemIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "cocos_wdt_manual",
+        "ux_game_feel_review",
+        "cocos_wdt_rc_flow",
+        "telemetry_live",
+        "staging_load_test",
+        "poster_share",
+        "poster_save_share",
+        "group_code2session_decrypt"
+      ],
+      "sourceTypes": [
+        "rc_gate",
+        "platform_flow"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w4-02-release-owner-downgrade-report-20260520",
+      "requiredIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "cocos_wdt_manual",
+        "ux_game_feel_review",
+        "telemetry_live",
+        "staging_load_test",
+        "poster_share",
+        "cocos_wdt_rc_flow",
+        "poster_save_share",
+        "group_code2session_decrypt",
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-index.json"
+      ],
+      "requiredEvidenceKeys": [],
+      "skeleton": {
+        "version": "w4-02-release-owner-downgrade-report-20260520",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "releaseOwner": "<redacted release owner>",
+        "targetDowngrades": [
+          {
+            "targetId": "cloudbase_live_smoke",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "data_source_live_sample",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "cocos_wdt_manual",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ux_game_feel_review",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "telemetry_live",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "staging_load_test",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "poster_share",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "cocos_wdt_rc_flow",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "poster_save_share",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "group_code2session_decrypt",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w0-02-data-source-live-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w1-core-flow-gui-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/ux-game-feel-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w3-02-telemetry-live-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w3-04-staging-load-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w4-02-platform-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_downgrade_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard.",
+        "M17 mapping review uses a private source outside the repository; record only redacted evidence ids and owner conclusions."
+      ],
+      "requiresPrivateInput": true,
+      "privateInputBoundary": {
+        "requiredSource": "private M17 mapping source outside the repository",
+        "allowedRecordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "risk status",
+          "linked gate id",
+          "gate status"
+        ],
+        "doNotRecord": [
+          "phone number",
+          "private mapping table"
+        ]
+      }
+    },
+    {
+      "reportPath": "ops/data-source/w0-02-live-sample-report.json",
+      "outputPath": "ops/data-source/w0-02-live-sample-report-intake-result.json",
+      "outputPaths": [
+        "ops/data-source/w0-02-live-sample-report-intake-result.json"
+      ],
+      "contractPath": "ops/release/w0-02-live-sample-report-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w0-02-live-sample-report-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json"
+      ],
+      "owners": [
+        "D"
+      ],
+      "itemIds": [
+        "data_source_live_sample"
+      ],
+      "requiredForProductionItemIds": [
+        "data_source_live_sample"
+      ],
+      "sourceTypes": [
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w0-02-live-sample-report-20260518",
+      "requiredIds": [],
+      "requiredEvidenceKeys": [],
+      "skeleton": {
+        "version": "w0-02-live-sample-report-20260518",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "ok": "<true|false>",
+        "missingEnv": [],
+        "availableProviders": [],
+        "missingProviders": [
+          "api_football",
+          "football_data_org"
+        ],
+        "requiredFieldCoverage": {
+          "requiredFields": [
+            "kickoffAt",
+            "lockAt",
+            "status",
+            "stage",
+            "score",
+            "clean_sheet",
+            "red_card",
+            "late_goal",
+            "needs_review"
+          ],
+          "fields": {
+            "kickoffAt": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "lockAt": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "status": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "stage": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "score": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "clean_sheet": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "red_card": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "late_goal": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "needs_review": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            }
+          },
+          "missingFields": [
+            "kickoffAt",
+            "lockAt",
+            "status",
+            "stage",
+            "score",
+            "clean_sheet",
+            "red_card",
+            "late_goal",
+            "needs_review"
+          ]
+        },
+        "providers": [
+          {
+            "ok": "<true|false>",
+            "provider": "api_football",
+            "statusCode": "<redacted status code>",
+            "request": {
+              "url": "<redacted provider request url>",
+              "headers": "<redacted provider request headers>"
+            },
+            "sampleCount": "<number>",
+            "mappedCount": "<number>",
+            "failedCount": "<number>",
+            "needsReviewCount": "<number>",
+            "fieldCoverage": {
+              "requiredFields": [
+                "kickoffAt",
+                "lockAt",
+                "status",
+                "stage",
+                "score",
+                "clean_sheet",
+                "red_card",
+                "late_goal",
+                "needs_review"
+              ],
+              "fields": {
+                "kickoffAt": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "lockAt": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "status": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "stage": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "score": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "clean_sheet": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "red_card": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "late_goal": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "needs_review": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                }
+              },
+              "missingFields": [
+                "kickoffAt",
+                "lockAt",
+                "status",
+                "stage",
+                "score",
+                "clean_sheet",
+                "red_card",
+                "late_goal",
+                "needs_review"
+              ]
+            },
+            "manualReviewReasons": [],
+            "samples": [
+              {
+                "id": "<redacted api_football sample id>",
+                "status": "<mapped status>",
+                "stage": "<redacted stage>",
+                "kickoffAt": "<ISO-8601 kickoff>",
+                "lockAt": "<ISO-8601 lock>",
+                "hasScore": "<true|false>",
+                "score": "<redacted score summary>",
+                "specialEventTypes": [],
+                "needsManualReview": "<true|false>",
+                "manualReviewReason": "<redacted manual review reason>",
+                "source": {
+                  "provider": "api_football",
+                  "sourceName": "api_football",
+                  "sourceMatchId": "<redacted source match id>",
+                  "rawStatus": "<redacted raw status>",
+                  "hasEvents": "<true|false>"
+                }
+              }
+            ]
+          },
+          {
+            "ok": "<true|false>",
+            "provider": "football_data_org",
+            "statusCode": "<redacted status code>",
+            "request": {
+              "url": "<redacted provider request url>",
+              "headers": "<redacted provider request headers>"
+            },
+            "sampleCount": "<number>",
+            "mappedCount": "<number>",
+            "failedCount": "<number>",
+            "needsReviewCount": "<number>",
+            "fieldCoverage": {
+              "requiredFields": [
+                "kickoffAt",
+                "lockAt",
+                "status",
+                "stage",
+                "score",
+                "clean_sheet",
+                "red_card",
+                "late_goal",
+                "needs_review"
+              ],
+              "fields": {
+                "kickoffAt": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "lockAt": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "status": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "stage": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "score": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "clean_sheet": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "red_card": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "late_goal": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "needs_review": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                }
+              },
+              "missingFields": [
+                "kickoffAt",
+                "lockAt",
+                "status",
+                "stage",
+                "score",
+                "clean_sheet",
+                "red_card",
+                "late_goal",
+                "needs_review"
+              ]
+            },
+            "manualReviewReasons": [],
+            "samples": [
+              {
+                "id": "<redacted football_data_org sample id>",
+                "status": "<mapped status>",
+                "stage": "<redacted stage>",
+                "kickoffAt": "<ISO-8601 kickoff>",
+                "lockAt": "<ISO-8601 lock>",
+                "hasScore": "<true|false>",
+                "score": "<redacted score summary>",
+                "specialEventTypes": [],
+                "needsManualReview": "<true|false>",
+                "manualReviewReason": "<redacted manual review reason>",
+                "source": {
+                  "provider": "football_data_org",
+                  "sourceName": "football_data_org",
+                  "sourceMatchId": "<redacted source match id>",
+                  "rawStatus": "<redacted raw status>",
+                  "hasEvents": "<true|false>"
+                }
+              }
+            ]
+          }
+        ],
+        "verification": {
+          "requiredProviders": [
+            "api_football",
+            "football_data_org"
+          ],
+          "sampledProviders": [],
+          "missingProviders": [
+            "api_football",
+            "football_data_org"
+          ],
+          "requiredFields": [
+            "kickoffAt",
+            "lockAt",
+            "status",
+            "stage",
+            "score",
+            "clean_sheet",
+            "red_card",
+            "late_goal",
+            "needs_review"
+          ],
+          "missingFields": [
+            "kickoffAt",
+            "lockAt",
+            "status",
+            "stage",
+            "score",
+            "clean_sheet",
+            "red_card",
+            "late_goal",
+            "needs_review"
+          ],
+          "liveSampleComplete": "<true|false>"
+        }
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-02-live-sample-report-intake-contract.json",
+        "expectedStatus": "blocked_missing_live_sample_report",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/w0-02-data-source-live-review-intake-report.json",
+      "outputPath": "ops/release/w0-02-data-source-live-review-intake-result.json",
+      "outputPaths": [
+        "ops/release/w0-02-data-source-live-review-intake-result.json"
+      ],
+      "contractPath": "ops/release/w0-02-data-source-live-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w0-02-data-source-live-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json"
+      ],
+      "owners": [
+        "D"
+      ],
+      "itemIds": [
+        "data_source_live_sample"
+      ],
+      "requiredForProductionItemIds": [
+        "data_source_live_sample"
+      ],
+      "sourceTypes": [
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w0-02-data-source-live-review-report-20260519",
+      "requiredIds": [
+        "credential_readiness",
+        "api_football_fixture_sample",
+        "football_data_backup_sample",
+        "cross_source_field_coverage",
+        "manual_review_degradation",
+        "quota_and_rate_limit_plan",
+        "sanitized_report_storage"
+      ],
+      "requiredEvidenceKeys": [
+        "primary_provider_credential_available",
+        "backup_provider_credential_available",
+        "runner_account_owner_signoff",
+        "owner_conclusion_credential_readiness",
+        "api_football_live_sample_report",
+        "api_football_provider_status_summary",
+        "api_football_coverage_flag_confirmation",
+        "owner_conclusion_api_football_fixture_sample",
+        "football_data_live_sample_report",
+        "football_data_provider_status_summary",
+        "football_data_delay_or_plan_confirmation",
+        "owner_conclusion_football_data_backup_sample",
+        "required_field_coverage_live_summary",
+        "score_status_live_coverage",
+        "special_event_live_coverage_or_feature_flag",
+        "stage_mapping_live_confirmation",
+        "owner_conclusion_cross_source_field_coverage",
+        "needs_review_live_sample_or_signoff",
+        "source_conflict_live_or_fixture_replay_evidence",
+        "manual_result_owner_confirmation",
+        "owner_conclusion_manual_review_degradation",
+        "current_provider_plan_owner_confirmation",
+        "quota_header_live_summary",
+        "rate_limit_backoff_owner_confirmation",
+        "owner_conclusion_quota_and_rate_limit_plan",
+        "sanitized_report_output_path",
+        "verification_live_sample_complete_or_owner_fallback",
+        "raw_payload_external_storage_confirmation",
+        "owner_conclusion_sanitized_report_storage"
+      ],
+      "skeleton": {
+        "version": "w0-02-data-source-live-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "rawPayloadCommitted": false,
+        "sampledProviders": [],
+        "missingProviders": [
+          "api_football",
+          "football_data_org"
+        ],
+        "requiredFields": [],
+        "missingFields": [
+          "kickoffAt",
+          "lockAt",
+          "status",
+          "stage",
+          "score",
+          "clean_sheet",
+          "red_card",
+          "late_goal",
+          "needs_review"
+        ],
+        "flows": [
+          {
+            "flowId": "credential_readiness",
+            "requiredProviders": [
+              "api_football",
+              "football_data_org"
+            ],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "primary_provider_credential_available",
+                "evidenceId": "<redacted evidence id for primary_provider_credential_available>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "backup_provider_credential_available",
+                "evidenceId": "<redacted evidence id for backup_provider_credential_available>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "runner_account_owner_signoff",
+                "evidenceId": "<redacted evidence id for runner_account_owner_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_credential_readiness",
+                "evidenceId": "<redacted evidence id for owner_conclusion_credential_readiness>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "api_football_fixture_sample",
+            "requiredProviders": [
+              "api_football"
+            ],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "api_football_live_sample_report",
+                "evidenceId": "<redacted evidence id for api_football_live_sample_report>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "api_football_provider_status_summary",
+                "evidenceId": "<redacted evidence id for api_football_provider_status_summary>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "api_football_coverage_flag_confirmation",
+                "evidenceId": "<redacted evidence id for api_football_coverage_flag_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_api_football_fixture_sample",
+                "evidenceId": "<redacted evidence id for owner_conclusion_api_football_fixture_sample>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "football_data_backup_sample",
+            "requiredProviders": [
+              "football_data_org"
+            ],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "football_data_live_sample_report",
+                "evidenceId": "<redacted evidence id for football_data_live_sample_report>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "football_data_provider_status_summary",
+                "evidenceId": "<redacted evidence id for football_data_provider_status_summary>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "football_data_delay_or_plan_confirmation",
+                "evidenceId": "<redacted evidence id for football_data_delay_or_plan_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_football_data_backup_sample",
+                "evidenceId": "<redacted evidence id for owner_conclusion_football_data_backup_sample>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "cross_source_field_coverage",
+            "requiredProviders": [
+              "api_football",
+              "football_data_org"
+            ],
+            "requiredFields": [
+              "kickoffAt",
+              "lockAt",
+              "status",
+              "stage",
+              "score",
+              "clean_sheet",
+              "red_card",
+              "late_goal",
+              "needs_review"
+            ],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "required_field_coverage_live_summary",
+                "evidenceId": "<redacted evidence id for required_field_coverage_live_summary>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "score_status_live_coverage",
+                "evidenceId": "<redacted evidence id for score_status_live_coverage>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "special_event_live_coverage_or_feature_flag",
+                "evidenceId": "<redacted evidence id for special_event_live_coverage_or_feature_flag>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "stage_mapping_live_confirmation",
+                "evidenceId": "<redacted evidence id for stage_mapping_live_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_cross_source_field_coverage",
+                "evidenceId": "<redacted evidence id for owner_conclusion_cross_source_field_coverage>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "manual_review_degradation",
+            "requiredProviders": [],
+            "requiredFields": [
+              "needs_review"
+            ],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "needs_review_live_sample_or_signoff",
+                "evidenceId": "<redacted evidence id for needs_review_live_sample_or_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "source_conflict_live_or_fixture_replay_evidence",
+                "evidenceId": "<redacted evidence id for source_conflict_live_or_fixture_replay_evidence>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "manual_result_owner_confirmation",
+                "evidenceId": "<redacted evidence id for manual_result_owner_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_manual_review_degradation",
+                "evidenceId": "<redacted evidence id for owner_conclusion_manual_review_degradation>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "quota_and_rate_limit_plan",
+            "requiredProviders": [],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "current_provider_plan_owner_confirmation",
+                "evidenceId": "<redacted evidence id for current_provider_plan_owner_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "quota_header_live_summary",
+                "evidenceId": "<redacted evidence id for quota_header_live_summary>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "rate_limit_backoff_owner_confirmation",
+                "evidenceId": "<redacted evidence id for rate_limit_backoff_owner_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_quota_and_rate_limit_plan",
+                "evidenceId": "<redacted evidence id for owner_conclusion_quota_and_rate_limit_plan>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "sanitized_report_storage",
+            "requiredProviders": [],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "sanitized_report_output_path",
+                "evidenceId": "<redacted evidence id for sanitized_report_output_path>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "verification_live_sample_complete_or_owner_fallback",
+                "evidenceId": "<redacted evidence id for verification_live_sample_complete_or_owner_fallback>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "raw_payload_external_storage_confirmation",
+                "evidenceId": "<redacted evidence id for raw_payload_external_storage_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_sanitized_report_storage",
+                "evidenceId": "<redacted evidence id for owner_conclusion_sanitized_report_storage>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/w1-core-flow-review-intake-report.json",
+      "outputPath": "ops/release/w1-core-flow-review-intake-result.json",
+      "outputPaths": [
+        "ops/release/w1-core-flow-review-intake-result.json"
+      ],
+      "contractPath": "ops/release/w1-core-flow-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w1-core-flow-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json"
+      ],
+      "owners": [
+        "E"
+      ],
+      "itemIds": [
+        "cocos_wdt_manual"
+      ],
+      "requiredForProductionItemIds": [
+        "cocos_wdt_manual"
+      ],
+      "sourceTypes": [
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w1-core-flow-manual-review-report-20260519",
+      "requiredIds": [
+        "onboarding_first_session",
+        "match_center_scan",
+        "match_detail_prediction_states",
+        "settlement_claim_reveal",
+        "growth_upgrade_flow",
+        "post_match_share_band"
+      ],
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_onboarding_first_session",
+        "fresh_wdt_720x1280_onboarding_first_session",
+        "owner_conclusion_onboarding_first_session",
+        "fresh_cocos_720x1280_match_center_scan",
+        "fresh_wdt_720x1280_match_center_scan",
+        "owner_conclusion_match_center_scan",
+        "fresh_cocos_720x1280_match_detail_prediction_states",
+        "fresh_wdt_720x1280_match_detail_prediction_states",
+        "owner_conclusion_match_detail_prediction_states",
+        "fresh_cocos_720x1280_settlement_claim_reveal",
+        "fresh_wdt_720x1280_settlement_claim_reveal",
+        "owner_conclusion_settlement_claim_reveal",
+        "fresh_cocos_720x1280_growth_upgrade_flow",
+        "fresh_wdt_720x1280_growth_upgrade_flow",
+        "owner_conclusion_growth_upgrade_flow",
+        "fresh_cocos_720x1280_post_match_share_band",
+        "fresh_wdt_720x1280_post_match_share_band",
+        "owner_conclusion_post_match_share_band"
+      ],
+      "skeleton": {
+        "version": "w1-core-flow-manual-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "orientation": "portrait",
+        "viewport": "720x1280",
+        "rawMediaCommitted": false,
+        "surfaces": [
+          {
+            "surfaceId": "onboarding_first_session",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_onboarding_first_session",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_onboarding_first_session>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_onboarding_first_session",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_onboarding_first_session>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_onboarding_first_session",
+                "evidenceId": "<redacted evidence id for owner_conclusion_onboarding_first_session>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "match_center_scan",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_match_center_scan",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_match_center_scan>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_match_center_scan",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_match_center_scan>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_match_center_scan",
+                "evidenceId": "<redacted evidence id for owner_conclusion_match_center_scan>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "match_detail_prediction_states",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_match_detail_prediction_states",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_match_detail_prediction_states>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_match_detail_prediction_states",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_match_detail_prediction_states>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_match_detail_prediction_states",
+                "evidenceId": "<redacted evidence id for owner_conclusion_match_detail_prediction_states>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "settlement_claim_reveal",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_settlement_claim_reveal",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_settlement_claim_reveal>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_settlement_claim_reveal",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_settlement_claim_reveal>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_settlement_claim_reveal",
+                "evidenceId": "<redacted evidence id for owner_conclusion_settlement_claim_reveal>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "growth_upgrade_flow",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_growth_upgrade_flow",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_growth_upgrade_flow>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_growth_upgrade_flow",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_growth_upgrade_flow>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_growth_upgrade_flow",
+                "evidenceId": "<redacted evidence id for owner_conclusion_growth_upgrade_flow>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "post_match_share_band",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_post_match_share_band",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_post_match_share_band>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_post_match_share_band",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_post_match_share_band>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_post_match_share_band",
+                "evidenceId": "<redacted evidence id for owner_conclusion_post_match_share_band>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w1-core-flow-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/ux-game-feel-review-intake-report.json",
+      "outputPath": "ops/release/ux-game-feel-review-intake-result.json",
+      "outputPaths": [
+        "ops/release/ux-game-feel-review-intake-result.json"
+      ],
+      "contractPath": "ops/release/ux-game-feel-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/ux-game-feel-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json"
+      ],
+      "owners": [
+        "E"
+      ],
+      "itemIds": [
+        "ux_game_feel_review"
+      ],
+      "requiredForProductionItemIds": [
+        "ux_game_feel_review"
+      ],
+      "sourceTypes": [
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "ux-game-feel-manual-review-report-20260519",
+      "requiredIds": [],
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_player_home_game_feel",
+        "fresh_wdt_720x1280_player_home_game_feel",
+        "ux_owner_signoff",
+        "cocos_information_json_release_owner_confirmation"
+      ],
+      "skeleton": {
+        "version": "ux-game-feel-manual-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "surfaceId": "player_home_game_feel",
+        "orientation": "portrait",
+        "viewport": "720x1280",
+        "evidenceRefs": [
+          {
+            "evidenceKey": "fresh_cocos_720x1280_player_home_game_feel",
+            "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_player_home_game_feel>",
+            "sourceType": "cocos_preview",
+            "summary": "<redacted summary>",
+            "viewport": "<720x1280>",
+            "result": "<accepted>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false,
+            "ref": "<external-private evidence id or redacted index ref>"
+          },
+          {
+            "evidenceKey": "fresh_wdt_720x1280_player_home_game_feel",
+            "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_player_home_game_feel>",
+            "sourceType": "wdt",
+            "summary": "<redacted summary>",
+            "viewport": "<720x1280>",
+            "result": "<accepted>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false,
+            "ref": "<external-private evidence id or redacted index ref>"
+          },
+          {
+            "evidenceKey": "ux_owner_signoff",
+            "evidenceId": "<redacted evidence id for ux_owner_signoff>",
+            "sourceType": "owner_signoff",
+            "summary": "<redacted summary>",
+            "result": "<accepted>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false,
+            "ref": "<external-private evidence id or redacted index ref>"
+          },
+          {
+            "evidenceKey": "cocos_information_json_release_owner_confirmation",
+            "evidenceId": "<redacted evidence id for cocos_information_json_release_owner_confirmation>",
+            "sourceType": "owner_signoff",
+            "summary": "<redacted summary>",
+            "viewport": "<720x1280>",
+            "result": "<accepted>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false,
+            "ref": "<external-private evidence id or redacted index ref>"
+          }
+        ],
+        "visualChecks": {
+          "playerHomeVisible": "<true|false>",
+          "promotionMomentVisible": "<true|false>",
+          "attributeUpgradeFeedbackVisible": "<true|false>",
+          "noOverlap": "<true|false>",
+          "tapTargetsUsable": "<true|false>",
+          "productionCopyOnly": "<true|false>"
+        },
+        "cocosInformationProfile": {
+          "path": "client/settings/v2/packages/information.json",
+          "releaseOwnerConfirmed": "<true|false>",
+          "customSplash": {
+            "enable": "<true|false>",
+            "complete": "<true|false>",
+            "formHost": "<redacted host>",
+            "formSidRedacted": "<true|false>"
+          },
+          "removeSplash": {
+            "enable": "<true|false>",
+            "complete": "<true|false>",
+            "formHost": "<redacted host>",
+            "formSidRedacted": "<true|false>"
+          }
+        },
+        "rawMediaCommitted": false
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/ux-game-feel-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/w4-02-platform-evidence-review-intake-report.json",
+      "outputPath": "ops/release/w4-02-platform-evidence-review-intake-result.json",
+      "outputPaths": [
+        "ops/release/w4-02-platform-evidence-review-intake-result.json"
+      ],
+      "contractPath": "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w4-02-platform-evidence-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json"
+      ],
+      "owners": [
+        "E",
+        "社交传播负责人",
+        "商业化负责人"
+      ],
+      "itemIds": [
+        "cocos_wdt_rc_flow",
+        "poster_share",
+        "poster_save_share",
+        "group_code2session_decrypt",
+        "pk_opponent_gui",
+        "leaderboard_recalculate",
+        "ad_complete_watch"
+      ],
+      "requiredForProductionItemIds": [
+        "cocos_wdt_rc_flow",
+        "poster_share",
+        "poster_save_share",
+        "group_code2session_decrypt"
+      ],
+      "sourceTypes": [
+        "platform_flow",
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w4-02-platform-evidence-review-report-20260519",
+      "requiredIds": [
+        "cocos_wdt_rc_flow",
+        "poster_save_share",
+        "group_code2session_decrypt",
+        "pk_opponent_gui",
+        "ad_complete_watch",
+        "leaderboard_recalculate"
+      ],
+      "requiredEvidenceKeys": [
+        "fresh_wave1_cocos_wdt_core_flow",
+        "wave1_gui_owner_conclusion",
+        "wdt_save_album_result",
+        "wdt_share_payload_result",
+        "real_device_album_permission_result",
+        "owner_conclusion_poster_save_share",
+        "cloudbase_code2session_request_id",
+        "wdt_share_ticket_get_share_info",
+        "cloudbase_group_decrypt_request_id",
+        "real_device_group_reentry",
+        "owner_conclusion_group_code2session_decrypt",
+        "wdt_pk_entry_visibility",
+        "wdt_pk_opponent_candidate_selection",
+        "wdt_pk_refresh_empty_failure",
+        "wdt_pk_battle_report_generation",
+        "pk_gui_owner_conclusion",
+        "wdt_complete_watch_callback",
+        "cloudbase_ad_grant_request_id",
+        "owner_conclusion_ad_complete_watch",
+        "staging_scheduled_recalculate_run",
+        "wdt_disable_switch_hidden_entry",
+        "owner_conclusion_leaderboard_recalculate"
+      ],
+      "skeleton": {
+        "version": "w4-02-platform-evidence-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "flows": [
+          {
+            "flowId": "cocos_wdt_rc_flow",
+            "remoteSwitch": "buildMatrix.profile",
+            "remoteSwitchFallbackVerified": "<true|false>",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_wave1_cocos_wdt_core_flow",
+                "evidenceId": "<redacted evidence id for fresh_wave1_cocos_wdt_core_flow>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wave1_gui_owner_conclusion",
+                "evidenceId": "<redacted evidence id for wave1_gui_owner_conclusion>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "poster_save_share",
+            "remoteSwitch": "poster.enabled",
+            "remoteSwitchFallbackVerified": "<true|false>",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "wdt_save_album_result",
+                "evidenceId": "<redacted evidence id for wdt_save_album_result>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_share_payload_result",
+                "evidenceId": "<redacted evidence id for wdt_share_payload_result>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "real_device_album_permission_result",
+                "evidenceId": "<redacted evidence id for real_device_album_permission_result>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_poster_save_share",
+                "evidenceId": "<redacted evidence id for owner_conclusion_poster_save_share>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "group_code2session_decrypt",
+            "remoteSwitch": "groupShare.enabled",
+            "remoteSwitchFallbackVerified": "<true|false>",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "cloudbase_code2session_request_id",
+                "evidenceId": "<redacted evidence id for cloudbase_code2session_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_share_ticket_get_share_info",
+                "evidenceId": "<redacted evidence id for wdt_share_ticket_get_share_info>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "cloudbase_group_decrypt_request_id",
+                "evidenceId": "<redacted evidence id for cloudbase_group_decrypt_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "real_device_group_reentry",
+                "evidenceId": "<redacted evidence id for real_device_group_reentry>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_group_code2session_decrypt",
+                "evidenceId": "<redacted evidence id for owner_conclusion_group_code2session_decrypt>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "pk_opponent_gui",
+            "remoteSwitch": "pk.enabled",
+            "remoteSwitchFallbackVerified": "<true|false>",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "wdt_pk_entry_visibility",
+                "evidenceId": "<redacted evidence id for wdt_pk_entry_visibility>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_pk_opponent_candidate_selection",
+                "evidenceId": "<redacted evidence id for wdt_pk_opponent_candidate_selection>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_pk_refresh_empty_failure",
+                "evidenceId": "<redacted evidence id for wdt_pk_refresh_empty_failure>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_pk_battle_report_generation",
+                "evidenceId": "<redacted evidence id for wdt_pk_battle_report_generation>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "pk_gui_owner_conclusion",
+                "evidenceId": "<redacted evidence id for pk_gui_owner_conclusion>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "ad_complete_watch",
+            "remoteSwitch": "ad.enabled",
+            "remoteSwitchFallbackVerified": "<true|false>",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "wdt_complete_watch_callback",
+                "evidenceId": "<redacted evidence id for wdt_complete_watch_callback>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "cloudbase_ad_grant_request_id",
+                "evidenceId": "<redacted evidence id for cloudbase_ad_grant_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_ad_complete_watch",
+                "evidenceId": "<redacted evidence id for owner_conclusion_ad_complete_watch>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "leaderboard_recalculate",
+            "remoteSwitch": "leaderboard.enabled",
+            "remoteSwitchFallbackVerified": "<true|false>",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "staging_scheduled_recalculate_run",
+                "evidenceId": "<redacted evidence id for staging_scheduled_recalculate_run>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_disable_switch_hidden_entry",
+                "evidenceId": "<redacted evidence id for wdt_disable_switch_hidden_entry>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_leaderboard_recalculate",
+                "evidenceId": "<redacted evidence id for owner_conclusion_leaderboard_recalculate>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/w3-02-telemetry-live-review-intake-report.json",
+      "outputPath": "ops/release/w3-02-telemetry-live-review-intake-result.json",
+      "outputPaths": [
+        "ops/release/w3-02-telemetry-live-review-intake-result.json"
+      ],
+      "contractPath": "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w3-02-telemetry-live-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json"
+      ],
+      "owners": [
+        "观测负责人"
+      ],
+      "itemIds": [
+        "telemetry_live"
+      ],
+      "requiredForProductionItemIds": [
+        "telemetry_live"
+      ],
+      "sourceTypes": [
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w3-02-telemetry-live-review-report-20260519",
+      "requiredIds": [
+        "cloudbase_telemetry_persistence",
+        "telemetry_ttl_retention",
+        "telemetry_export_permission",
+        "wdt_runtime_visibility",
+        "privacy_redaction_live_sample"
+      ],
+      "requiredEvidenceKeys": [
+        "telemetry_log_live_request_id",
+        "cloudbase_storage_destination",
+        "live_event_query_result",
+        "owner_conclusion_cloudbase_telemetry_persistence",
+        "telemetry_retention_days",
+        "ttl_index_or_cleanup_job",
+        "privacy_owner_signoff",
+        "owner_conclusion_telemetry_ttl_retention",
+        "least_privilege_export_owner_signoff",
+        "export_permission_role",
+        "redacted_export_sample",
+        "owner_conclusion_telemetry_export_permission",
+        "wdt_app_started_event",
+        "wdt_prediction_submitted_event",
+        "wdt_rewarded_video_or_disabled_ad_event",
+        "wdt_critical_error_redaction_spot_check",
+        "owner_conclusion_wdt_runtime_visibility",
+        "live_redacted_event_sample",
+        "live_rejected_event_request_id",
+        "live_critical_error_redaction_sample",
+        "owner_conclusion_privacy_redaction_live_sample"
+      ],
+      "skeleton": {
+        "version": "w3-02-telemetry-live-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "rawPayloadCommitted": false,
+        "requirements": [
+          {
+            "requirementId": "cloudbase_telemetry_persistence",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "telemetry_log_live_request_id",
+                "evidenceId": "<redacted evidence id for telemetry_log_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "cloudbase_storage_destination",
+                "evidenceId": "<redacted evidence id for cloudbase_storage_destination>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "live_event_query_result",
+                "evidenceId": "<redacted evidence id for live_event_query_result>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_cloudbase_telemetry_persistence",
+                "evidenceId": "<redacted evidence id for owner_conclusion_cloudbase_telemetry_persistence>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "telemetry_ttl_retention",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "telemetry_retention_days",
+                "evidenceId": "<redacted evidence id for telemetry_retention_days>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "ttl_index_or_cleanup_job",
+                "evidenceId": "<redacted evidence id for ttl_index_or_cleanup_job>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "privacy_owner_signoff",
+                "evidenceId": "<redacted evidence id for privacy_owner_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_telemetry_ttl_retention",
+                "evidenceId": "<redacted evidence id for owner_conclusion_telemetry_ttl_retention>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "telemetry_export_permission",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "least_privilege_export_owner_signoff",
+                "evidenceId": "<redacted evidence id for least_privilege_export_owner_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "export_permission_role",
+                "evidenceId": "<redacted evidence id for export_permission_role>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "redacted_export_sample",
+                "evidenceId": "<redacted evidence id for redacted_export_sample>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_telemetry_export_permission",
+                "evidenceId": "<redacted evidence id for owner_conclusion_telemetry_export_permission>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "wdt_runtime_visibility",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "wdt_app_started_event",
+                "evidenceId": "<redacted evidence id for wdt_app_started_event>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_prediction_submitted_event",
+                "evidenceId": "<redacted evidence id for wdt_prediction_submitted_event>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_rewarded_video_or_disabled_ad_event",
+                "evidenceId": "<redacted evidence id for wdt_rewarded_video_or_disabled_ad_event>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_critical_error_redaction_spot_check",
+                "evidenceId": "<redacted evidence id for wdt_critical_error_redaction_spot_check>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_wdt_runtime_visibility",
+                "evidenceId": "<redacted evidence id for owner_conclusion_wdt_runtime_visibility>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "privacy_redaction_live_sample",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "live_redacted_event_sample",
+                "evidenceId": "<redacted evidence id for live_redacted_event_sample>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "live_rejected_event_request_id",
+                "evidenceId": "<redacted evidence id for live_rejected_event_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "live_critical_error_redaction_sample",
+                "evidenceId": "<redacted evidence id for live_critical_error_redaction_sample>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_privacy_redaction_live_sample",
+                "evidenceId": "<redacted evidence id for owner_conclusion_privacy_redaction_live_sample>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/w3-04-staging-load-review-intake-report.json",
+      "outputPath": "ops/release/w3-04-staging-load-review-intake-result.json",
+      "outputPaths": [
+        "ops/release/w3-04-staging-load-review-intake-result.json"
+      ],
+      "contractPath": "ops/release/w3-04-staging-load-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w3-04-staging-load-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json"
+      ],
+      "owners": [
+        "压测负责人"
+      ],
+      "itemIds": [
+        "staging_load_test"
+      ],
+      "requiredForProductionItemIds": [
+        "staging_load_test"
+      ],
+      "sourceTypes": [
+        "rc_gate"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w3-04-staging-load-review-report-20260519",
+      "requiredIds": [
+        "cloudbase_staging_environment",
+        "unique_indexes_deployed",
+        "transaction_retry_behavior",
+        "duplicate_trigger_idempotency",
+        "partial_failure_retry",
+        "latency_error_budget",
+        "rollback_plan"
+      ],
+      "requiredEvidenceKeys": [
+        "staging_environment_name",
+        "w0_01_live_suite_pass_request_ids",
+        "loadtest_operator",
+        "rollback_owner",
+        "owner_conclusion_cloudbase_staging_environment",
+        "staging_settlements_idempotencyKey_index",
+        "staging_settlements_predictionId_index",
+        "staging_rewards_source_unique_index",
+        "owner_conclusion_unique_indexes_deployed",
+        "staging_transaction_retry_count",
+        "staging_failed_prediction_count",
+        "staging_retry_settled_count",
+        "owner_conclusion_transaction_retry_behavior",
+        "staging_duplicate_trigger_run",
+        "duplicate_trigger_reward_delta_zero",
+        "staging_duplicate_settlement_count",
+        "owner_conclusion_duplicate_trigger_idempotency",
+        "staging_partial_failure_sample",
+        "staging_retry_unsettled_only",
+        "staging_duplicate_reward_count_zero",
+        "owner_conclusion_partial_failure_retry",
+        "staging_p95_duration",
+        "staging_p99_duration",
+        "staging_error_rate",
+        "cloudbase_quota_observation",
+        "owner_conclusion_latency_error_budget",
+        "staging_data_cleanup_owner",
+        "loadtest_flag_rollback_owner",
+        "post_run_health_check",
+        "owner_conclusion_rollback_plan"
+      ],
+      "skeleton": {
+        "version": "w3-04-staging-load-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "rawMetricsCommitted": false,
+        "requirements": [
+          {
+            "requirementId": "cloudbase_staging_environment",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "staging_environment_name",
+                "evidenceId": "<redacted evidence id for staging_environment_name>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "w0_01_live_suite_pass_request_ids",
+                "evidenceId": "<redacted evidence id for w0_01_live_suite_pass_request_ids>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "loadtest_operator",
+                "evidenceId": "<redacted evidence id for loadtest_operator>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "rollback_owner",
+                "evidenceId": "<redacted evidence id for rollback_owner>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_cloudbase_staging_environment",
+                "evidenceId": "<redacted evidence id for owner_conclusion_cloudbase_staging_environment>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "metricSummaryAccepted": "<true|false>",
+            "rollbackVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawMetricsCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "unique_indexes_deployed",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "staging_settlements_idempotencyKey_index",
+                "evidenceId": "<redacted evidence id for staging_settlements_idempotencyKey_index>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_settlements_predictionId_index",
+                "evidenceId": "<redacted evidence id for staging_settlements_predictionId_index>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_rewards_source_unique_index",
+                "evidenceId": "<redacted evidence id for staging_rewards_source_unique_index>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_unique_indexes_deployed",
+                "evidenceId": "<redacted evidence id for owner_conclusion_unique_indexes_deployed>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "metricSummaryAccepted": "<true|false>",
+            "rollbackVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawMetricsCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "transaction_retry_behavior",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "staging_transaction_retry_count",
+                "evidenceId": "<redacted evidence id for staging_transaction_retry_count>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_failed_prediction_count",
+                "evidenceId": "<redacted evidence id for staging_failed_prediction_count>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_retry_settled_count",
+                "evidenceId": "<redacted evidence id for staging_retry_settled_count>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_transaction_retry_behavior",
+                "evidenceId": "<redacted evidence id for owner_conclusion_transaction_retry_behavior>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "metricSummaryAccepted": "<true|false>",
+            "rollbackVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawMetricsCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "duplicate_trigger_idempotency",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "staging_duplicate_trigger_run",
+                "evidenceId": "<redacted evidence id for staging_duplicate_trigger_run>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "duplicate_trigger_reward_delta_zero",
+                "evidenceId": "<redacted evidence id for duplicate_trigger_reward_delta_zero>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_duplicate_settlement_count",
+                "evidenceId": "<redacted evidence id for staging_duplicate_settlement_count>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_duplicate_trigger_idempotency",
+                "evidenceId": "<redacted evidence id for owner_conclusion_duplicate_trigger_idempotency>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "metricSummaryAccepted": "<true|false>",
+            "rollbackVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawMetricsCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "partial_failure_retry",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "staging_partial_failure_sample",
+                "evidenceId": "<redacted evidence id for staging_partial_failure_sample>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_retry_unsettled_only",
+                "evidenceId": "<redacted evidence id for staging_retry_unsettled_only>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_duplicate_reward_count_zero",
+                "evidenceId": "<redacted evidence id for staging_duplicate_reward_count_zero>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_partial_failure_retry",
+                "evidenceId": "<redacted evidence id for owner_conclusion_partial_failure_retry>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "metricSummaryAccepted": "<true|false>",
+            "rollbackVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawMetricsCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "latency_error_budget",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "staging_p95_duration",
+                "evidenceId": "<redacted evidence id for staging_p95_duration>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_p99_duration",
+                "evidenceId": "<redacted evidence id for staging_p99_duration>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_error_rate",
+                "evidenceId": "<redacted evidence id for staging_error_rate>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "cloudbase_quota_observation",
+                "evidenceId": "<redacted evidence id for cloudbase_quota_observation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_latency_error_budget",
+                "evidenceId": "<redacted evidence id for owner_conclusion_latency_error_budget>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "metricSummaryAccepted": "<true|false>",
+            "rollbackVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawMetricsCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "requirementId": "rollback_plan",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "staging_data_cleanup_owner",
+                "evidenceId": "<redacted evidence id for staging_data_cleanup_owner>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "loadtest_flag_rollback_owner",
+                "evidenceId": "<redacted evidence id for loadtest_flag_rollback_owner>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "post_run_health_check",
+                "evidenceId": "<redacted evidence id for post_run_health_check>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_rollback_plan",
+                "evidenceId": "<redacted evidence id for owner_conclusion_rollback_plan>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "metricSummaryAccepted": "<true|false>",
+            "rollbackVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawMetricsCommitted": false,
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w3-04-staging-load-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/release/w2-03-pk-gui-review-intake-report.json",
+      "outputPath": "ops/release/w2-03-pk-gui-review-intake-result.json",
+      "outputPaths": [
+        "ops/release/w2-03-pk-gui-review-intake-result.json"
+      ],
+      "contractPath": "ops/release/w2-03-pk-gui-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/w2-03-pk-gui-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json"
+      ],
+      "owners": [
+        "社交传播负责人"
+      ],
+      "itemIds": [
+        "pk_opponent_gui"
+      ],
+      "requiredForProductionItemIds": [],
+      "sourceTypes": [
+        "platform_flow"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "w2-03-pk-gui-manual-review-report-20260519",
+      "requiredIds": [
+        "pk_entry_visibility",
+        "opponent_candidate_selection",
+        "opponent_refresh_empty_failure",
+        "battle_report_generation"
+      ],
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_pk_entry_visibility",
+        "fresh_wdt_720x1280_pk_entry_visibility",
+        "owner_conclusion_pk_entry_visibility",
+        "fresh_cocos_720x1280_opponent_candidate_selection",
+        "fresh_wdt_720x1280_opponent_candidate_selection",
+        "owner_conclusion_opponent_candidate_selection",
+        "fresh_cocos_720x1280_opponent_refresh_empty_failure",
+        "fresh_wdt_720x1280_opponent_refresh_empty_failure",
+        "owner_conclusion_opponent_refresh_empty_failure",
+        "fresh_cocos_720x1280_battle_report_generation",
+        "fresh_wdt_720x1280_battle_report_generation",
+        "owner_conclusion_battle_report_generation"
+      ],
+      "skeleton": {
+        "version": "w2-03-pk-gui-manual-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "orientation": "portrait",
+        "viewport": "720x1280",
+        "remoteSwitch": "pk.enabled",
+        "remoteSwitchFallbackVerified": "<true|false>",
+        "rawMediaCommitted": false,
+        "surfaces": [
+          {
+            "surfaceId": "pk_entry_visibility",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_pk_entry_visibility",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_pk_entry_visibility>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_pk_entry_visibility",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_pk_entry_visibility>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_pk_entry_visibility",
+                "evidenceId": "<redacted evidence id for owner_conclusion_pk_entry_visibility>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>",
+              "serverGeneratedBattleReport": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "opponent_candidate_selection",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_opponent_candidate_selection",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_opponent_candidate_selection>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_opponent_candidate_selection",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_opponent_candidate_selection>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_opponent_candidate_selection",
+                "evidenceId": "<redacted evidence id for owner_conclusion_opponent_candidate_selection>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>",
+              "serverGeneratedBattleReport": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "opponent_refresh_empty_failure",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_opponent_refresh_empty_failure",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_opponent_refresh_empty_failure>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_opponent_refresh_empty_failure",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_opponent_refresh_empty_failure>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_opponent_refresh_empty_failure",
+                "evidenceId": "<redacted evidence id for owner_conclusion_opponent_refresh_empty_failure>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>",
+              "serverGeneratedBattleReport": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "battle_report_generation",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_battle_report_generation",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_battle_report_generation>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_battle_report_generation",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_battle_report_generation>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_battle_report_generation",
+                "evidenceId": "<redacted evidence id for owner_conclusion_battle_report_generation>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>",
+              "serverGeneratedBattleReport": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w2-03-pk-gui-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+      ],
+      "requiresPrivateInput": false
+    },
+    {
+      "reportPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json",
+      "outputPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+      "outputPaths": [
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json"
+      ],
+      "contractPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+      "toolPaths": [
+        "tools/release/m17-mapping-review-intake.mjs"
+      ],
+      "commands": [
+        "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json"
+      ],
+      "owners": [
+        "A"
+      ],
+      "itemIds": [
+        "m17_mapping_review"
+      ],
+      "requiredForProductionItemIds": [],
+      "sourceTypes": [
+        "ops_track"
+      ],
+      "templateOnly": true,
+      "rawEvidenceCommitted": false,
+      "acceptedVersion": "m17-mapping-review-report-20260519",
+      "requiredIds": [
+        "FEISHU-M17-MAP-001",
+        "FEISHU-M17-OPS-001",
+        "FEISHU-M17-EVIDENCE-001"
+      ],
+      "requiredEvidenceKeys": [],
+      "skeleton": {
+        "version": "m17-mapping-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "reviewIds": [
+          "FEISHU-M17-MAP-001",
+          "FEISHU-M17-OPS-001",
+          "FEISHU-M17-EVIDENCE-001"
+        ],
+        "rawContactCommitted": false,
+        "rawFeishuUrlCommitted": false,
+        "privateInputBoundary": {
+          "requiredSource": "private M17 mapping source outside the repository",
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id",
+            "gate status"
+          ],
+          "doNotRecord": [
+            "phone number",
+            "private mapping table"
+          ]
+        },
+        "mappingReview": {
+          "totalRows": 20,
+          "mappedRows": 20,
+          "missingAnonymousIds": [],
+          "rows": [
+            {
+              "anonymousId": "U001",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U001>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U002",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U002>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U003",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U003>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U004",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U004>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U005",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U005>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U006",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U006>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U007",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U007>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U008",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U008>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U009",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U009>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U010",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U010>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U011",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U011>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U012",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U012>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U013",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U013>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U014",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U014>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U015",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U015>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U016",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U016>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U017",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U017>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U018",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U018>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U019",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U019>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U020",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U020>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            }
+          ],
+          "evidenceRefs": [
+            {
+              "evidenceKey": "FEISHU-M17-MAP-001",
+              "evidenceId": "<redacted evidence id for FEISHU-M17-MAP-001>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "u001_u020_20_of_20_mapping",
+              "evidenceId": "<redacted evidence id for u001_u020_20_of_20_mapping>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "permission_scope_accepted",
+              "evidenceId": "<redacted evidence id for permission_scope_accepted>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "owner_conclusion_feishu_private_mapping",
+              "evidenceId": "<redacted evidence id for owner_conclusion_feishu_private_mapping>",
+              "sourceType": "owner_signoff",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            }
+          ],
+          "realContactFieldsCommitted": false,
+          "permissionScopeAccepted": "<true|false>",
+          "ownerConclusion": "<accepted|needs_followup>"
+        },
+        "opsRecordSmoke": {
+          "evidenceRefs": [
+            {
+              "evidenceKey": "FEISHU-M17-OPS-001",
+              "evidenceId": "<redacted evidence id for FEISHU-M17-OPS-001>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "private_table_linked",
+              "evidenceId": "<redacted evidence id for private_table_linked>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "feedback_record_linked",
+              "evidenceId": "<redacted evidence id for feedback_record_linked>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "public_evidence_id_linked",
+              "evidenceId": "<redacted evidence id for public_evidence_id_linked>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "owner_conclusion_ops_record_smoke",
+              "evidenceId": "<redacted evidence id for owner_conclusion_ops_record_smoke>",
+              "sourceType": "owner_signoff",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            }
+          ],
+          "privateTableLinked": "<true|false>",
+          "feedbackRecordLinked": "<true|false>",
+          "evidenceDirectoryLinked": "<true|false>",
+          "publicEvidenceIdLinked": "<true|false>",
+          "redactionVerified": "<true|false>",
+          "ownerConclusion": "<accepted|needs_followup>"
+        },
+        "evidenceDirectoryReview": {
+          "evidenceRefs": [
+            {
+              "evidenceKey": "FEISHU-M17-EVIDENCE-001",
+              "evidenceId": "<redacted evidence id for FEISHU-M17-EVIDENCE-001>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "permission_reviewed",
+              "evidenceId": "<redacted evidence id for permission_reviewed>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "redaction_policy_accepted",
+              "evidenceId": "<redacted evidence id for redaction_policy_accepted>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "withdrawal_process_accepted",
+              "evidenceId": "<redacted evidence id for withdrawal_process_accepted>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "owner_conclusion_evidence_directory_privacy",
+              "evidenceId": "<redacted evidence id for owner_conclusion_evidence_directory_privacy>",
+              "sourceType": "owner_signoff",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            }
+          ],
+          "permissionReviewed": "<true|false>",
+          "redactionPolicyAccepted": "<true|false>",
+          "withdrawalProcessAccepted": "<true|false>",
+          "rawMediaCommitted": false,
+          "ownerConclusion": "<accepted|needs_followup>"
+        },
+        "dryRunDecision": {
+          "evidenceRefs": [
+            {
+              "evidenceKey": "conditional_go_to_10_20_after_mapping_review",
+              "evidenceId": "<redacted evidence id for conditional_go_to_10_20_after_mapping_review>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "no_go_to_full_gray",
+              "evidenceId": "<redacted evidence id for no_go_to_full_gray>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "owner_conclusion_dryrun_invite_decision",
+              "evidenceId": "<redacted evidence id for owner_conclusion_dryrun_invite_decision>",
+              "sourceType": "owner_signoff",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            }
+          ],
+          "status": "<conditional_go_to_10_20_after_mapping_review|blocked>",
+          "inviteScope": "U001-U020",
+          "noGoToFullGray": "<true|false>",
+          "ownerConclusion": "<accepted|needs_followup>"
+        }
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "operatorWarnings": [
+        "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+        "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+        "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard.",
+        "M17 mapping review uses a private source outside the repository; record only redacted evidence ids and owner conclusions."
+      ],
+      "requiresPrivateInput": true,
+      "privateInputBoundary": {
+        "requiredSource": "private M17 mapping source outside the repository",
+        "allowedRecordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "risk status",
+          "linked gate id",
+          "gate status"
+        ],
+        "doNotRecord": [
+          "phone number",
+          "private mapping table"
+        ]
+      }
+    }
+  ],
+  "operatorWarnings": [
+    "Do not submit this skeleton as an accepted review without replacing placeholders with real redacted owner evidence.",
+    "Keep raw screenshots, recordings, provider payloads, CloudBase payloads, private identity fields, and local files outside the repository.",
+    "Run the listed validate command before writing conclusions back to any evidence index, RC checklist, or release guard."
+  ],
+  "generatedFrom": [
+    "ops/release/w4-02-owner-handoff.json"
+  ]
+}

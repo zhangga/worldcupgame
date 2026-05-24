@@ -1,0 +1,243 @@
+{
+  "version": "w4-02-platform-evidence-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W4-02",
+  "status": "awaiting_platform_evidence_review",
+  "acceptedReviewVersion": "w4-02-platform-evidence-review-report-20260519",
+  "expectedReviewPaths": [
+    "ops/release/w4-02-platform-evidence-review-intake-report.json"
+  ],
+  "requiredViewport": "720x1280",
+  "requiredFlowIds": [
+    "cocos_wdt_rc_flow",
+    "poster_save_share",
+    "group_code2session_decrypt",
+    "pk_opponent_gui",
+    "ad_complete_watch",
+    "leaderboard_recalculate"
+  ],
+  "requiredProductionFlowIds": [
+    "cocos_wdt_rc_flow",
+    "poster_save_share",
+    "group_code2session_decrypt"
+  ],
+  "remoteSwitches": [
+    "buildMatrix.profile",
+    "poster.enabled",
+    "groupShare.enabled",
+    "pk.enabled",
+    "ad.enabled",
+    "leaderboard.enabled"
+  ],
+  "requiredEvidenceKeys": [
+    "fresh_wave1_cocos_wdt_core_flow",
+    "wave1_gui_owner_conclusion",
+    "wdt_save_album_result",
+    "wdt_share_payload_result",
+    "real_device_album_permission_result",
+    "owner_conclusion_poster_save_share",
+    "cloudbase_code2session_request_id",
+    "wdt_share_ticket_get_share_info",
+    "cloudbase_group_decrypt_request_id",
+    "real_device_group_reentry",
+    "owner_conclusion_group_code2session_decrypt",
+    "wdt_pk_entry_visibility",
+    "wdt_pk_opponent_candidate_selection",
+    "wdt_pk_refresh_empty_failure",
+    "wdt_pk_battle_report_generation",
+    "pk_gui_owner_conclusion",
+    "wdt_complete_watch_callback",
+    "cloudbase_ad_grant_request_id",
+    "owner_conclusion_ad_complete_watch",
+    "staging_scheduled_recalculate_run",
+    "wdt_disable_switch_hidden_entry",
+    "owner_conclusion_leaderboard_recalculate"
+  ],
+  "indexTargets": [
+    {
+      "targetId": "cocos_wdt_rc_flow",
+      "type": "platform_flow",
+      "currentStatus": "needs_review",
+      "flowName": "Cocos and WDT portrait RC flow",
+      "owner": "E",
+      "requiredForProduction": true,
+      "remoteSwitch": "buildMatrix.profile",
+      "requiredEvidenceKeys": [
+        "fresh_wave1_cocos_wdt_core_flow",
+        "wave1_gui_owner_conclusion"
+      ],
+      "missingEvidence": [
+        "fresh_wave1_cocos_wdt_core_flow",
+        "wave1_gui_owner_conclusion"
+      ],
+      "outputRefs": [
+        "ops/release/w4-02-platform-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json",
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    },
+    {
+      "targetId": "poster_save_share",
+      "type": "platform_flow",
+      "currentStatus": "pass_local",
+      "flowName": "runtime poster save album and share",
+      "owner": "社交传播负责人",
+      "requiredForProduction": true,
+      "remoteSwitch": "poster.enabled",
+      "requiredEvidenceKeys": [
+        "wdt_save_album_result",
+        "wdt_share_payload_result",
+        "real_device_album_permission_result",
+        "owner_conclusion_poster_save_share"
+      ],
+      "missingEvidence": [
+        "wdt_save_album_result",
+        "wdt_share_payload_result",
+        "real_device_album_permission_result"
+      ],
+      "outputRefs": [
+        "ops/release/w4-02-platform-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    },
+    {
+      "targetId": "group_code2session_decrypt",
+      "type": "platform_flow",
+      "currentStatus": "blocked",
+      "flowName": "group share code2Session and encrypted group context",
+      "owner": "社交传播负责人",
+      "requiredForProduction": true,
+      "remoteSwitch": "groupShare.enabled",
+      "requiredEvidenceKeys": [
+        "cloudbase_code2session_request_id",
+        "wdt_share_ticket_get_share_info",
+        "cloudbase_group_decrypt_request_id",
+        "real_device_group_reentry",
+        "owner_conclusion_group_code2session_decrypt"
+      ],
+      "missingEvidence": [
+        "cloudbase_code2session_request_id",
+        "wdt_share_ticket_get_share_info",
+        "cloudbase_group_decrypt_request_id",
+        "real_device_group_reentry"
+      ],
+      "outputRefs": [
+        "ops/release/w4-02-platform-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json",
+        "ops/release/w0-01-cloudbase-live-evidence-index.json"
+      ]
+    },
+    {
+      "targetId": "pk_opponent_gui",
+      "type": "platform_flow",
+      "currentStatus": "needs_review",
+      "flowName": "PK opponent candidate GUI and battle report",
+      "owner": "社交传播负责人",
+      "requiredForProduction": false,
+      "remoteSwitch": "pk.enabled",
+      "requiredEvidenceKeys": [
+        "wdt_pk_entry_visibility",
+        "wdt_pk_opponent_candidate_selection",
+        "wdt_pk_refresh_empty_failure",
+        "wdt_pk_battle_report_generation",
+        "pk_gui_owner_conclusion"
+      ],
+      "missingEvidence": [
+        "wdt_pk_entry_visibility",
+        "wdt_pk_opponent_candidate_selection",
+        "wdt_pk_refresh_empty_failure",
+        "wdt_pk_battle_report_generation",
+        "pk_gui_owner_conclusion"
+      ],
+      "outputRefs": [
+        "ops/release/w4-02-platform-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json",
+        "ops/release/w2-03-pk-gui-evidence-index.json",
+        "ops/release/w2-03-pk-gui-review-intake-contract.json",
+        "ops/release/w2-03-pk-gui-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    },
+    {
+      "targetId": "ad_complete_watch",
+      "type": "platform_flow",
+      "currentStatus": "pass_local",
+      "flowName": "rewarded video complete watch and double reward",
+      "owner": "商业化负责人",
+      "requiredForProduction": false,
+      "remoteSwitch": "ad.enabled",
+      "requiredEvidenceKeys": [
+        "wdt_complete_watch_callback",
+        "cloudbase_ad_grant_request_id",
+        "owner_conclusion_ad_complete_watch"
+      ],
+      "missingEvidence": [
+        "wdt_complete_watch_callback",
+        "cloudbase_ad_grant_request_id"
+      ],
+      "outputRefs": [
+        "ops/release/w4-02-platform-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json",
+        "ops/compliance/README.md"
+      ]
+    },
+    {
+      "targetId": "leaderboard_recalculate",
+      "type": "platform_flow",
+      "currentStatus": "pass_local",
+      "flowName": "leaderboard cached recalculation and disable switch",
+      "owner": "社交传播负责人",
+      "requiredForProduction": false,
+      "remoteSwitch": "leaderboard.enabled",
+      "requiredEvidenceKeys": [
+        "staging_scheduled_recalculate_run",
+        "wdt_disable_switch_hidden_entry",
+        "owner_conclusion_leaderboard_recalculate"
+      ],
+      "missingEvidence": [
+        "staging_scheduled_recalculate_run",
+        "wdt_disable_switch_hidden_entry"
+      ],
+      "outputRefs": [
+        "ops/release/w4-02-platform-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json",
+        "ops/release/w3-04-staging-load-evidence-index.json"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review must include every W4 platform evidence flow before gate closure",
+    "each flow must include all missingEvidence keys plus an owner conclusion before gate closure",
+    "remote switch fallback must be verified for every flow before gate closure",
+    "WDT and Cocos evidence must use 720x1280 portrait viewport when a viewport is supplied",
+    "review text must not contain raw screenshots, local evidence paths, raw platform payloads, private identifiers, credentials, raw login credential values, raw encrypted group fields, or banned compliance terms",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w4-02-platform-evidence-index.json",
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "evidence id",
+    "platform type",
+    "viewport or environment",
+    "remote switch state",
+    "sanitized requestId or result",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/w4-02-platform-evidence-index.json"
+  ]
+}

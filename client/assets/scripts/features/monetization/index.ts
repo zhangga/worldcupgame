@@ -23,3 +23,8 @@ export {
   type WxRewardedVideoApi,
   type WxRewardedVideoCloseResult,
 } from "./WxRewardedVideoAdapter";
+export {
+  trackRewardedVideoCompleted,
+  type MonetizationTelemetryTracker,
+  type RewardedVideoCompletedTelemetryInput,
+} from "./MonetizationTelemetry";

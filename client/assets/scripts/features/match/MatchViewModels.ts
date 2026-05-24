@@ -38,6 +38,29 @@ export interface MatchDetailViewModel {
   l2Prediction?: PredictionDto;
   l3Prediction?: PredictionDto;
   superPrediction?: PredictionDto;
+  predictionLevelStates: readonly PredictionLevelStateViewModel[];
+}
+
+export type PredictionLevelState =
+  | "available"
+  | "submitted"
+  | "locked"
+  | "settling"
+  | "settled";
+
+export interface PredictionLevelStateViewModel {
+  level: PredictionLevel;
+  levelLabel: string;
+  state: PredictionLevelState;
+  stateLabel: string;
+  summaryText: string;
+  buttonVisible: boolean;
+  prediction?: PredictionDto;
+}
+
+export interface SpecialEventOptionViewModel {
+  value: "clean_sheet" | "red_card" | "late_goal";
+  label: string;
 }
 
 export function toMatchListItemViewModel(
@@ -77,6 +100,12 @@ export function toMatchDetailViewModel(
   const superPrediction = detail.myPredictions.find(
     (prediction) => prediction.level === "SUPER",
   );
+  const predictionsByLevel: Partial<Record<PredictionLevel, PredictionDto>> = {
+    L1: l1Prediction,
+    L2: l2Prediction,
+    L3: l3Prediction,
+    SUPER: superPrediction,
+  };
 
   return {
     id: detail.match.id,
@@ -95,6 +124,14 @@ export function toMatchDetailViewModel(
     l2Prediction,
     l3Prediction,
     superPrediction,
+    predictionLevelStates: PREDICTION_LEVEL_ORDER.map((level) =>
+      toPredictionLevelStateViewModel({
+        level,
+        matchStatus: detail.match.status,
+        canSubmitPrediction: detail.canSubmitPrediction && !locked,
+        prediction: predictionsByLevel[level],
+      }),
+    ),
   };
 }
 
@@ -142,6 +179,23 @@ export function getSpecialEventLabel(event: string): string {
   return event;
 }
 
+export function getAvailableSpecialEventOptions(): SpecialEventOptionViewModel[] {
+  return [
+    {
+      value: "clean_sheet",
+      label: getSpecialEventLabel("clean_sheet"),
+    },
+    {
+      value: "red_card",
+      label: getSpecialEventLabel("red_card"),
+    },
+    {
+      value: "late_goal",
+      label: getSpecialEventLabel("late_goal"),
+    },
+  ];
+}
+
 export function getPredictionPickSummary(prediction: PredictionDto): string {
   const pick = prediction.pick;
 
@@ -156,6 +210,32 @@ export function getPredictionPickSummary(prediction: PredictionDto): string {
   }
 
   return `${scoreText} ${getOutcomeLabel(pick.outcome)} ${getSpecialEventLabel(pick.specialEvent)}`;
+}
+
+export function toPredictionLevelStateViewModel(input: {
+  level: PredictionLevel;
+  matchStatus: MatchStatus;
+  canSubmitPrediction: boolean;
+  prediction?: PredictionDto;
+}): PredictionLevelStateViewModel {
+  const levelLabel = getPredictionLevelLabel(input.level);
+  const state = resolvePredictionLevelState(input);
+  const stateLabel = getPredictionLevelStateLabel(state);
+  const predictionText = input.prediction
+    ? `：${getPredictionPickSummary(input.prediction)}`
+    : "";
+  const superHint =
+    input.level === "SUPER" && state === "available" ? "：高风险高奖励" : "";
+
+  return {
+    level: input.level,
+    levelLabel,
+    state,
+    stateLabel,
+    summaryText: `${levelLabel} ${stateLabel}${predictionText}${superHint}`,
+    buttonVisible: state === "available",
+    prediction: input.prediction,
+  };
 }
 
 export function isMatchLocked(match: MatchDto, serverTime: string): boolean {
@@ -192,6 +272,57 @@ function getMatchStatusLabel(status: MatchStatus, locked: boolean): string {
 
   if (status === "postponed") {
     return "已延期";
+  }
+
+  return "已锁盘";
+}
+
+const PREDICTION_LEVEL_ORDER: readonly PredictionLevel[] = [
+  "L1",
+  "L2",
+  "L3",
+  "SUPER",
+];
+
+function resolvePredictionLevelState(input: {
+  matchStatus: MatchStatus;
+  canSubmitPrediction: boolean;
+  prediction?: PredictionDto;
+}): PredictionLevelState {
+  if (input.prediction?.status === "settled" || input.matchStatus === "settled") {
+    return "settled";
+  }
+
+  if (input.matchStatus === "finished") {
+    return "settling";
+  }
+
+  if (input.prediction) {
+    return "submitted";
+  }
+
+  if (input.canSubmitPrediction && input.matchStatus === "scheduled") {
+    return "available";
+  }
+
+  return "locked";
+}
+
+function getPredictionLevelStateLabel(state: PredictionLevelState): string {
+  if (state === "available") {
+    return "可提交";
+  }
+
+  if (state === "submitted") {
+    return "已提交";
+  }
+
+  if (state === "settling") {
+    return "结算中";
+  }
+
+  if (state === "settled") {
+    return "已结算";
   }
 
   return "已锁盘";

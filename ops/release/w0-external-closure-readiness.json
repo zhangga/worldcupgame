@@ -1,0 +1,256 @@
+{
+  "version": "w0-external-closure-readiness-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T11:00:00.000+08:00",
+  "status": "blocked_missing_external_results",
+  "owner": "C/D",
+  "policy": {
+    "redactedReadinessOnly": true,
+    "rawEvidenceCommitted": false,
+    "rawPayloadCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "canApplyAutomatically": false,
+    "stillNoGoUntilEvidenceIndexesUpdated": true
+  },
+  "generatedFrom": [
+    "ops/release/w0-external-readiness-snapshot.json",
+    "ops/release/w0-01-cloudbase-live-evidence-index.json",
+    "ops/release/w0-02-data-source-live-evidence-index.json",
+    "ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+    "ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+    "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+    "ops/data-source/w0-02-live-sample-report-intake-result.json",
+    "ops/release/w0-02-data-source-live-review-intake-result.json"
+  ],
+  "sourceSnapshot": {
+    "version": "w0-external-readiness-snapshot-20260524",
+    "status": "blocked_missing_external_inputs",
+    "missingExternalInputs": [],
+    "stillNoGo": true
+  },
+  "summary": {
+    "requirementCount": 2,
+    "missingResultCount": 5,
+    "acceptedRequirementCount": 0,
+    "reportCandidateUpdateCount": 0,
+    "reviewCandidateUpdateCount": 0,
+    "blockedRequirementIds": [
+      "cloudbase_live_smoke",
+      "data_source_live_sample"
+    ],
+    "candidateRequirementIds": [],
+    "canUpdateEvidenceIndexes": false,
+    "canCloseExternalLiveRequirements": false,
+    "stillNoGo": true
+  },
+  "requirements": [
+    {
+      "requirementId": "cloudbase_live_smoke",
+      "taskId": "W0-01",
+      "label": "CloudBase live smoke and indexes",
+      "owner": "C",
+      "status": "blocked_missing_intake_results",
+      "evidenceIndex": {
+        "path": "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "currentStatus": "blocked_missing_live_run",
+        "productionStatus": "blocked_missing_live_run",
+        "openFlowCount": 8,
+        "openFlowIds": [
+          "index_manifest_deployment",
+          "cloudbase_core_smoke",
+          "idempotency_transactions",
+          "remote_configs_live",
+          "admin_settlement_ops_live",
+          "auth_group_session_live",
+          "poster_ad_leaderboard_live",
+          "rollback_and_cleanup"
+        ]
+      },
+      "openFlowIds": [
+        "index_manifest_deployment",
+        "cloudbase_core_smoke",
+        "idempotency_transactions",
+        "remote_configs_live",
+        "admin_settlement_ops_live",
+        "auth_group_session_live",
+        "poster_ad_leaderboard_live",
+        "rollback_and_cleanup"
+      ],
+      "reportResults": [
+        {
+          "path": "ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+          "resultExists": false,
+          "resultStatus": "missing",
+          "canUpdateEvidenceIndex": false,
+          "canCloseReportGate": false,
+          "candidateUpdateCount": 0,
+          "candidateUpdates": [],
+          "blockingReasons": [
+            "missing report intake result: ops/release/w0-01-live-smoke-report-intake-result.dev.json"
+          ]
+        },
+        {
+          "path": "ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+          "resultExists": false,
+          "resultStatus": "missing",
+          "canUpdateEvidenceIndex": false,
+          "canCloseReportGate": false,
+          "candidateUpdateCount": 0,
+          "candidateUpdates": [],
+          "blockingReasons": [
+            "missing report intake result: ops/release/w0-01-live-smoke-report-intake-result.staging.json"
+          ]
+        }
+      ],
+      "reviewResult": {
+        "path": "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "resultExists": false,
+        "resultStatus": "missing",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "candidateUpdateCount": 0,
+        "candidateUpdates": [],
+        "blockingReasons": [
+          "missing owner review intake result: ops/release/w0-01-cloudbase-live-review-intake-result.json"
+        ]
+      },
+      "reportCandidateUpdateCount": 0,
+      "reviewCandidateUpdateCount": 0,
+      "blockingReasons": [
+        "missing report intake result: ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+        "missing report intake result: ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+        "missing owner review intake result: ops/release/w0-01-cloudbase-live-review-intake-result.json"
+      ],
+      "nextCommands": [
+        "node tools/release/w0-external-readiness-currentness.mjs --print",
+        "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+        "TCB_ENV=<dev-or-staging> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+        "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+        "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "environment alias",
+        "request-id summary"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "credential values",
+        "database export",
+        "personal identifiers",
+        "full console screenshot",
+        "raw platform payload"
+      ]
+    },
+    {
+      "requirementId": "data_source_live_sample",
+      "taskId": "W0-02",
+      "label": "Data source live sample",
+      "owner": "D",
+      "status": "blocked_missing_intake_results",
+      "evidenceIndex": {
+        "path": "ops/release/w0-02-data-source-live-evidence-index.json",
+        "currentStatus": "blocked_missing_live_sample",
+        "productionStatus": "blocked_missing_live_sample",
+        "openFlowCount": 7,
+        "openFlowIds": [
+          "credential_readiness",
+          "api_football_fixture_sample",
+          "football_data_backup_sample",
+          "cross_source_field_coverage",
+          "manual_review_degradation",
+          "quota_and_rate_limit_plan",
+          "sanitized_report_storage"
+        ]
+      },
+      "openFlowIds": [
+        "credential_readiness",
+        "api_football_fixture_sample",
+        "football_data_backup_sample",
+        "cross_source_field_coverage",
+        "manual_review_degradation",
+        "quota_and_rate_limit_plan",
+        "sanitized_report_storage"
+      ],
+      "reportResults": [
+        {
+          "path": "ops/data-source/w0-02-live-sample-report-intake-result.json",
+          "resultExists": false,
+          "resultStatus": "missing",
+          "canUpdateEvidenceIndex": false,
+          "canCloseReportGate": false,
+          "candidateUpdateCount": 0,
+          "candidateUpdates": [],
+          "blockingReasons": [
+            "missing report intake result: ops/data-source/w0-02-live-sample-report-intake-result.json"
+          ]
+        }
+      ],
+      "reviewResult": {
+        "path": "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "resultExists": false,
+        "resultStatus": "missing",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "candidateUpdateCount": 0,
+        "candidateUpdates": [],
+        "blockingReasons": [
+          "missing owner review intake result: ops/release/w0-02-data-source-live-review-intake-result.json"
+        ]
+      },
+      "reportCandidateUpdateCount": 0,
+      "reviewCandidateUpdateCount": 0,
+      "blockingReasons": [
+        "missing report intake result: ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "missing owner review intake result: ops/release/w0-02-data-source-live-review-intake-result.json"
+      ],
+      "nextCommands": [
+        "node tools/release/w0-external-readiness-currentness.mjs --print",
+        "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+        "node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+        "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "sanitized report id",
+        "field coverage summary"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL",
+        "raw platform payload"
+      ]
+    }
+  ],
+  "updatePlan": {
+    "canApplyAutomatically": false,
+    "requiresOwnerIndexWriteback": false,
+    "updateGroups": []
+  },
+  "nextCommands": [
+    "node tools/release/w0-external-readiness-currentness.mjs --print",
+    "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+    "node tools/release/w0-external-readiness-currentness.mjs --print",
+    "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+    "TCB_ENV=<dev-or-staging> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+    "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+    "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json",
+    "node tools/release/w0-external-readiness-currentness.mjs --print",
+    "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+    "node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+    "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+    "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json",
+    "node tools/release/w0-external-closure-readiness.mjs --print",
+    "node tools/release/v1-launch-completion-audit.mjs --print"
+  ]
+}

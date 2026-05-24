@@ -1,0 +1,156 @@
+{
+  "version": "v1-launch-gui-submission-integrity-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T17:00:00.000+08:00",
+  "status": "blocked_missing_owner_reports",
+  "owner": "E",
+  "policy": {
+    "redactedSubmissionGuardOnly": true,
+    "rawEvidenceCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "validatesResultMatchesReport": true,
+    "canApplyAutomatically": false
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-gui-review-draft-pack.json",
+    "ops/release/v1-launch-gui-closure-readiness.json",
+    "ops/release/w1-core-flow-review-intake-contract.json",
+    "ops/release/ux-game-feel-review-intake-contract.json",
+    "ops/release/w1-core-flow-review-intake-report.json",
+    "ops/release/w1-core-flow-review-intake-result.json",
+    "ops/release/ux-game-feel-review-intake-report.json",
+    "ops/release/ux-game-feel-review-intake-result.json"
+  ],
+  "sourceDraftPack": {
+    "version": "v1-launch-gui-review-draft-pack-20260520",
+    "status": "drafts_need_real_owner_evidence",
+    "draftCount": 2,
+    "allDraftSkeletonsBlocked": true
+  },
+  "sourceClosureReadiness": {
+    "version": "v1-launch-gui-closure-readiness-20260520",
+    "status": "blocked_missing_owner_results",
+    "stillNoGo": true
+  },
+  "summary": {
+    "submissionCount": 2,
+    "missingReportCount": 2,
+    "missingResultCount": 2,
+    "resultMismatchCount": 0,
+    "unsafeReportCount": 0,
+    "acceptedSubmissionCount": 0,
+    "candidateRequirementIds": [],
+    "blockedRequirementIds": [
+      "wave1_gui_evidence",
+      "ux_game_feel_review"
+    ],
+    "canProceedToClosureReadiness": false,
+    "canProceedToEvidenceIndexWriteback": false,
+    "stillNoGo": true
+  },
+  "submissions": [
+    {
+      "requirementId": "wave1_gui_evidence",
+      "owner": "E",
+      "reportPath": "ops/release/w1-core-flow-review-intake-report.json",
+      "resultPath": "ops/release/w1-core-flow-review-intake-result.json",
+      "contractPath": "ops/release/w1-core-flow-review-intake-contract.json",
+      "reportExists": false,
+      "resultExists": false,
+      "reportSource": "file",
+      "resultSource": "file",
+      "status": "blocked_missing_owner_report",
+      "validatorStatus": "missing",
+      "canUpdateEvidenceIndex": false,
+      "canCloseRequirement": false,
+      "resultMatchesReport": false,
+      "expectedResultDigest": null,
+      "providedResultDigest": null,
+      "evidenceSummary": null,
+      "blockingReasons": [
+        "missing owner report blocks result trust"
+      ],
+      "candidateUpdateCount": 0,
+      "nextCommand": "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+      "recordOnly": [
+        "evidence id",
+        "platform",
+        "viewport",
+        "surface name",
+        "acceptance result",
+        "owner conclusion",
+        "state coverage summary",
+        "claim state summary",
+        "growth state summary",
+        "visible entry summary"
+      ],
+      "doNotRecord": [
+        "raw screenshot or recording",
+        "raw SID URL",
+        "local absolute evidence path",
+        "credential values",
+        "private identity data",
+        "raw platform payload",
+        "private contact fields",
+        "raw device identifier"
+      ]
+    },
+    {
+      "requirementId": "ux_game_feel_review",
+      "owner": "E",
+      "reportPath": "ops/release/ux-game-feel-review-intake-report.json",
+      "resultPath": "ops/release/ux-game-feel-review-intake-result.json",
+      "contractPath": "ops/release/ux-game-feel-review-intake-contract.json",
+      "reportExists": false,
+      "resultExists": false,
+      "reportSource": "file",
+      "resultSource": "file",
+      "status": "blocked_missing_owner_report",
+      "validatorStatus": "missing",
+      "canUpdateEvidenceIndex": false,
+      "canCloseRequirement": false,
+      "resultMatchesReport": false,
+      "expectedResultDigest": null,
+      "providedResultDigest": null,
+      "evidenceSummary": null,
+      "blockingReasons": [
+        "missing owner report blocks result trust"
+      ],
+      "candidateUpdateCount": 0,
+      "nextCommand": "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+      "recordOnly": [
+        "evidence id",
+        "platform",
+        "viewport",
+        "surface name",
+        "review conclusion",
+        "owner conclusion",
+        "profile path",
+        "customSplash status",
+        "removeSplash status",
+        "form host"
+      ],
+      "doNotRecord": [
+        "raw screenshot or recording",
+        "raw SID URL",
+        "local absolute evidence path",
+        "credential values",
+        "private identity data",
+        "raw platform payload",
+        "private contact fields",
+        "raw device identifier",
+        "full console screenshot",
+        "local profile cache"
+      ]
+    }
+  ],
+  "nextCommands": [
+    "node tools/release/v1-launch-gui-review-draft-pack.mjs --print",
+    "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+    "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+    "node tools/release/v1-launch-gui-submission-integrity.mjs --print",
+    "node tools/release/v1-launch-gui-closure-readiness.mjs --print"
+  ]
+}

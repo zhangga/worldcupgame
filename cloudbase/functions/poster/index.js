@@ -127,11 +127,20 @@ async function savePosterMeta(event, context) {
     updatedAt: savedAt,
     savedAt,
   };
-  const existing = await findPosterMeta(createStore(event, context), posterMeta.id);
-  const savedPosterMeta = await upsertPosterMeta(
-    createStore(event, context),
-    posterMeta,
-  );
+  const store = createStore(event, context);
+  let existing = null;
+  let savedPosterMeta = null;
+
+  try {
+    existing = await findPosterMeta(store, posterMeta.id);
+    savedPosterMeta = await upsertPosterMeta(store, posterMeta);
+  } catch (error) {
+    return fail(
+      "INTERNAL_ERROR",
+      "海报暂时保存失败，请稍后重试",
+      context,
+    );
+  }
 
   return ok(
     {

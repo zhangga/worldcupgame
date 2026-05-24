@@ -1,0 +1,954 @@
+{
+  "version": "w4-02-rc-checklist-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-20T09:00:00+08:00",
+  "releaseDecision": {
+    "status": "no_go_to_production",
+    "reason": "local gates pass, but live CloudBase, live data source, live telemetry, staging load, Wave 1 fresh GUI evidence, UX game-feel review, PK GUI evidence, and live platform sharing/ad evidence are still missing",
+    "lastScheduledReviewAt": "2026-05-19T18:00:00+08:00",
+    "nextReviewAt": "2026-05-20T18:00:00+08:00",
+    "rolloverStatus": "overdue_no_go_review"
+  },
+  "releaseDayPolicy": {
+    "date": "2026-06-11",
+    "noLargeFeatures": true,
+    "allowedActions": [
+      "P0/P1 fix with owner approval",
+      "feature flag rollback",
+      "CloudBase config or data correction",
+      "customer support and stability response"
+    ],
+    "blockedActions": [
+      "new gameplay feature",
+      "new payment or pass entry",
+      "large UI rewrite",
+      "unverified data source behavior change"
+    ]
+  },
+  "gates": [
+    {
+      "id": "auto_regression",
+      "name": "Automated regression",
+      "status": "pass",
+      "owner": "Codex",
+      "evidence": [
+        "2026-05-23 node tools/test/mvp-regression.mjs: 128/128 Pass",
+        "docs/plans/mvp-test-plan.md W4-02 baseline"
+      ],
+      "requiredForProduction": true
+    },
+    {
+      "id": "typecheck",
+      "name": "shared/client typecheck",
+      "status": "pass",
+      "owner": "Codex",
+      "evidence": [
+        "2026-05-23 mvp-regression typecheck:shared Pass",
+        "2026-05-23 mvp-regression typecheck:client Pass"
+      ],
+      "requiredForProduction": true
+    },
+    {
+      "id": "cloudbase_live_smoke",
+      "name": "CloudBase live smoke and indexes",
+      "status": "blocked",
+      "owner": "C",
+      "evidence": [
+        "W0-01 static index manifest Pass",
+        "W0-01 live preflight Pass",
+        "W0-01 live suite redaction gate Pass",
+        "ops/release/w0-external-readiness-snapshot.json: current machine lacks the CloudBase environment alias and owner handoff keeps W0-01 blocked until readiness changes",
+        "ops/release/w0-external-readiness-currentness.json: 2026-05-23 owner probe currentness is external_probe_current_but_blocked; CloudBase live commands remain blocked until TCB_ENV is provided",
+        "W0-01 live smoke report intake contract Pass",
+        "ops/release/w0-01-live-smoke-report-intake-contract.json: validates report version, TCB_ENV, M05/M06 live commands, template skeleton / placeholder guard and redaction before owner review",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json: validates redacted CloudBase live owner review before evidence index or RC updates",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json: required output after validating the redacted CloudBase live owner review report",
+        "ops/release/w0-01-cloudbase-live-evidence-index.json: dev/staging live run, index deployment, transaction, permission, remote config, admin ops and rollback evidence blocked",
+        "No dev/staging live run recorded in repository"
+      ],
+      "requiredForProduction": true,
+      "degradation": "Do not call production ready; keep gray package on mock/staging-only path until live smoke passes or owner signs a written rollback plan",
+      "collectionPlaybook": {
+        "gateId": "cloudbase_live_smoke",
+        "operatorSteps": [
+          "Follow the W0-01 CloudBase live evidence playbooks for dev and staging.",
+          "Record sanitized request-id summaries for index deployment, core smoke, idempotency, remote configs, admin ops, social dependencies, and cleanup.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before updating this RC gate.",
+          "Update the W0-01 evidence index first, then mirror the owner conclusion in this RC checklist.",
+          "If any W0-01 blocking flow remains open, keep releaseDecision no_go_to_production."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "environment alias",
+          "request-id summary"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "private contact fields"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "ops/release/w0-01-live-smoke-report-intake-contract.json",
+          "ops/release/w0-01-live-smoke-report-intake-result.<env>.json"
+        ],
+        "fallbackDecision": "If CloudBase live smoke remains blocked, keep production no-go and limit any gray run to mock or owner-approved staging scope."
+      }
+    },
+    {
+      "id": "data_source_live_sample",
+      "name": "real fixture data source sample",
+      "status": "blocked",
+      "owner": "D",
+      "evidence": [
+        "W0-02 live sample helper Pass",
+        "W0-02 evidence report writer redaction gate Pass",
+        "ops/release/w0-external-readiness-snapshot.json: current machine lacks provider credentials and owner handoff keeps W0-02 blocked until readiness changes",
+        "ops/release/w0-external-readiness-currentness.json: 2026-05-23 owner probe currentness is external_probe_current_but_blocked; data-source live commands remain blocked until provider env is provided",
+        "W0-02 live sample report intake contract Pass",
+        "ops/release/w0-02-live-sample-report-intake-contract.json: distinguishes full sampled, partial_sampled, blocked, template skeleton / placeholder, and unsafe provider reports before owner review",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json: validates redacted data-source owner review before evidence index or RC updates",
+        "ops/release/w0-02-data-source-live-review-intake-result.json: required output after validating the redacted data-source owner review report",
+        "ops/release/w0-02-data-source-live-evidence-index.json: provider credentials, primary/backup live samples, field coverage, manual review fallback, quota plan and sanitized report evidence blocked",
+        "No real provider sample summary recorded in ops/data-source/README.md"
+      ],
+      "requiredForProduction": true,
+      "degradation": "Use manual result entry and needs_review guard; do not claim automated live data validation",
+      "collectionPlaybook": {
+        "gateId": "data_source_live_sample",
+        "operatorSteps": [
+          "Follow the W0-02 data source live evidence playbooks for credential readiness and provider sampling.",
+          "Record sanitized report id, provider status, field coverage, missing fields, and owner fallback decisions.",
+          "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before updating this RC gate.",
+          "Update the W0-02 evidence index first, then mirror the owner conclusion in this RC checklist.",
+          "If both required providers are not sampled, keep automated live data validation blocked."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "sanitized report id",
+          "field coverage summary"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw provider payload",
+          "credential values",
+          "private account identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-review-intake-contract.json",
+          "ops/release/w0-02-data-source-live-review-intake-result.json",
+          "ops/release/w0-02-live-sample-report-intake-contract.json",
+          "ops/data-source/w0-02-live-sample-report.json",
+          "ops/data-source/w0-02-live-sample-report-intake-result.json"
+        ],
+        "fallbackDecision": "If data source live samples remain blocked, use admin manual result entry and needs_review guard for release."
+      }
+    },
+    {
+      "id": "cocos_wdt_manual",
+      "name": "Cocos/WDT 720x1280 manual flow",
+      "status": "needs_review",
+      "owner": "E",
+      "evidence": [
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md: M15-P1-003 Fixed / Manual Verified",
+        "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md: portrait evidence captured",
+        "M15:gui-entrypoints automated gate Pass",
+        "ops/release/w1-core-flow-gui-evidence-index.json: Wave 1 productized onboarding, match center, match detail, settlement, growth and post-match share band fresh Cocos/WDT evidence needs_review",
+        "ops/release/w1-core-flow-review-intake-contract.json: validates every Wave 1 GUI surface has fresh Cocos/WDT evidence ids, owner conclusion, viewport, acceptance checks, template skeleton / placeholder guard before owner review",
+        "ops/release/w1-core-flow-review-intake-result.json: required real review intake result before writing Wave 1 GUI evidence back"
+      ],
+      "requiredForProduction": true,
+      "degradation": "Reuse M15 portrait evidence only as an older baseline; production needs fresh Wave 1 core-flow evidence or release owner downgrade",
+      "collectionPlaybook": {
+        "gateId": "cocos_wdt_manual",
+        "operatorSteps": [
+          "Follow the W1-GUI core flow evidence playbooks for productized Wave 1 surfaces.",
+          "Capture fresh external Cocos Preview and WDT evidence ids for onboarding, match center, match detail, settlement, growth, and post-match share band.",
+          "Run node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json before writing owner conclusions back to the evidence index.",
+          "Update the W1 GUI evidence index first, then mirror the owner conclusion in this RC checklist.",
+          "If any W1 GUI surface remains needs_review, keep this RC gate needs_review."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "platform",
+          "viewport"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "ops/release/w1-core-flow-review-intake-contract.json",
+          "ops/release/w1-core-flow-review-intake-result.json",
+          "ops/release/w4-02-platform-evidence-index.json"
+        ],
+        "fallbackDecision": "If fresh Wave 1 GUI evidence remains missing, keep production no-go or require release owner signed downgrade before review submission."
+      }
+    },
+    {
+      "id": "ux_game_feel_review",
+      "name": "UX02 Player Home game-feel review",
+      "status": "needs_review",
+      "owner": "E",
+      "evidence": [
+        "ops/release/ux-game-feel-evidence-index.json: Player Home game-feel needs fresh Cocos/WDT 720x1280 review and owner sign-off",
+        "ops/release/ux-game-feel-review-intake-contract.json: validates fresh Cocos/WDT evidence ids, UX owner sign-off, Cocos information owner confirmation, template skeleton / placeholder guard, and raw media/SID redaction before index updates",
+        "W1-03 promotion moment automated gate Pass",
+        "UX01 portrait evidence remains accepted as the older baseline only"
+      ],
+      "requiredForProduction": true,
+      "degradation": "Keep production decision blocked until Player Home game-feel is visually accepted or release owner signs a written downgrade",
+      "collectionPlaybook": {
+        "gateId": "ux_game_feel_review",
+        "operatorSteps": [
+          "Follow the UX Game-Feel evidence playbooks for fresh Cocos Preview and WDT Player Home capture.",
+          "Record evidence ids, platform, viewport, UX owner conclusion, and Cocos information profile owner conclusion.",
+          "Update the UX evidence index first, then mirror the owner conclusion in this RC checklist.",
+          "If fresh evidence or owner confirmation is missing, keep this gate needs_review."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "platform",
+          "viewport"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw screenshot or recording",
+          "raw SID URL",
+          "private contact fields",
+          "local profile cache"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/ux-game-feel-evidence-index.json",
+          "ops/release/ux-game-feel-review-intake-contract.json",
+          "ops/release/ux-game-feel-review-intake-result.json"
+        ],
+        "fallbackDecision": "If Player Home game-feel evidence remains missing, do not call UX02 accepted and keep production no-go."
+      }
+    },
+    {
+      "id": "telemetry_live",
+      "name": "live telemetry persistence and privacy evidence",
+      "status": "blocked",
+      "owner": "观测负责人",
+      "evidence": [
+        "W3-02 telemetry local event contract Pass",
+        "W3-02 telemetry runtime hook Pass",
+        "W3-02 settlement telemetry Pass",
+        "T12 telemetry cloud function POC Pass",
+        "ops/release/w3-02-telemetry-live-evidence-index.json: live persistence, TTL, export permission, WDT visibility and privacy samples blocked",
+        "ops/release/w3-02-telemetry-live-review-intake-contract.json: validates redacted telemetry live evidence review, template skeleton / placeholder guard, and raw payload redaction before RC owner updates",
+        "ops/release/w3-02-telemetry-live-review-intake-result.json: required output after validating the redacted telemetry live review report"
+      ],
+      "requiredForProduction": true,
+      "degradation": "Treat telemetry as local QA only; do not rely on live observability or exports for production decision until persistence, retention, export and privacy samples are indexed",
+      "collectionPlaybook": {
+        "gateId": "telemetry_live",
+        "operatorSteps": [
+          "Follow the W3-02 telemetry live evidence playbooks for persistence, retention, export permission, WDT visibility, and privacy sample checks.",
+          "Record sanitized evidence ids, request-id summaries, event names, retention/export conclusions, and owner signoff.",
+          "Run node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json before writing owner conclusions back to the evidence index.",
+          "Update the W3-02 telemetry evidence index first, then mirror the owner conclusion in this RC checklist.",
+          "If live telemetry is not proven, keep observability claims local-only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "request-id summary",
+          "event name"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw telemetry payload",
+          "credential values",
+          "database export",
+          "private contact fields"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w3-02-telemetry-live-evidence-index.json",
+          "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+          "ops/release/w3-02-telemetry-live-review-intake-result.json"
+        ],
+        "fallbackDecision": "If live telemetry evidence remains blocked, treat telemetry as local QA only and do not use live observability for launch decisions."
+      }
+    },
+    {
+      "id": "staging_load_test",
+      "name": "staging 100k hot-match loadtest",
+      "status": "blocked",
+      "owner": "压测负责人",
+      "evidence": [
+        "W3-04 100k hot-match dry-run profile Pass",
+        "ops/release/w3-04-staging-load-evidence-index.json: staging environment, unique indexes, transaction retry, duplicate trigger, partial retry, SLO and rollback evidence blocked",
+        "ops/release/w3-04-staging-load-review-intake-contract.json: validates redacted staging load review, template skeleton / placeholder guard, and raw metrics redaction before RC owner updates",
+        "ops/release/w3-04-staging-load-review-intake-result.json: required output after validating the redacted staging load review report"
+      ],
+      "requiredForProduction": true,
+      "degradation": "Do not claim hot-match capacity; cap gray rollout size or use operator-controlled settlement until staging load evidence passes",
+      "collectionPlaybook": {
+        "gateId": "staging_load_test",
+        "operatorSteps": [
+          "Follow the W3-04 staging load evidence playbooks after W0-01 live smoke passes.",
+          "Record staging environment, unique index, transaction retry, duplicate trigger, partial retry, SLO, and rollback conclusions.",
+          "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before updating this RC gate.",
+          "Update the W3-04 evidence index first, then mirror the owner conclusion in this RC checklist.",
+          "If the staging run is missing or over limit, cap gray rollout size."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "staging environment alias",
+          "metric summary"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw load metrics",
+          "credential values",
+          "database export",
+          "private contact fields"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w3-04-staging-load-review-intake-contract.json",
+          "ops/release/w3-04-staging-load-review-intake-result.json"
+        ],
+        "fallbackDecision": "If staging load evidence remains blocked, do not claim hot-match capacity and keep settlement operator-controlled."
+      }
+    },
+    {
+      "id": "poster_share",
+      "name": "poster generation and share path",
+      "status": "pass_local",
+      "owner": "社交传播负责人",
+      "evidence": [
+        "M18:poster-runtime Pass",
+        "W2-01:poster-runtime-flow Pass",
+        "W3-03:poster-disaster Pass",
+        "ops/release/w4-02-platform-evidence-index.json: poster_save_share pass_local with WDT and real-device gaps tracked",
+        "ops/release/w4-02-platform-evidence-index.json: collection playbook records WDT/real-device save/share steps and redaction rules",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json: validates redacted platform evidence review before RC owner updates",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json: required real platform evidence review intake result before RC owner updates"
+      ],
+      "requiredForProduction": true,
+      "degradation": "If live image save/share fails, keep poster.enabled=true only for local preview or disable poster remotely",
+      "collectionPlaybook": {
+        "gateId": "poster_share",
+        "operatorSteps": [
+          "Follow the W4-02 platform evidence playbook for poster save and share on WDT or a real device.",
+          "Record external evidence ids for save permission/result and share payload summary.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to the evidence index.",
+          "Confirm poster.enabled remote fallback is available if platform evidence fails.",
+          "Update the platform evidence index first, then mirror the owner conclusion in this RC checklist."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "platform",
+          "feature switch summary"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw screenshot or recording",
+          "private contact fields",
+          "full console screenshot",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json"
+        ],
+        "fallbackDecision": "If live poster save/share is not proven, keep poster preview-only or disable poster remotely."
+      }
+    },
+    {
+      "id": "pk_opponent_gui",
+      "name": "PK opponent candidate GUI and battle report",
+      "status": "needs_review",
+      "owner": "社交传播负责人",
+      "evidence": [
+        "W2-03:pk-opponent-flow Pass",
+        "W2-03:pk-gui-evidence Pass",
+        "M10 server-side pk.simulate Pass",
+        "ops/release/w2-03-pk-gui-evidence-index.json: PK entry, candidate selection, refresh/empty/failure and battle report Cocos/WDT evidence needs_review",
+        "ops/release/w2-03-pk-gui-review-intake-contract.json: validates fresh PK GUI Cocos/WDT evidence ids, owner conclusions, pk.enabled fallback, viewport, acceptance checks, template skeleton / placeholder guard and raw media redaction before owner review",
+        "ops/release/w2-03-pk-gui-review-intake-result.json: required real PK GUI review intake result before owner evidence writeback",
+        "ops/release/w4-02-platform-evidence-index.json: pk_opponent_gui needs_review with pk.enabled fallback tracked",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json: validates redacted platform evidence review before RC owner updates",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json: required real platform evidence review intake result before RC owner updates"
+      ],
+      "requiredForProduction": false,
+      "degradation": "Disable pk.enabled remotely or keep PK limited to gray testing; core prediction, settlement, claim, growth and poster paths continue",
+      "collectionPlaybook": {
+        "gateId": "pk_opponent_gui",
+        "operatorSteps": [
+          "Follow the W2-03 PK GUI and W4-02 platform evidence playbooks for PK entry, candidate selection, refresh/empty/failure and battle report generation.",
+          "Record external evidence ids for Cocos Preview or WDT PK surfaces and owner conclusion.",
+          "Run node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json before writing owner conclusions back to the evidence index.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to the platform index.",
+          "Confirm pk.enabled remote fallback can hide PK without blocking the core path.",
+          "Update the PK GUI and platform evidence indexes first, then mirror the owner conclusion in this RC checklist."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "platform",
+          "feature switch summary"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw screenshot or recording",
+          "private contact fields",
+          "full console screenshot",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w2-03-pk-gui-evidence-index.json",
+          "ops/release/w2-03-pk-gui-review-intake-contract.json",
+          "ops/release/w2-03-pk-gui-review-intake-result.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json"
+        ],
+        "fallbackDecision": "If PK GUI evidence is missing, disable pk.enabled remotely; core gameplay remains available."
+      }
+    },
+    {
+      "id": "ad_complete_watch",
+      "name": "rewarded video complete-watch reward path",
+      "status": "pass_local",
+      "owner": "商业化负责人",
+      "evidence": [
+        "M12 rewarded video double reward Pass",
+        "W3-03:ad-disaster Pass",
+        "review build matrix keeps ad.enabled=false",
+        "ops/release/w4-02-platform-evidence-index.json: ad_complete_watch pass_local with complete-watch callback gap tracked",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json: validates redacted platform evidence review before RC owner updates",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json: required real platform evidence review intake result before RC owner updates"
+      ],
+      "requiredForProduction": false,
+      "degradation": "Disable ad.enabled remotely; core prediction, settlement, claim and growth paths continue",
+      "collectionPlaybook": {
+        "gateId": "ad_complete_watch",
+        "operatorSteps": [
+          "Follow the W4-02 platform evidence playbook for rewarded video complete-watch or disabled-ad signoff.",
+          "Record external evidence ids for complete-watch callback and live grant request summary if enabled.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to the evidence index.",
+          "Confirm ad.enabled is disabled in review and remotely controllable elsewhere.",
+          "Update the platform evidence index first, then mirror the owner conclusion in this RC checklist."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "platform",
+          "feature switch summary"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw screenshot or recording",
+          "private contact fields",
+          "full console screenshot",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json"
+        ],
+        "fallbackDecision": "If ad complete-watch evidence is missing, disable ad.enabled remotely; core gameplay remains available."
+      }
+    },
+    {
+      "id": "leaderboard_recalculate",
+      "name": "leaderboard recalculation and degradation",
+      "status": "pass_local",
+      "owner": "社交传播负责人",
+      "evidence": [
+        "M11 leaderboard MVP Pass",
+        "W2-04:leaderboard-cache Pass",
+        "W3-01:leaderboard-guards Pass",
+        "W3-03:leaderboard-disaster Pass",
+        "ops/release/w4-02-platform-evidence-index.json: leaderboard_recalculate pass_local with staging scheduled run gap tracked",
+        "ops/release/w4-02-platform-evidence-review-intake-contract.json: validates redacted platform evidence review before RC owner updates",
+        "ops/release/w4-02-platform-evidence-review-intake-result.json: required real platform evidence review intake result before RC owner updates"
+      ],
+      "requiredForProduction": false,
+      "degradation": "Disable leaderboard.enabled remotely; core gameplay remains available",
+      "collectionPlaybook": {
+        "gateId": "leaderboard_recalculate",
+        "operatorSteps": [
+          "Follow the W4-02 platform evidence playbook for leaderboard recalculation and WDT entry visibility.",
+          "Record external evidence ids for scheduled/staging recalculation and WDT rank entry checks.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to the evidence index.",
+          "Confirm leaderboard.enabled remote fallback is available if live recalculation fails.",
+          "Update the platform evidence index first, then mirror the owner conclusion in this RC checklist."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "gate status",
+          "platform",
+          "feature switch summary"
+        ],
+        "doNotRecord": [
+          "raw evidence file",
+          "raw screenshot or recording",
+          "private contact fields",
+          "full console screenshot",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-rc-checklist.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json"
+        ],
+        "fallbackDecision": "If leaderboard recalculation evidence is missing, disable leaderboard.enabled remotely; core gameplay remains available."
+      }
+    },
+    {
+      "id": "build_matrix",
+      "name": "review gray production build matrix",
+      "status": "pass",
+      "owner": "发布负责人",
+      "evidence": [
+        "client/build-matrix/w4-01-build-matrix.json",
+        "W4-01:build-matrix Pass"
+      ],
+      "requiredForProduction": true
+    }
+  ],
+  "riskLedger": {
+    "unresolvedP0": [],
+    "openP1": [
+      {
+        "id": "RC-P1-001",
+        "source": "W0-01",
+        "title": "CloudBase live smoke not recorded",
+        "owner": "C",
+        "dueAt": "2026-05-19T18:00:00+08:00",
+        "degradation": "Keep production decision blocked; gray can only proceed with mock/staging scope and rollback owner",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-001",
+          "operatorSteps": [
+            "Close or downgrade the W0-01 evidence index blocking flows.",
+            "Record sanitized evidence ids and rollback owner conclusion.",
+            "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before closing this risk.",
+            "Update cloudbase_live_smoke gate status in this RC checklist.",
+            "Keep releaseDecision no_go_to_production until owner conclusion is accepted."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw CloudBase payload",
+            "credential values",
+            "database export"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+            "ops/release/w0-01-cloudbase-live-review-intake-result.json"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-002",
+        "source": "W0-02",
+        "title": "real fixture sample not recorded",
+        "owner": "D",
+        "dueAt": "2026-05-19T18:00:00+08:00",
+        "degradation": "Use admin manual result entry and needs_review guard until sample coverage is proven",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-002",
+          "operatorSteps": [
+            "Close or downgrade the W0-02 evidence index blocking flows.",
+            "Record sanitized report ids, field coverage, and owner fallback decisions.",
+            "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before closing this risk.",
+            "Update data_source_live_sample gate status in this RC checklist.",
+            "If both providers are not sampled, record manual result fallback as the release decision."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw provider payload",
+            "credential values",
+            "private account identifiers"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w0-02-data-source-live-evidence-index.json",
+            "ops/release/w0-02-data-source-live-review-intake-contract.json",
+            "ops/release/w0-02-data-source-live-review-intake-result.json"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-003",
+        "source": "W4-01",
+        "title": "Cocos splash entitlement form needs release-owner confirmation",
+        "owner": "E",
+        "dueAt": "2026-05-24T18:00:00+08:00",
+        "degradation": "Automated inspection shows customSplash/removeSplash are enabled but incomplete; confirm in Cocos Creator release UI before submitting review build",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-003",
+          "operatorSteps": [
+            "Follow the UX evidence index Cocos information profile playbook.",
+            "Record release owner conclusion and redacted customSplash/removeSplash status.",
+            "Update ux_game_feel_review gate and this risk in the RC checklist.",
+            "If owner requires profile changes, open a separate config task before review submission."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw SID URL",
+            "raw screenshot or recording",
+            "local profile cache"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/ux-game-feel-evidence-index.json"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-004",
+        "source": "W2-01",
+        "title": "live poster image save/share still needs platform evidence",
+        "owner": "社交传播负责人",
+        "dueAt": "2026-05-30T18:00:00+08:00",
+        "degradation": "Disable poster remotely or keep preview-only fallback",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-004",
+          "operatorSteps": [
+            "Follow the W4-02 platform poster save/share playbook.",
+            "Record WDT or real-device evidence ids and remote fallback conclusion.",
+            "Validate the redacted platform review through node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before closing the risk.",
+            "Update poster_share gate status in this RC checklist.",
+            "If platform evidence is missing, record preview-only or disabled poster decision."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-005",
+        "source": "M17",
+        "title": "gray user evidence and private mapping review not complete",
+        "owner": "A",
+        "dueAt": "2026-05-24T18:00:00+08:00",
+        "degradation": "Do not expand to 100+; keep Dry Run blocked until private review passes",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-005",
+          "operatorSteps": [
+            "Review the private mapping source outside the repository and confirm 20/20 rows.",
+            "Run one anonymized operations-record smoke chain.",
+            "Run node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json before dry-run expansion.",
+            "Reject templateOnly, draft_template_not_evidence, or unresolved <redacted ...> placeholder review reports; these remain blocked_unsafe_review_record and cannot trigger OPS-02 readiness.",
+            "Run node tools/release/m17-dryrun-readiness-guard.mjs after the OPS-01 intake result is written; stale result versions, wrong task/source ids, reviewVersion mismatches, incomplete ready flows, missing redaction refs, or unresolved placeholders must keep canInviteDryRun=false.",
+            "Record only anonymized evidence ids and owner conclusion in repository docs.",
+            "Keep 100+ gray expansion blocked until private review passes."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "private contact fields",
+            "phone number",
+            "private mapping table"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+            "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+            "ops/playtest/m17-gray-rollout/m17-dryrun-readiness-guard.json",
+            "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+            "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+            "docs/plans/mvp-test-plan.md"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-006",
+        "source": "W2-02",
+        "title": "live code2Session and group decrypt evidence not recorded",
+        "owner": "社交传播负责人",
+        "dueAt": "2026-05-30T18:00:00+08:00",
+        "degradation": "Keep groupShare on mock/provided fallback or disable groupShare remotely until live WDT/CloudBase evidence passes",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-006",
+          "operatorSteps": [
+            "Follow the W0-01 auth/group session and W4-02 platform group playbooks.",
+            "Record sanitized request-id summaries and WDT or real-device evidence ids.",
+            "Validate the redacted platform review through node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before closing the risk.",
+            "Update cloudbase_live_smoke and platform evidence references before changing this risk.",
+            "If live group decrypt remains missing, record mock/provided fallback or disabled groupShare decision."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw CloudBase payload",
+            "raw screenshot or recording",
+            "private contact fields"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-007",
+        "source": "W3-04",
+        "title": "staging 100k loadtest evidence not recorded",
+        "owner": "压测负责人",
+        "dueAt": "2026-06-04T18:00:00+08:00",
+        "degradation": "Do not claim hot-match capacity; cap gray rollout size or use operator-controlled settlement until staging load evidence passes",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-007",
+          "operatorSteps": [
+            "Follow the W3-04 staging load evidence playbooks after W0-01 live readiness.",
+            "Record staging evidence ids, aggregate metric summaries, and rollback conclusion.",
+            "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before closing this risk.",
+            "Update staging_load_test gate status in this RC checklist.",
+            "If staging evidence is missing, record gray-size cap and operator-controlled settlement fallback."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw load metrics",
+            "database export",
+            "private contact fields"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w3-04-staging-load-evidence-index.json",
+            "ops/release/w3-04-staging-load-review-intake-contract.json",
+            "ops/release/w3-04-staging-load-review-intake-result.json"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-008",
+        "source": "UX02",
+        "title": "UX02 Player Home game-feel review not recorded",
+        "owner": "E",
+        "dueAt": "2026-05-24T18:00:00+08:00",
+        "degradation": "Keep Player Home as accepted portrait baseline only; do not call the UX02 game-feel pass done until fresh 720x1280 Cocos/WDT evidence and owner sign-off are indexed",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-008",
+          "operatorSteps": [
+            "Follow the UX Game-Feel Player Home evidence playbook.",
+            "Record fresh Cocos Preview and WDT evidence ids plus UX owner conclusion.",
+            "Update ux_game_feel_review gate status in this RC checklist.",
+            "If fresh evidence is missing, keep Player Home on the accepted portrait baseline only."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/ux-game-feel-evidence-index.json"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-009",
+        "source": "W1-GUI",
+        "title": "Wave 1 productized core-flow GUI evidence not recorded",
+        "owner": "E",
+        "dueAt": "2026-05-24T18:00:00+08:00",
+        "degradation": "Reuse M15 portrait evidence only as an older baseline; do not call Wave 1 GUI accepted until fresh Cocos/WDT evidence and owner conclusion are indexed",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-009",
+          "operatorSteps": [
+            "Follow the W1-GUI core flow evidence playbooks for every blocking surface.",
+            "Record fresh Cocos Preview and WDT evidence ids plus owner conclusion.",
+            "Run node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json before closing the risk.",
+            "Update cocos_wdt_manual gate status in this RC checklist after the W1 evidence index is closed.",
+            "If fresh evidence is missing, keep Wave 1 GUI in needs_review and record owner downgrade before review submission."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "ops/release/w4-02-platform-evidence-index.json"
+          ]
+        }
+      },
+      {
+        "id": "RC-P1-010",
+        "source": "W2-03",
+        "title": "PK GUI evidence not recorded",
+        "owner": "社交传播负责人",
+        "dueAt": "2026-05-30T18:00:00+08:00",
+        "degradation": "Keep pk.enabled disabled or limited to gray testing until PK entry, candidate selection and server-generated battle report evidence are indexed",
+        "resolutionPlaybook": {
+          "riskId": "RC-P1-010",
+          "operatorSteps": [
+            "Follow the W2-03 PK GUI evidence playbooks for every blocking surface.",
+            "Record fresh Cocos Preview or WDT evidence ids plus owner conclusion.",
+            "Run node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json before closing the risk.",
+            "Validate the redacted platform review through node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before mirroring the platform conclusion.",
+            "Update pk_opponent_gui gate status in this RC checklist after the PK evidence index is closed.",
+            "If fresh evidence is missing, keep pk.enabled disabled or gray-only."
+          ],
+          "recordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w2-03-pk-gui-evidence-index.json",
+            "ops/release/w2-03-pk-gui-review-intake-contract.json",
+            "ops/release/w2-03-pk-gui-review-intake-result.json",
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json"
+          ]
+        }
+      }
+    ],
+    "openP2": [
+      {
+        "id": "M15-P2-003",
+        "title": "WDT internal security info warning remains under observation",
+        "owner": "E",
+        "dueAt": "2026-05-24T18:00:00+08:00",
+        "degradation": "Observe in real device or later base library; upgrade only if user path is affected"
+      }
+    ]
+  },
+  "finalChecklist": [
+    "Run node tools/test/mvp-regression.mjs and confirm all checks pass",
+    "Review ops/release/w4-02-readiness-summary.json for the current production blockers, gray-only remote switches, evidence index gaps and next review queue",
+    "Review ops/release/w4-02-owner-handoff.json for owner-sorted commands, output refs, redaction limits and fallback decisions",
+    "Review ops/release/w4-02-review-snapshot.json for the 2026-05-20 overdue no-go rollover before changing releaseDecision",
+    "Review ops/release/w4-02-release-decision-guard.json and keep releaseDecision no-go until canChangeToGo=true",
+    "Run W0-01 live smoke in dev/staging and record request ids",
+    "Run W0-02 live sample and record field coverage without private credentials",
+    "Close ops/release/w3-02-telemetry-live-evidence-index.json live telemetry persistence, retention, export and WDT visibility gaps",
+    "Close ops/release/w3-04-staging-load-evidence-index.json staging 100k loadtest index, transaction, SLO and rollback gaps",
+    "Close ops/release/w1-core-flow-gui-evidence-index.json Wave 1 productized Cocos/WDT core-flow evidence gaps",
+    "Close ops/release/ux-game-feel-evidence-index.json Player Home game-feel review and Cocos information profile confirmation",
+    "Close ops/release/w2-03-pk-gui-evidence-index.json PK entry, candidate selection and battle report GUI evidence gaps or disable pk.enabled",
+    "Review ops/release/w4-02-platform-evidence-index.json and close required WDT/live platform evidence gaps",
+    "Capture latest Cocos/WDT portrait RC screenshots or reuse accepted evidence with owner sign-off",
+    "Verify review build uses client:review and gray/production use their matching remote config ids",
+    "Confirm payment, pass and shop entries are absent in all builds",
+    "Confirm poster, groupShare, pk, leaderboard, subscribe and ad can be remotely disabled",
+    "Confirm unresolved P0 remains zero and every open P1 has owner, dueAt and degradation",
+    "Confirm June 11 release-day policy blocks large features"
+  ]
+}

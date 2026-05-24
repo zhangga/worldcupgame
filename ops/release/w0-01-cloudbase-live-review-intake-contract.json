@@ -1,0 +1,322 @@
+{
+  "version": "w0-01-cloudbase-live-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W0-01",
+  "status": "awaiting_cloudbase_live_review",
+  "acceptedReviewVersion": "w0-01-cloudbase-live-review-report-20260519",
+  "expectedReviewPaths": [
+    "ops/release/w0-01-cloudbase-live-review-intake-report.json"
+  ],
+  "requiredFlowIds": [
+    "index_manifest_deployment",
+    "cloudbase_core_smoke",
+    "idempotency_transactions",
+    "remote_configs_live",
+    "admin_settlement_ops_live",
+    "auth_group_session_live",
+    "poster_ad_leaderboard_live",
+    "rollback_and_cleanup"
+  ],
+  "requiredProductionFlowIds": [
+    "index_manifest_deployment",
+    "cloudbase_core_smoke",
+    "idempotency_transactions",
+    "remote_configs_live",
+    "admin_settlement_ops_live",
+    "auth_group_session_live",
+    "poster_ad_leaderboard_live",
+    "rollback_and_cleanup"
+  ],
+  "requiredEvidenceKeys": [
+    "dev_index_deployment_confirmation",
+    "staging_index_deployment_confirmation",
+    "unique_index_conflict_review",
+    "owner_conclusion_index_manifest_deployment",
+    "dev_m05_live_request_ids",
+    "staging_m05_live_request_ids",
+    "cloudbase_collection_permission_confirmation",
+    "smoke_data_cleanup_confirmation",
+    "owner_conclusion_cloudbase_core_smoke",
+    "dev_m06_live_result",
+    "staging_m06_live_result",
+    "staging_duplicate_trigger_idempotency",
+    "transaction_retry_observation",
+    "owner_conclusion_idempotency_transactions",
+    "remoteConfigs_live_read_request_ids",
+    "remoteConfigs_live_write_or_import_confirmation",
+    "payment_pass_shop_forced_off_live",
+    "remote_disable_switch_smoke",
+    "owner_conclusion_remote_configs_live",
+    "adminAuditLogs_live_request_id",
+    "needs_review_live_match_id",
+    "retrySettlement_live_request_id",
+    "adminCompensationRecords_live_request_id",
+    "owner_conclusion_admin_settlement_ops_live",
+    "auth_login_live_request_id",
+    "wechatSessions_live_write_confirmation",
+    "group_decrypt_live_request_id",
+    "wdt_or_real_device_group_reentry",
+    "owner_conclusion_auth_group_session_live",
+    "posterMetas_live_write_request_id",
+    "adRewardGrants_live_request_id_or_disabled_signoff",
+    "leaderboard_live_recalculate_request_id",
+    "remote_disable_switch_result",
+    "owner_conclusion_poster_ad_leaderboard_live",
+    "rollback_owner_signoff",
+    "failed_command_triage_template_if_needed",
+    "release_owner_no_go_confirmation",
+    "owner_conclusion_rollback_and_cleanup"
+  ],
+  "flowTargets": [
+    {
+      "targetId": "index_manifest_deployment",
+      "type": "cloudbase_live_flow",
+      "currentStatus": "needs_review",
+      "flowName": "CloudBase index manifest deployment",
+      "owner": "C",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "dev_index_deployment_confirmation",
+        "staging_index_deployment_confirmation",
+        "unique_index_conflict_review",
+        "owner_conclusion_index_manifest_deployment"
+      ],
+      "missingEvidence": [
+        "dev_index_deployment_confirmation",
+        "staging_index_deployment_confirmation",
+        "unique_index_conflict_review"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "cloudbase/database/m05-indexes.json"
+      ]
+    },
+    {
+      "targetId": "cloudbase_core_smoke",
+      "type": "cloudbase_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "Core prediction, settlement, claim, and upgrade live smoke",
+      "owner": "C",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "dev_m05_live_request_ids",
+        "staging_m05_live_request_ids",
+        "cloudbase_collection_permission_confirmation",
+        "smoke_data_cleanup_confirmation",
+        "owner_conclusion_cloudbase_core_smoke"
+      ],
+      "missingEvidence": [
+        "dev_m05_live_request_ids",
+        "staging_m05_live_request_ids",
+        "cloudbase_collection_permission_confirmation",
+        "smoke_data_cleanup_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "ops/release/w0-01-cloudbase-live-smoke-report.dev.json",
+        "ops/release/w0-01-cloudbase-live-smoke-report.staging.json"
+      ]
+    },
+    {
+      "targetId": "idempotency_transactions",
+      "type": "cloudbase_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "Live idempotency and transaction behavior",
+      "owner": "C",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "dev_m06_live_result",
+        "staging_m06_live_result",
+        "staging_duplicate_trigger_idempotency",
+        "transaction_retry_observation",
+        "owner_conclusion_idempotency_transactions"
+      ],
+      "missingEvidence": [
+        "dev_m06_live_result",
+        "staging_m06_live_result",
+        "staging_duplicate_trigger_idempotency",
+        "transaction_retry_observation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "docs/architecture/settlement.md",
+        "ops/release/w3-04-staging-load-evidence-index.json"
+      ]
+    },
+    {
+      "targetId": "remote_configs_live",
+      "type": "cloudbase_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "remoteConfigs live read and safety switches",
+      "owner": "C",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "remoteConfigs_live_read_request_ids",
+        "remoteConfigs_live_write_or_import_confirmation",
+        "payment_pass_shop_forced_off_live",
+        "remote_disable_switch_smoke",
+        "owner_conclusion_remote_configs_live"
+      ],
+      "missingEvidence": [
+        "remoteConfigs_live_read_request_ids",
+        "remoteConfigs_live_write_or_import_confirmation",
+        "payment_pass_shop_forced_off_live",
+        "remote_disable_switch_smoke"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "cloudbase/functions/config/client-config-presets.json",
+        "ops/release/w4-02-rc-checklist.json"
+      ]
+    },
+    {
+      "targetId": "admin_settlement_ops_live",
+      "type": "cloudbase_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "admin audit, needs_review, retry, compensation live path",
+      "owner": "C",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "adminAuditLogs_live_request_id",
+        "needs_review_live_match_id",
+        "retrySettlement_live_request_id",
+        "adminCompensationRecords_live_request_id",
+        "owner_conclusion_admin_settlement_ops_live"
+      ],
+      "missingEvidence": [
+        "adminAuditLogs_live_request_id",
+        "needs_review_live_match_id",
+        "retrySettlement_live_request_id",
+        "adminCompensationRecords_live_request_id"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "docs/api/admin-tools.md",
+        "docs/architecture/settlement.md"
+      ]
+    },
+    {
+      "targetId": "auth_group_session_live",
+      "type": "cloudbase_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "auth.login session and group decrypt live path",
+      "owner": "社交传播负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "auth_login_live_request_id",
+        "wechatSessions_live_write_confirmation",
+        "group_decrypt_live_request_id",
+        "wdt_or_real_device_group_reentry",
+        "owner_conclusion_auth_group_session_live"
+      ],
+      "missingEvidence": [
+        "auth_login_live_request_id",
+        "wechatSessions_live_write_confirmation",
+        "group_decrypt_live_request_id",
+        "wdt_or_real_device_group_reentry"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "ops/release/w4-02-platform-evidence-index.json",
+        "docs/product/social-v1.md"
+      ]
+    },
+    {
+      "targetId": "poster_ad_leaderboard_live",
+      "type": "cloudbase_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "poster, ad, and leaderboard CloudBase live dependencies",
+      "owner": "社交传播负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "posterMetas_live_write_request_id",
+        "adRewardGrants_live_request_id_or_disabled_signoff",
+        "leaderboard_live_recalculate_request_id",
+        "remote_disable_switch_result",
+        "owner_conclusion_poster_ad_leaderboard_live"
+      ],
+      "missingEvidence": [
+        "posterMetas_live_write_request_id",
+        "adRewardGrants_live_request_id_or_disabled_signoff",
+        "leaderboard_live_recalculate_request_id",
+        "remote_disable_switch_result"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "ops/release/w4-02-platform-evidence-index.json",
+        "docs/product/social-v1.md"
+      ]
+    },
+    {
+      "targetId": "rollback_and_cleanup",
+      "type": "cloudbase_live_flow",
+      "currentStatus": "needs_review",
+      "flowName": "Rollback owner, smoke data cleanup, and release decision record",
+      "owner": "发布负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "rollback_owner_signoff",
+        "smoke_data_cleanup_confirmation",
+        "failed_command_triage_template_if_needed",
+        "release_owner_no_go_confirmation",
+        "owner_conclusion_rollback_and_cleanup"
+      ],
+      "missingEvidence": [
+        "rollback_owner_signoff",
+        "smoke_data_cleanup_confirmation",
+        "failed_command_triage_template_if_needed",
+        "release_owner_no_go_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "ops/release/w4-02-rc-checklist.json",
+        "docs/project-progress-board.md"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review must include every W0-01 CloudBase live flow before gate closure",
+    "each flow must include all missingEvidence keys plus an owner conclusion before gate closure",
+    "each flow must include redactionVerified=true before gate closure",
+    "each flow must include environmentCoverageAccepted=true before gate closure",
+    "each flow must include cleanupVerified=true before gate closure",
+    "review text must not contain raw CloudBase evidence, local evidence paths, personal identifiers, credential values, database exports, full console screenshots, or banned compliance terms",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w0-01-cloudbase-live-evidence-index.json",
+    "rawPayloadCommitted": false,
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "evidence id",
+    "request-id summary",
+    "environment alias",
+    "collection or feature summary",
+    "cleanup or rollback conclusion",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/w0-01-cloudbase-live-evidence-index.json"
+  ]
+}

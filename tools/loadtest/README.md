@@ -22,6 +22,46 @@ npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs
 npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs --predictions=20000 --failures=100 --claim-sample=100
 ```
 
+## W3-04 100k 热门比赛 profile
+
+W3-04 新增 `hot-match-100k` profile，用于为首发热门比赛赛后峰值做本地和 live 演练准备。快速门禁可先跑 dry-run：
+
+```bash
+node tools/loadtest/w3-04-loadtest-profile.test.mjs
+npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs --profile=hot-match-100k --dry-run
+node tools/release/w3-04-staging-load-evidence-index.test.mjs
+node tools/release/w3-04-staging-load-review-intake.test.mjs
+```
+
+dry-run 不写入 memory store，只输出机器可读计划：
+
+- `predictions=100000`
+- `failures=370`
+- `claimSample=256`
+- `acceptanceTarget=hot_match_100k_predictions`
+- `liveRequired=true`
+
+正式本地预演命令：
+
+```bash
+npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs --profile=hot-match-100k
+```
+
+进入 CloudBase staging live 压测前，必须先确认：
+
+- `settlements.idempotencyKey` 唯一索引。
+- `settlements.predictionId` 唯一索引。
+- `rewards.sourceType/sourceId/userId` 唯一索引。
+- CloudBase transaction 和 retry 行为。
+- 重复触发 settlement 不创建额外 reward。
+
+RC 证据索引：
+
+- `ops/release/w3-04-staging-load-evidence-index.json` 只记录脱敏摘要、证据 ID、requestId 口径和 owner 结论。
+- `ops/release/w3-04-staging-load-review-intake-contract.json` 校验真实压测 review 写回前必须具备 evidence key、owner conclusion、redactionVerified、metricSummaryAccepted、rollbackVerified，且不包含原始压测指标或数据导出。
+- 每个未通过 staging/live requirement 都带 `collectionPlaybook`，覆盖操作者步骤、只记录字段、禁止记录项、输出索引和 fallback decision。
+- 当前索引状态为 `blocked_staging_live`；dry-run 已通过，但真实 staging 100k 运行、SLO/error budget、回滚清理仍需环境与 owner 到位后补证据。
+
 ## 场景覆盖
 
 | 场景 | 覆盖点 | 通过标准 |

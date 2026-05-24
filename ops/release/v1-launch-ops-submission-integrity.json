@@ -1,0 +1,222 @@
+{
+  "version": "v1-launch-ops-submission-integrity-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T19:00:00.000+08:00",
+  "status": "blocked_missing_ops_reports",
+  "owner": "观测负责人/压测负责人/社交传播负责人",
+  "policy": {
+    "redactedSubmissionGuardOnly": true,
+    "rawEvidenceCommitted": false,
+    "rawPayloadCommitted": false,
+    "rawMetricsCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "validatesResultMatchesReport": true,
+    "canApplyAutomatically": false
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-ops-review-draft-pack.json",
+    "ops/release/v1-launch-ops-closure-readiness.json",
+    "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+    "ops/release/w3-04-staging-load-review-intake-contract.json",
+    "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+    "ops/release/w3-02-telemetry-live-review-intake-report.json",
+    "ops/release/w3-02-telemetry-live-review-intake-result.json",
+    "ops/release/w3-04-staging-load-review-intake-report.json",
+    "ops/release/w3-04-staging-load-review-intake-result.json",
+    "ops/release/w4-02-platform-evidence-review-intake-report.json",
+    "ops/release/w4-02-platform-evidence-review-intake-result.json"
+  ],
+  "sourceDraftPack": {
+    "version": "v1-launch-ops-review-draft-pack-20260520",
+    "status": "drafts_need_real_ops_owner_evidence",
+    "draftCount": 3,
+    "allDraftSkeletonsBlocked": true
+  },
+  "sourceClosureReadiness": {
+    "version": "v1-launch-ops-closure-readiness-20260520",
+    "status": "blocked_missing_ops_results",
+    "stillNoGo": true
+  },
+  "summary": {
+    "submissionCount": 3,
+    "missingReportCount": 3,
+    "missingResultCount": 3,
+    "resultMismatchCount": 0,
+    "unsafeReportCount": 0,
+    "acceptedSubmissionCount": 0,
+    "candidateRequirementIds": [],
+    "blockedRequirementIds": [
+      "telemetry_live",
+      "staging_load_test",
+      "required_platform_flows"
+    ],
+    "canProceedToClosureReadiness": false,
+    "canProceedToEvidenceIndexWriteback": false,
+    "stillNoGo": true
+  },
+  "submissions": [
+    {
+      "requirementId": "telemetry_live",
+      "owner": [
+        "观测负责人"
+      ],
+      "reportPath": "ops/release/w3-02-telemetry-live-review-intake-report.json",
+      "resultPath": "ops/release/w3-02-telemetry-live-review-intake-result.json",
+      "contractPath": "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+      "reportExists": false,
+      "resultExists": false,
+      "reportSource": "file",
+      "resultSource": "file",
+      "status": "blocked_missing_ops_report",
+      "validatorStatus": "missing",
+      "canUpdateEvidenceIndex": false,
+      "canCloseRequirement": false,
+      "resultMatchesReport": false,
+      "expectedResultDigest": null,
+      "providedResultDigest": null,
+      "evidenceSummary": null,
+      "blockingReasons": [
+        "missing OPS report blocks result trust"
+      ],
+      "candidateUpdateCount": 0,
+      "nextCommand": "node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json",
+      "recordOnly": [
+        "evidence id",
+        "sanitized request id or event name",
+        "environment or WDT profile",
+        "redaction conclusion",
+        "retention or export conclusion",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw telemetry payload",
+        "raw load metrics",
+        "raw platform payload",
+        "raw screenshot or recording",
+        "local absolute evidence path",
+        "credential values",
+        "private identifiers",
+        "database export",
+        "full console screenshot",
+        "raw payload",
+        "stack trace",
+        "contact fields",
+        "local evidence path"
+      ]
+    },
+    {
+      "requirementId": "staging_load_test",
+      "owner": [
+        "压测负责人"
+      ],
+      "reportPath": "ops/release/w3-04-staging-load-review-intake-report.json",
+      "resultPath": "ops/release/w3-04-staging-load-review-intake-result.json",
+      "contractPath": "ops/release/w3-04-staging-load-review-intake-contract.json",
+      "reportExists": false,
+      "resultExists": false,
+      "reportSource": "file",
+      "resultSource": "file",
+      "status": "blocked_missing_ops_report",
+      "validatorStatus": "missing",
+      "canUpdateEvidenceIndex": false,
+      "canCloseRequirement": false,
+      "resultMatchesReport": false,
+      "expectedResultDigest": null,
+      "providedResultDigest": null,
+      "evidenceSummary": null,
+      "blockingReasons": [
+        "missing OPS report blocks result trust"
+      ],
+      "candidateUpdateCount": 0,
+      "nextCommand": "node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json",
+      "recordOnly": [
+        "evidence id",
+        "staging environment or run id",
+        "sanitized request-id summary",
+        "aggregate metric summary",
+        "rollback or cleanup conclusion",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw telemetry payload",
+        "raw load metrics",
+        "raw platform payload",
+        "raw screenshot or recording",
+        "local absolute evidence path",
+        "credential values",
+        "private identifiers",
+        "database export",
+        "full console screenshot",
+        "raw metrics",
+        "raw datastore dump",
+        "personal identifiers",
+        "local evidence path"
+      ]
+    },
+    {
+      "requirementId": "required_platform_flows",
+      "owner": [
+        "E",
+        "社交传播负责人",
+        "商业化负责人"
+      ],
+      "reportPath": "ops/release/w4-02-platform-evidence-review-intake-report.json",
+      "resultPath": "ops/release/w4-02-platform-evidence-review-intake-result.json",
+      "contractPath": "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+      "reportExists": false,
+      "resultExists": false,
+      "reportSource": "file",
+      "resultSource": "file",
+      "status": "blocked_missing_ops_report",
+      "validatorStatus": "missing",
+      "canUpdateEvidenceIndex": false,
+      "canCloseRequirement": false,
+      "resultMatchesReport": false,
+      "expectedResultDigest": null,
+      "providedResultDigest": null,
+      "evidenceSummary": null,
+      "blockingReasons": [
+        "missing OPS report blocks result trust"
+      ],
+      "candidateUpdateCount": 0,
+      "nextCommand": "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+      "recordOnly": [
+        "evidence id",
+        "platform type",
+        "viewport or environment",
+        "remote switch state",
+        "sanitized requestId or result",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw telemetry payload",
+        "raw load metrics",
+        "raw platform payload",
+        "raw screenshot or recording",
+        "local absolute evidence path",
+        "credential values",
+        "private identifiers",
+        "database export",
+        "full console screenshot",
+        "raw screenshots or recordings",
+        "private contact fields",
+        "provider credentials",
+        "session key",
+        "encryptedData",
+        "iv",
+        "openGId",
+        "cloud file url"
+      ]
+    }
+  ],
+  "nextCommands": [
+    "node tools/release/v1-launch-ops-review-draft-pack.mjs --print",
+    "node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json",
+    "node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json",
+    "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+    "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+    "node tools/release/v1-launch-ops-closure-readiness.mjs --print"
+  ]
+}

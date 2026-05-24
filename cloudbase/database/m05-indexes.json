@@ -1,6 +1,6 @@
 {
-  "version": "m05-persistent-store-v0",
-  "updatedAt": "2026-05-09",
+  "version": "w0-01-live-indexes-v1",
+  "updatedAt": "2026-05-17",
   "notes": [
     "This is an operator checklist for CloudBase dev/staging index setup.",
     "Business id is written to both _id and id by the M05 CloudBase store where possible.",
@@ -34,6 +34,16 @@
           "name": "uniq_players_userId",
           "fields": ["userId"],
           "unique": true
+        },
+        {
+          "name": "idx_players_rank_rankScore",
+          "fields": ["rank", "rankScore"],
+          "unique": false
+        },
+        {
+          "name": "idx_players_rankScore",
+          "fields": ["rankScore"],
+          "unique": false
         }
       ]
     },
@@ -68,6 +78,11 @@
         {
           "name": "idx_predictions_status_match",
           "fields": ["status", "matchId"],
+          "unique": false
+        },
+        {
+          "name": "idx_predictions_sourceGroupKey_matchId",
+          "fields": ["sourceGroupKey", "matchId"],
           "unique": false
         }
       ]
@@ -113,6 +128,161 @@
         {
           "name": "idx_rewards_expiresAt",
           "fields": ["expiresAt"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "remoteConfigs",
+      "indexes": [
+        {
+          "name": "uniq_remoteConfigs_id",
+          "fields": ["id"],
+          "unique": true
+        },
+        {
+          "name": "idx_remoteConfigs_environment",
+          "fields": ["environment"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "adRewardWatches",
+      "indexes": [
+        {
+          "name": "uniq_adRewardWatches_id",
+          "fields": ["id"],
+          "unique": true
+        },
+        {
+          "name": "idx_adRewardWatches_user_reward_scene",
+          "fields": ["userId", "rewardId", "adScene"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "adRewardGrants",
+      "indexes": [
+        {
+          "name": "uniq_adRewardGrants_idempotencyKey",
+          "fields": ["idempotencyKey"],
+          "unique": true
+        },
+        {
+          "name": "idx_adRewardGrants_user_reward_scene",
+          "fields": ["userId", "rewardId", "adScene"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "adminAuditLogs",
+      "indexes": [
+        {
+          "name": "idx_adminAuditLogs_requestId",
+          "fields": ["requestId"],
+          "unique": false
+        },
+        {
+          "name": "idx_adminAuditLogs_match_createdAt",
+          "fields": ["matchId", "createdAt"],
+          "unique": false
+        },
+        {
+          "name": "idx_adminAuditLogs_operation_status",
+          "fields": ["operation", "status"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "adminCompensationRecords",
+      "indexes": [
+        {
+          "name": "uniq_adminCompensationRecords_id",
+          "fields": ["id"],
+          "unique": true
+        },
+        {
+          "name": "idx_adminCompensationRecords_auditLogId",
+          "fields": ["auditLogId"],
+          "unique": false
+        },
+        {
+          "name": "idx_adminCompensationRecords_match_operation",
+          "fields": ["matchId", "operation"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "securityReviewLogs",
+      "indexes": [
+        {
+          "name": "uniq_securityReviewLogs_id",
+          "fields": ["id"],
+          "unique": true
+        },
+        {
+          "name": "idx_securityReviewLogs_operation_status",
+          "fields": ["operation", "status"],
+          "unique": false
+        },
+        {
+          "name": "idx_securityReviewLogs_user_createdAt",
+          "fields": ["userId", "createdAt"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "wechatSessions",
+      "indexes": [
+        {
+          "name": "uniq_wechatSessions_openid",
+          "fields": ["openid"],
+          "unique": true
+        },
+        {
+          "name": "idx_wechatSessions_updatedAt",
+          "fields": ["updatedAt"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "posterMetas",
+      "indexes": [
+        {
+          "name": "uniq_posterMetas_id",
+          "fields": ["id"],
+          "unique": true
+        },
+        {
+          "name": "idx_posterMetas_user_createdAt",
+          "fields": ["userId", "createdAt"],
+          "unique": false
+        },
+        {
+          "name": "idx_posterMetas_template_status",
+          "fields": ["templateId", "status"],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "name": "leaderboards",
+      "indexes": [
+        {
+          "name": "uniq_leaderboards_id",
+          "fields": ["id"],
+          "unique": true
+        },
+        {
+          "name": "idx_leaderboards_scope_score_date",
+          "fields": ["scope", "scoreType", "dateKey"],
           "unique": false
         }
       ]

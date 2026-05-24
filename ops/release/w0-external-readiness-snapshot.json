@@ -1,0 +1,200 @@
+{
+  "version": "w0-external-readiness-snapshot-20260524",
+  "project": "夏日足球杯",
+  "generatedAt": "2026-05-24T12:00:00.000+08:00",
+  "freshness": {
+    "checkedAt": "2026-05-24T12:00:00+08:00",
+    "persistedGeneratedAt": "2026-05-24T12:00:00.000+08:00",
+    "persistedSnapshotDate": "2026-05-24",
+    "currentReviewDate": "2026-05-24",
+    "isPersistedSnapshotStale": false,
+    "ownerProbeRequiredBeforeLiveCommands": true,
+    "ownerProbeCommand": "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+    "action": "rerun_owner_probe_if_env_changed_before_live_commands"
+  },
+  "status": "blocked_missing_external_inputs",
+  "policy": {
+    "redactedSnapshotOnly": true,
+    "rawCredentialCommitted": false,
+    "rawProviderPayloadCommitted": false,
+    "rawCloudBasePayloadCommitted": false
+  },
+  "blockedTasks": [
+    {
+      "id": "W0-01",
+      "name": "CloudBase Live Smoke & Indexes",
+      "owner": "C",
+      "status": "blocked_missing_environment",
+      "missingEnv": [
+        "TCB_ENV"
+      ],
+      "redactedEnv": {},
+      "requiredEvidence": [
+        "dev or staging TCB_ENV",
+        "index deployment summary",
+        "M05 live smoke command exit 0",
+        "M06 live idempotency command exit 0",
+        "owner review with cleanup accepted"
+      ],
+      "commands": [
+        "TCB_ENV=<dev-or-staging-env> node tools/seed/w0-01-cloudbase-live-smoke-preflight.mjs",
+        "TCB_ENV=<dev-or-staging-env> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+        "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+        "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "node cloudbase/database/w0-01-index-manifest.test.mjs",
+        "M05_STORE_MODE=cloudbase TCB_ENV=<dev-or-staging-env> node cloudbase/functions/m05-cloudbase-smoke.test.mjs",
+        "M06_LIVE_CLOUDBASE=1 TCB_ENV=<dev-or-staging-env> node tools/seed/m06-cloudbase-idempotency.test.mjs"
+      ],
+      "coverageRequirements": [
+        "core-prediction-settlement-growth",
+        "idempotency-and-transactions",
+        "remote-configs",
+        "auth-session-and-group-context",
+        "admin-audit-and-compensation",
+        "ad-reward-grants",
+        "poster-metas",
+        "leaderboard-cache",
+        "settlement-disaster-paths"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-live-smoke-report-intake-contract.json",
+        "ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "ops/release/w4-02-rc-checklist.json"
+      ],
+      "allowedRecordOnly": [
+        "environment name",
+        "evidence id",
+        "requestId summary",
+        "collection/index summary",
+        "owner conclusion",
+        "fallback decision"
+      ],
+      "doNotRecord": [
+        "raw credential",
+        "raw provider payload",
+        "raw CloudBase payload",
+        "database export",
+        "raw evidence file",
+        "private identity"
+      ],
+      "fallbackDecision": "Keep production no-go; use review/gray feature flags to disable risky entrypoints until live evidence is accepted."
+    },
+    {
+      "id": "W0-02",
+      "name": "Data Source Live Sample",
+      "owner": "D",
+      "status": "blocked_missing_credentials",
+      "missingEnv": [
+        "API_FOOTBALL_KEY",
+        "FOOTBALL_DATA_TOKEN"
+      ],
+      "availableProviders": [],
+      "missingProviders": [
+        "api_football",
+        "football_data_org"
+      ],
+      "requiredEvidence": [
+        "API-Football live sample",
+        "football-data.org live sample",
+        "required field coverage",
+        "needs_review fallback decision",
+        "quota and rate-limit owner conclusion"
+      ],
+      "commands": [
+        "with provider env set: node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+        "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json"
+      ],
+      "outputRefs": [
+        "ops/data-source/w0-02-live-sample-report.json",
+        "ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-live-sample-report-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/release/w4-02-rc-checklist.json"
+      ],
+      "allowedRecordOnly": [
+        "sanitized report id",
+        "provider status",
+        "field coverage summary",
+        "missing field list",
+        "owner conclusion",
+        "fallback decision",
+        "quota plan conclusion"
+      ],
+      "doNotRecord": [
+        "raw credential",
+        "raw provider payload",
+        "raw CloudBase payload",
+        "database export",
+        "raw evidence file",
+        "private identity"
+      ],
+      "fallbackDecision": "Keep data source live gate blocked; use manual result entry or mock/staging fixtures until provider evidence is accepted."
+    }
+  ],
+  "readyTasks": [],
+  "unblockedLocalFallbacks": [
+    {
+      "id": "UX-GUI",
+      "name": "UX Game-Feel GUI Review",
+      "owner": "UX owner / release owner",
+      "status": "ready_for_manual_review",
+      "command": "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+      "commands": [
+        "node tools/release/v1-launch-gui-evidence-preflight.mjs --print",
+        "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json"
+      ],
+      "outputRefs": [
+        "ops/release/v1-launch-gui-evidence-preflight.json",
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/ux-game-feel-review-intake-contract.json",
+        "ops/release/ux-game-feel-review-intake-result.json"
+      ]
+    },
+    {
+      "id": "W1-GUI",
+      "name": "Wave 1 Core Flow GUI Review",
+      "owner": "release owner",
+      "status": "ready_for_manual_review",
+      "command": "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+      "commands": [
+        "node tools/release/v1-launch-gui-evidence-preflight.mjs --print",
+        "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json"
+      ],
+      "outputRefs": [
+        "ops/release/v1-launch-gui-evidence-preflight.json",
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/w1-core-flow-review-intake-contract.json",
+        "ops/release/w1-core-flow-review-intake-result.json"
+      ]
+    },
+    {
+      "id": "OPS-01",
+      "name": "M17 Mapping Review",
+      "owner": "ZZQ / A",
+      "status": "ready_for_redacted_review_intake",
+      "command": "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+      "outputRefs": [
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+        "ops/playtest/m17-gray-rollout/m17-dryrun-report.md"
+      ]
+    }
+  ],
+  "nextActions": [
+    "Provide TCB_ENV for a dev or staging CloudBase environment, then run the W0-01 live smoke suite with a redacted output report.",
+    "Provide API_FOOTBALL_KEY and FOOTBALL_DATA_TOKEN, then run the W0-02 live sample tool with a redacted output report.",
+    "While external inputs are unavailable, continue UX-GUI, W1-GUI, and OPS-01 redacted review work without recording raw evidence files."
+  ],
+  "generatedFrom": [
+    "tools/seed/w0-01-cloudbase-live-smoke-preflight.mjs",
+    "tools/seed/w0-02-live-sample.mjs",
+    "docs/project-progress-board.md",
+    "docs/plans/v1-launch-product-plan.md"
+  ]
+}

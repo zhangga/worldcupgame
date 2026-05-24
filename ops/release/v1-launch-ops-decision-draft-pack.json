@@ -1,0 +1,1144 @@
+{
+  "version": "v1-launch-ops-decision-draft-pack-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T15:00:00.000+08:00",
+  "status": "drafts_need_private_ops_or_release_owner_input",
+  "owner": "A/release owner",
+  "policy": {
+    "redactedDraftsOnly": true,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "rawEvidenceCommitted": false,
+    "rawPrivateMappingCommitted": false,
+    "materializedReportFiles": false
+  },
+  "generatedFrom": [
+    "ops/release/w4-02-owner-review-template-pack.json",
+    "ops/playtest/m17-gray-rollout/m17-ops-closure-readiness.json",
+    "ops/release/w4-02-release-decision-guard.json"
+  ],
+  "sourceTemplatePack": {
+    "version": "w4-02-owner-review-template-pack-20260520",
+    "status": "awaiting_redacted_owner_review_reports",
+    "templateOnly": true,
+    "skeletonsMustFailIntakeValidation": true
+  },
+  "sourceM17ClosureReadiness": {
+    "version": "m17-ops-closure-readiness-20260520",
+    "status": "blocked_missing_mapping_result",
+    "stillNoGo": true
+  },
+  "sourceReleaseDecisionGuard": {
+    "version": "w4-02-release-decision-guard-20260520",
+    "status": "no_go_to_production",
+    "releaseOwnerDowngradeStatus": "not_recorded",
+    "canEnterProductionRc": false,
+    "releaseSafetyScanGuard": {
+      "status": "pass",
+      "sourcePath": "ops/release/v1-launch-release-safety-scan.json",
+      "violationCount": 0,
+      "stillNoGo": true,
+      "canSatisfyReleaseGuard": true,
+      "blockingReasons": []
+    },
+    "blockingInputRequestFreshnessGuard": {
+      "status": "pass",
+      "sourcePath": "ops/release/v1-launch-blocking-input-request-pack-freshness.json",
+      "requestCount": 9,
+      "blockingReasonCount": 0,
+      "noCredentialPrivateInputPolicyMatches": true,
+      "stillNoGo": true,
+      "canSatisfyReleaseGuard": true,
+      "blockingReasons": []
+    },
+    "releaseOwnerDowngradeGuard": {
+      "status": "not_recorded",
+      "resultPresent": false,
+      "resultValidationReasons": [
+        "release-owner downgrade intake result is missing"
+      ],
+      "canSatisfyReleaseGuardDowngradePath": false,
+      "canSatisfyCurrentProductionBlockers": false,
+      "acceptedProductionItemIds": [],
+      "acceptedProductionEvidenceIndexPaths": [],
+      "missingCurrentProductionItemIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "cocos_wdt_manual",
+        "ux_game_feel_review",
+        "telemetry_live",
+        "staging_load_test",
+        "poster_share",
+        "cocos_wdt_rc_flow",
+        "poster_save_share",
+        "group_code2session_decrypt"
+      ],
+      "missingCurrentProductionEvidenceIndexPaths": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-index.json"
+      ],
+      "sourceRef": "ops/release/w4-02-release-owner-downgrade-intake-result.json"
+    }
+  },
+  "summary": {
+    "draftCount": 2,
+    "requiredTargetIdCount": 20,
+    "requiredReviewIdCount": 3,
+    "requiredAnonymousIdCount": 20,
+    "requiredFlowIdCount": 4,
+    "requiredEvidenceKeyCount": 17,
+    "requiredDowngradeTargetCount": 17,
+    "allDraftsHaveValidateCommands": true,
+    "allDraftSkeletonsBlocked": true,
+    "allDraftsHavePrivateInputBoundary": true,
+    "allDraftsPreserveRecordBoundaries": true,
+    "canUpdateDryRunReports": false,
+    "canUpdateReleaseArtifacts": false,
+    "canCloseOpsOrReleaseDecisionRequirements": false,
+    "stillNoGo": true
+  },
+  "nextCommands": [
+    "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+    "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json"
+  ],
+  "drafts": [
+    {
+      "draftId": "m17_mapping_review",
+      "requirementId": "ops_m17_mapping_review",
+      "owner": [
+        "A"
+      ],
+      "reportPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json",
+      "resultPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+      "contractPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+      "validateCommand": "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+      "sourceReadinessStatus": "blocked_missing_mapping_result",
+      "sourceResultStatus": "missing",
+      "requiredTargetIds": [
+        "FEISHU-M17-MAP-001",
+        "FEISHU-M17-OPS-001",
+        "FEISHU-M17-EVIDENCE-001"
+      ],
+      "requiredReviewIds": [
+        "FEISHU-M17-MAP-001",
+        "FEISHU-M17-OPS-001",
+        "FEISHU-M17-EVIDENCE-001"
+      ],
+      "requiredAnonymousIds": [
+        "U001",
+        "U002",
+        "U003",
+        "U004",
+        "U005",
+        "U006",
+        "U007",
+        "U008",
+        "U009",
+        "U010",
+        "U011",
+        "U012",
+        "U013",
+        "U014",
+        "U015",
+        "U016",
+        "U017",
+        "U018",
+        "U019",
+        "U020"
+      ],
+      "requiredFlowIds": [
+        "feishu_private_mapping",
+        "ops_record_smoke",
+        "evidence_directory_privacy",
+        "dryrun_invite_decision"
+      ],
+      "requiredEvidenceKeys": [
+        "FEISHU-M17-MAP-001",
+        "u001_u020_20_of_20_mapping",
+        "permission_scope_accepted",
+        "owner_conclusion_feishu_private_mapping",
+        "FEISHU-M17-OPS-001",
+        "private_table_linked",
+        "feedback_record_linked",
+        "public_evidence_id_linked",
+        "owner_conclusion_ops_record_smoke",
+        "FEISHU-M17-EVIDENCE-001",
+        "permission_reviewed",
+        "redaction_policy_accepted",
+        "withdrawal_process_accepted",
+        "owner_conclusion_evidence_directory_privacy",
+        "conditional_go_to_10_20_after_mapping_review",
+        "no_go_to_full_gray",
+        "owner_conclusion_dryrun_invite_decision"
+      ],
+      "privateInputBoundary": {
+        "requiredSource": "private M17 mapping source outside the repository",
+        "allowedRecordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "risk status",
+          "linked gate id",
+          "gate status",
+          "anonymous evidence id",
+          "20/20 row count summary",
+          "ops smoke record id",
+          "evidence directory permission conclusion"
+        ],
+        "doNotRecord": [
+          "phone number",
+          "private mapping table",
+          "private contact fields",
+          "raw evidence file",
+          "screenshot or recording",
+          "local evidence path",
+          "raw platform payload"
+        ]
+      },
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "risk status",
+        "linked gate id",
+        "gate status",
+        "anonymous evidence id",
+        "20/20 row count summary",
+        "ops smoke record id",
+        "evidence directory permission conclusion"
+      ],
+      "doNotRecord": [
+        "phone number",
+        "private mapping table",
+        "private contact fields",
+        "raw evidence file",
+        "raw screenshot or recording",
+        "local evidence path",
+        "credential values",
+        "private identifiers",
+        "raw platform payload",
+        "raw user data",
+        "session material",
+        "screenshot or recording"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "m17-mapping-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "reviewIds": [
+          "FEISHU-M17-MAP-001",
+          "FEISHU-M17-OPS-001",
+          "FEISHU-M17-EVIDENCE-001"
+        ],
+        "rawContactCommitted": false,
+        "rawFeishuUrlCommitted": false,
+        "privateInputBoundary": {
+          "requiredSource": "private M17 mapping source outside the repository",
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id",
+            "gate status"
+          ],
+          "doNotRecord": [
+            "phone number",
+            "private mapping table"
+          ]
+        },
+        "mappingReview": {
+          "totalRows": 20,
+          "mappedRows": 20,
+          "missingAnonymousIds": [],
+          "rows": [
+            {
+              "anonymousId": "U001",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U001>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U002",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U002>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U003",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U003>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U004",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U004>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U005",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U005>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U006",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U006>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U007",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U007>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U008",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U008>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U009",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U009>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U010",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U010>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U011",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U011>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U012",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U012>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U013",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U013>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U014",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U014>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U015",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U015>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U016",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U016>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U017",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U017>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U018",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U018>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U019",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U019>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            },
+            {
+              "anonymousId": "U020",
+              "privateMappingPresent": "<true|false>",
+              "evidenceId": "<redacted mapping evidence id for U020>",
+              "summary": "<redacted row-level mapping proof summary>",
+              "rawContactCommitted": false
+            }
+          ],
+          "evidenceRefs": [
+            {
+              "evidenceKey": "FEISHU-M17-MAP-001",
+              "evidenceId": "<redacted evidence id for FEISHU-M17-MAP-001>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "u001_u020_20_of_20_mapping",
+              "evidenceId": "<redacted evidence id for u001_u020_20_of_20_mapping>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "permission_scope_accepted",
+              "evidenceId": "<redacted evidence id for permission_scope_accepted>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "owner_conclusion_feishu_private_mapping",
+              "evidenceId": "<redacted evidence id for owner_conclusion_feishu_private_mapping>",
+              "sourceType": "owner_signoff",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            }
+          ],
+          "realContactFieldsCommitted": false,
+          "permissionScopeAccepted": "<true|false>",
+          "ownerConclusion": "<accepted|needs_followup>"
+        },
+        "opsRecordSmoke": {
+          "evidenceRefs": [
+            {
+              "evidenceKey": "FEISHU-M17-OPS-001",
+              "evidenceId": "<redacted evidence id for FEISHU-M17-OPS-001>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "private_table_linked",
+              "evidenceId": "<redacted evidence id for private_table_linked>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "feedback_record_linked",
+              "evidenceId": "<redacted evidence id for feedback_record_linked>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "public_evidence_id_linked",
+              "evidenceId": "<redacted evidence id for public_evidence_id_linked>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "owner_conclusion_ops_record_smoke",
+              "evidenceId": "<redacted evidence id for owner_conclusion_ops_record_smoke>",
+              "sourceType": "owner_signoff",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            }
+          ],
+          "privateTableLinked": "<true|false>",
+          "feedbackRecordLinked": "<true|false>",
+          "evidenceDirectoryLinked": "<true|false>",
+          "publicEvidenceIdLinked": "<true|false>",
+          "redactionVerified": "<true|false>",
+          "ownerConclusion": "<accepted|needs_followup>"
+        },
+        "evidenceDirectoryReview": {
+          "evidenceRefs": [
+            {
+              "evidenceKey": "FEISHU-M17-EVIDENCE-001",
+              "evidenceId": "<redacted evidence id for FEISHU-M17-EVIDENCE-001>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "permission_reviewed",
+              "evidenceId": "<redacted evidence id for permission_reviewed>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "redaction_policy_accepted",
+              "evidenceId": "<redacted evidence id for redaction_policy_accepted>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "withdrawal_process_accepted",
+              "evidenceId": "<redacted evidence id for withdrawal_process_accepted>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "owner_conclusion_evidence_directory_privacy",
+              "evidenceId": "<redacted evidence id for owner_conclusion_evidence_directory_privacy>",
+              "sourceType": "owner_signoff",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            }
+          ],
+          "permissionReviewed": "<true|false>",
+          "redactionPolicyAccepted": "<true|false>",
+          "withdrawalProcessAccepted": "<true|false>",
+          "rawMediaCommitted": false,
+          "ownerConclusion": "<accepted|needs_followup>"
+        },
+        "dryRunDecision": {
+          "evidenceRefs": [
+            {
+              "evidenceKey": "conditional_go_to_10_20_after_mapping_review",
+              "evidenceId": "<redacted evidence id for conditional_go_to_10_20_after_mapping_review>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "no_go_to_full_gray",
+              "evidenceId": "<redacted evidence id for no_go_to_full_gray>",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            },
+            {
+              "evidenceKey": "owner_conclusion_dryrun_invite_decision",
+              "evidenceId": "<redacted evidence id for owner_conclusion_dryrun_invite_decision>",
+              "sourceType": "owner_signoff",
+              "summary": "<redacted summary>",
+              "result": "<accepted>",
+              "rawEvidenceCommitted": false,
+              "rawMediaCommitted": false
+            }
+          ],
+          "status": "<conditional_go_to_10_20_after_mapping_review|blocked>",
+          "inviteScope": "U001-U020",
+          "noGoToFullGray": "<true|false>",
+          "ownerConclusion": "<accepted|needs_followup>"
+        }
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_owner_review",
+        "requiredPreflightGuardIds": [],
+        "runValidateCommand": "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+        "resultPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+        "doNotCommitRawEvidence": true,
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, owner conclusions, accepted decisions, expiry and rollback summaries before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_unsafe_review_record",
+        "canUpdateDryRunReports": false,
+        "canUpdateReleaseArtifacts": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "review is a template skeleton, not M17 mapping evidence",
+          "review contains unresolved template placeholders",
+          "missing anonymous id: U001",
+          "missing anonymous id: U002",
+          "missing anonymous id: U003",
+          "missing anonymous id: U004",
+          "missing anonymous id: U005",
+          "missing anonymous id: U006",
+          "missing anonymous id: U007",
+          "missing anonymous id: U008",
+          "missing anonymous id: U009",
+          "missing anonymous id: U010",
+          "missing anonymous id: U011",
+          "missing anonymous id: U012",
+          "missing anonymous id: U013",
+          "missing anonymous id: U014",
+          "missing anonymous id: U015",
+          "missing anonymous id: U016",
+          "missing anonymous id: U017",
+          "missing anonymous id: U018",
+          "missing anonymous id: U019",
+          "missing anonymous id: U020",
+          "mapping permission scope is not accepted",
+          "mapping owner conclusion is not accepted",
+          "ops smoke private table link is missing",
+          "ops smoke feedback record link is missing",
+          "ops smoke evidence directory link is missing",
+          "ops smoke public evidence id link is missing",
+          "ops smoke redaction verification is missing",
+          "ops smoke owner conclusion is not accepted",
+          "evidence directory permission review is missing",
+          "evidence directory redaction policy is not accepted",
+          "evidence directory withdrawal process is not accepted",
+          "evidence directory owner conclusion is not accepted",
+          "dryrun decision is <conditional_go_to_10_20_after_mapping_review|blocked>",
+          "dryrun full gray no-go is not true",
+          "dryrun invite decision owner conclusion is not accepted"
+        ]
+      }
+    },
+    {
+      "draftId": "release_owner_downgrade",
+      "requirementId": "release_decision_guard",
+      "owner": [
+        "C",
+        "D",
+        "E",
+        "观测负责人",
+        "压测负责人",
+        "社交传播负责人"
+      ],
+      "reportPath": "ops/release/w4-02-release-owner-downgrade-intake-report.json",
+      "resultPath": "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+      "contractPath": "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+      "validateCommand": "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+      "sourceReadinessStatus": "not_recorded",
+      "sourceResultStatus": "missing",
+      "requiredTargetIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "cocos_wdt_manual",
+        "ux_game_feel_review",
+        "telemetry_live",
+        "staging_load_test",
+        "poster_share",
+        "cocos_wdt_rc_flow",
+        "poster_save_share",
+        "group_code2session_decrypt",
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-index.json"
+      ],
+      "requiredReviewIds": [],
+      "requiredAnonymousIds": [],
+      "requiredFlowIds": [],
+      "requiredEvidenceKeys": [],
+      "requiredOpenItemIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "cocos_wdt_manual",
+        "ux_game_feel_review",
+        "telemetry_live",
+        "staging_load_test",
+        "poster_share",
+        "cocos_wdt_rc_flow",
+        "poster_save_share",
+        "group_code2session_decrypt"
+      ],
+      "requiredOpenEvidenceIndexPaths": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-index.json"
+      ],
+      "requiredDowngradeTargetIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "cocos_wdt_manual",
+        "ux_game_feel_review",
+        "telemetry_live",
+        "staging_load_test",
+        "poster_share",
+        "cocos_wdt_rc_flow",
+        "poster_save_share",
+        "group_code2session_decrypt",
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-index.json"
+      ],
+      "releaseSafetyScanGuard": {
+        "status": "pass",
+        "sourcePath": "ops/release/v1-launch-release-safety-scan.json",
+        "violationCount": 0,
+        "stillNoGo": true,
+        "canSatisfyReleaseGuard": true,
+        "blockingReasons": []
+      },
+      "blockingInputRequestFreshnessGuard": {
+        "status": "pass",
+        "sourcePath": "ops/release/v1-launch-blocking-input-request-pack-freshness.json",
+        "requestCount": 9,
+        "blockingReasonCount": 0,
+        "noCredentialPrivateInputPolicyMatches": true,
+        "stillNoGo": true,
+        "canSatisfyReleaseGuard": true,
+        "blockingReasons": []
+      },
+      "releaseOwnerDowngradeGuard": {
+        "status": "not_recorded",
+        "resultPresent": false,
+        "resultValidationReasons": [
+          "release-owner downgrade intake result is missing"
+        ],
+        "canSatisfyReleaseGuardDowngradePath": false,
+        "canSatisfyCurrentProductionBlockers": false,
+        "acceptedProductionItemIds": [],
+        "acceptedProductionEvidenceIndexPaths": [],
+        "missingCurrentProductionItemIds": [
+          "cloudbase_live_smoke",
+          "data_source_live_sample",
+          "cocos_wdt_manual",
+          "ux_game_feel_review",
+          "telemetry_live",
+          "staging_load_test",
+          "poster_share",
+          "cocos_wdt_rc_flow",
+          "poster_save_share",
+          "group_code2session_decrypt"
+        ],
+        "missingCurrentProductionEvidenceIndexPaths": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "ops/release/ux-game-feel-evidence-index.json",
+          "ops/release/w3-02-telemetry-live-evidence-index.json",
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-index.json"
+        ],
+        "sourceRef": "ops/release/w4-02-release-owner-downgrade-intake-result.json"
+      },
+      "privateInputBoundary": {
+        "requiredSource": "private M17 mapping source outside the repository",
+        "allowedRecordOnly": [
+          "evidence id",
+          "owner conclusion",
+          "risk status",
+          "linked gate id",
+          "gate status",
+          "anonymous evidence id",
+          "20/20 row count summary",
+          "ops smoke record id",
+          "evidence directory permission conclusion"
+        ],
+        "doNotRecord": [
+          "phone number",
+          "private mapping table",
+          "private contact fields",
+          "raw evidence file",
+          "screenshot or recording",
+          "local evidence path",
+          "raw platform payload"
+        ]
+      },
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "risk status",
+        "linked gate id",
+        "gate status",
+        "target id",
+        "target type",
+        "release owner decision",
+        "rationale",
+        "compensating controls",
+        "rollback plan",
+        "expiry",
+        "user impact acceptance"
+      ],
+      "doNotRecord": [
+        "phone number",
+        "private mapping table",
+        "private contact fields",
+        "raw evidence file",
+        "raw screenshot or recording",
+        "local evidence path",
+        "credential values",
+        "private identifiers",
+        "raw platform payload",
+        "raw user data",
+        "session material",
+        "screenshot or recording"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "w4-02-release-owner-downgrade-report-20260520",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "releaseOwner": "<redacted release owner>",
+        "targetDowngrades": [
+          {
+            "targetId": "cloudbase_live_smoke",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "data_source_live_sample",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "cocos_wdt_manual",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ux_game_feel_review",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "telemetry_live",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "staging_load_test",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "poster_share",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "cocos_wdt_rc_flow",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "poster_save_share",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "group_code2session_decrypt",
+            "targetType": "production_required_item",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w0-02-data-source-live-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w1-core-flow-gui-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/ux-game-feel-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w3-02-telemetry-live-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w3-04-staging-load-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          },
+          {
+            "targetId": "ops/release/w4-02-platform-evidence-index.json",
+            "targetType": "production_evidence_index",
+            "decision": "<downgrade_accepted|downgrade_rejected>",
+            "rationale": "<redacted rationale, at least 24 characters>",
+            "compensatingControls": [
+              "<redacted compensating control>"
+            ],
+            "rollbackPlan": "<redacted rollback plan, at least 24 characters>",
+            "expiryAt": "<ISO-8601 expiry>",
+            "userImpactAccepted": "<true|false>",
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_downgrade_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/release/w4-02-release-owner-downgrade-intake-report.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_release_owner_downgrade_review",
+        "requiredPreflightGuardIds": [
+          "release_artifact_safety_scan",
+          "blocking_input_request_freshness"
+        ],
+        "runValidateCommand": "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+        "resultPath": "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+        "doNotCommitRawEvidence": true,
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, owner conclusions, accepted decisions, expiry and rollback summaries before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_unsafe_downgrade_record",
+        "canUpdateDryRunReports": false,
+        "canUpdateReleaseArtifacts": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "review is a template skeleton, not release owner evidence",
+          "review contains unresolved template placeholders",
+          "reviewedAt is missing or invalid",
+          "target cloudbase_live_smoke decision is not downgrade_accepted",
+          "target cloudbase_live_smoke expiry is not after review time",
+          "target cloudbase_live_smoke user impact acceptance is missing",
+          "target data_source_live_sample decision is not downgrade_accepted",
+          "target data_source_live_sample expiry is not after review time",
+          "target data_source_live_sample user impact acceptance is missing",
+          "target cocos_wdt_manual decision is not downgrade_accepted",
+          "target cocos_wdt_manual expiry is not after review time",
+          "target cocos_wdt_manual user impact acceptance is missing",
+          "target ux_game_feel_review decision is not downgrade_accepted",
+          "target ux_game_feel_review expiry is not after review time",
+          "target ux_game_feel_review user impact acceptance is missing",
+          "target telemetry_live decision is not downgrade_accepted",
+          "target telemetry_live expiry is not after review time",
+          "target telemetry_live user impact acceptance is missing",
+          "target staging_load_test decision is not downgrade_accepted",
+          "target staging_load_test expiry is not after review time",
+          "target staging_load_test user impact acceptance is missing",
+          "target poster_share decision is not downgrade_accepted",
+          "target poster_share expiry is not after review time",
+          "target poster_share user impact acceptance is missing",
+          "target cocos_wdt_rc_flow decision is not downgrade_accepted",
+          "target cocos_wdt_rc_flow expiry is not after review time",
+          "target cocos_wdt_rc_flow user impact acceptance is missing",
+          "target poster_save_share decision is not downgrade_accepted",
+          "target poster_save_share expiry is not after review time",
+          "target poster_save_share user impact acceptance is missing",
+          "target group_code2session_decrypt decision is not downgrade_accepted",
+          "target group_code2session_decrypt expiry is not after review time",
+          "target group_code2session_decrypt user impact acceptance is missing",
+          "target ops/release/w0-01-cloudbase-live-evidence-index.json decision is not downgrade_accepted",
+          "target ops/release/w0-01-cloudbase-live-evidence-index.json expiry is not after review time",
+          "target ops/release/w0-01-cloudbase-live-evidence-index.json user impact acceptance is missing",
+          "target ops/release/w0-02-data-source-live-evidence-index.json decision is not downgrade_accepted",
+          "target ops/release/w0-02-data-source-live-evidence-index.json expiry is not after review time",
+          "target ops/release/w0-02-data-source-live-evidence-index.json user impact acceptance is missing",
+          "target ops/release/w1-core-flow-gui-evidence-index.json decision is not downgrade_accepted",
+          "target ops/release/w1-core-flow-gui-evidence-index.json expiry is not after review time",
+          "target ops/release/w1-core-flow-gui-evidence-index.json user impact acceptance is missing",
+          "target ops/release/ux-game-feel-evidence-index.json decision is not downgrade_accepted",
+          "target ops/release/ux-game-feel-evidence-index.json expiry is not after review time",
+          "target ops/release/ux-game-feel-evidence-index.json user impact acceptance is missing",
+          "target ops/release/w3-02-telemetry-live-evidence-index.json decision is not downgrade_accepted",
+          "target ops/release/w3-02-telemetry-live-evidence-index.json expiry is not after review time",
+          "target ops/release/w3-02-telemetry-live-evidence-index.json user impact acceptance is missing",
+          "target ops/release/w3-04-staging-load-evidence-index.json decision is not downgrade_accepted",
+          "target ops/release/w3-04-staging-load-evidence-index.json expiry is not after review time",
+          "target ops/release/w3-04-staging-load-evidence-index.json user impact acceptance is missing",
+          "target ops/release/w4-02-platform-evidence-index.json decision is not downgrade_accepted",
+          "target ops/release/w4-02-platform-evidence-index.json expiry is not after review time",
+          "target ops/release/w4-02-platform-evidence-index.json user impact acceptance is missing"
+        ]
+      }
+    }
+  ]
+}

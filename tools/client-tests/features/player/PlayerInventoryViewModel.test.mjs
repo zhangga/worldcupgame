@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 
 const {
-  PLAYER_INVENTORY_PLACEHOLDER_ASSET_ID,
   formatPlayerInventoryDisplay,
   toPlayerInventoryViewModel,
 } = await import("../../../../client/assets/scripts/features/player/PlayerViewModel.ts");
@@ -54,36 +53,41 @@ assert.deepEqual(
     id: item.id,
     label: item.label,
     slotLabel: item.slotLabel,
-    placeholderAssetId: item.placeholderAssetId,
+    iconAssetId: item.iconAssetId,
   })),
   [
     {
       id: "boots_basic",
       label: "基础球鞋",
       slotLabel: "球鞋",
-      placeholderAssetId: PLAYER_INVENTORY_PLACEHOLDER_ASSET_ID,
+      iconAssetId: "equipment_boots_basic_icon_v1",
     },
     {
       id: "guard_basic",
       label: "训练护腿板",
       slotLabel: "护具",
-      placeholderAssetId: PLAYER_INVENTORY_PLACEHOLDER_ASSET_ID,
+      iconAssetId: "equipment_guard_basic_icon_v1",
     },
     {
       id: "gloves_basic",
       label: "练习手套",
       slotLabel: "手套",
-      placeholderAssetId: PLAYER_INVENTORY_PLACEHOLDER_ASSET_ID,
+      iconAssetId: "equipment_gloves_basic_icon_v1",
     },
   ],
 );
 assert.equal(viewModel.equipmentTokenText, "装备券 2");
+assert.doesNotMatch(
+  JSON.stringify(viewModel),
+  /placeholder|占位|阶段 0B|debug|调试/i,
+  "Player inventory view model should not expose internal placeholder language.",
+);
 
 assert.equal(
   formatPlayerInventoryDisplay(viewModel),
   [
     "外观 清爽短发 / 海湾蓝 #2563eb",
-    "装备 球鞋：基础球鞋 [placeholder_equipment_icon] / 护具：训练护腿板 [placeholder_equipment_icon] / 手套：练习手套 [placeholder_equipment_icon]",
+    "装备 球鞋：基础球鞋 / 护具：训练护腿板 / 手套：练习手套",
     "库存 装备券 2",
   ].join("\n"),
 );
@@ -100,10 +104,37 @@ assert.equal(
   formatPlayerInventoryDisplay(tokenOnlyViewModel),
   [
     "外观 清爽短发 / 海湾蓝 #2563eb",
-    "装备 暂无装备图标，使用统一占位 [placeholder_equipment_icon]",
+    "装备 暂无已装装备",
     "库存 装备券 1",
   ].join("\n"),
 );
+
+const unknownAppearanceViewModel = toPlayerInventoryViewModel(
+  {
+    ...player,
+    appearance: {
+      ...player.appearance,
+      hairId: "hair_future_internal",
+      uniformColorId: "uniform_future_internal",
+    },
+  },
+  inventory,
+);
+
+assert.equal(unknownAppearanceViewModel.hairLabel, "默认发型");
+assert.equal(unknownAppearanceViewModel.uniformColorLabel, "默认队服色");
+
+[
+  formatPlayerInventoryDisplay(viewModel),
+  formatPlayerInventoryDisplay(tokenOnlyViewModel),
+  formatPlayerInventoryDisplay(unknownAppearanceViewModel),
+].forEach((copy) => {
+  assert.doesNotMatch(
+    copy,
+    /placeholder|占位|阶段 0B|debug|调试/i,
+    "Player inventory display copy should not expose asset or test-stage language.",
+  );
+});
 
 const emptyViewModel = toPlayerInventoryViewModel(undefined, undefined);
 

@@ -1,0 +1,513 @@
+{
+  "version": "w0-02-data-source-live-evidence-index-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-19T00:00:00.000Z",
+  "taskId": "W0-02",
+  "status": "blocked_missing_live_sample",
+  "policy": {
+    "rawEvidenceCommitted": false,
+    "redactedIndexOnly": true,
+    "rawEvidenceStorage": "external private evidence directory; repository keeps only sanitized report ids, field coverage summaries, and owner conclusions",
+    "redactionRules": [
+      "do not store provider credentials",
+      "do not store raw provider payloads",
+      "do not store private account identifiers",
+      "record only sanitized report ids, provider status, field coverage, missing fields, and fallback decisions"
+    ]
+  },
+  "requiredProviders": [
+    "api_football",
+    "football_data_org"
+  ],
+  "requiredFields": [
+    "kickoffAt",
+    "lockAt",
+    "status",
+    "stage",
+    "score",
+    "clean_sheet",
+    "red_card",
+    "late_goal",
+    "needs_review"
+  ],
+  "localGates": [
+    "W0-02:live-sample-helper",
+    "W0-02:live-sample-report-intake",
+    "W0-02:live-sample-review-intake",
+    "W3-03:data-source-delay",
+    "W0-04"
+  ],
+  "commandPlan": [
+    "W0_02_OUTPUT_PATH=ops/data-source/w0-02-live-sample-report.json node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+    "If only one provider credential is available, the sampler records status=partial_sampled for the available provider and keeps releaseGate blocked until both requiredProviders are sampled"
+  ],
+  "flows": [
+    {
+      "id": "credential_readiness",
+      "name": "provider credential readiness",
+      "status": "blocked",
+      "owner": "D",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "primary provider credential available to the runner",
+        "backup provider credential available to the runner",
+        "partial_sampled reports can be recorded for whichever provider credential arrives first",
+        "credentials are never written to repository files"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-02:live-sample-helper",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "helper validates missing credential status and report redaction locally"
+        }
+      ],
+      "missingEvidence": [
+        "primary_provider_credential_available",
+        "backup_provider_credential_available",
+        "runner_account_owner_signoff"
+      ],
+      "degradation": "Use admin manual result entry and keep automated live data validation blocked until both provider credentials are available to the runner; partial_sampled evidence may close one provider's sample gap but cannot unblock production",
+      "collectionPlaybook": {
+        "flowId": "credential_readiness",
+        "operatorSteps": [
+          "Confirm the runner has access to the primary provider credential without writing it to repository files.",
+          "Confirm the runner has access to the backup provider credential without writing it to repository files.",
+          "If only one provider is available, run the sampler for that provider and keep the release gate blocked.",
+          "Record runner account owner signoff and whether the result is full or partial_sampled.",
+          "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the sanitized report id and owner conclusion."
+        ],
+        "recordOnly": [
+          "sanitized report id",
+          "provider status",
+          "missing provider list",
+          "runner account owner role",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw provider payload",
+          "credential values",
+          "private account identifiers",
+          "full console screenshot",
+          "provider account URL"
+        ],
+        "outputRefs": [
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-review-intake-contract.json",
+          "ops/release/w0-02-data-source-live-review-intake-result.json",
+          "ops/data-source/w0-02-live-sample-report.json"
+        ],
+        "fallbackDecision": "If either required provider is unavailable, keep automated live data validation blocked and use admin manual result entry."
+      }
+    },
+    {
+      "id": "api_football_fixture_sample",
+      "name": "API-Football fixture live sample",
+      "status": "blocked",
+      "owner": "D",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "3-5 sanitized fixture samples",
+        "provider status code summary",
+        "kickoff, stage, status, score, and event mapping summary",
+        "coverage flags reviewed for the target competition"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-02:live-sample-helper",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "API-Football URL builder, mapper, field coverage, and redaction pass locally"
+        },
+        {
+          "id": "ops/data-source/README.md",
+          "sourceType": "doc_index",
+          "ref": "ops/data-source/README.md",
+          "result": "provider mapping and risk policy are documented"
+        }
+      ],
+      "missingEvidence": [
+        "api_football_live_sample_report",
+        "api_football_provider_status_summary",
+        "api_football_coverage_flag_confirmation"
+      ],
+      "degradation": "Do not use the primary provider for automated settlement; rely on manual result entry or mock/staging data until the sanitized live sample passes",
+      "collectionPlaybook": {
+        "flowId": "api_football_fixture_sample",
+        "operatorSteps": [
+          "Run the W0-02 sampler with the primary provider credential and the sanitized output path.",
+          "Confirm the report includes three to five sanitized fixture samples when provider data is available.",
+          "Review kickoff, stage, status, score, and special-event coverage flags.",
+          "Record provider status and any missing coverage fields as summaries only.",
+          "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the sanitized report id and owner conclusion."
+        ],
+        "recordOnly": [
+          "sanitized report id",
+          "provider status",
+          "sample count",
+          "field coverage summary",
+          "missing field summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw provider payload",
+          "credential values",
+          "private account identifiers",
+          "full console screenshot",
+          "provider account URL"
+        ],
+        "outputRefs": [
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-review-intake-contract.json",
+          "ops/release/w0-02-data-source-live-review-intake-result.json",
+          "ops/data-source/w0-02-live-sample-report.json",
+          "ops/data-source/README.md"
+        ],
+        "fallbackDecision": "If the primary provider sample is missing or incomplete, do not use it for automated settlement and route results through manual review."
+      }
+    },
+    {
+      "id": "football_data_backup_sample",
+      "name": "football-data backup live sample",
+      "status": "blocked",
+      "owner": "D",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "3-5 sanitized backup fixture samples",
+        "provider status code summary",
+        "score and status backup mapping summary",
+        "backup source delay or plan limitations recorded"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-02:live-sample-helper",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "football-data URL builder, mapper, field coverage, and redaction pass locally"
+        },
+        {
+          "id": "ops/data-source/README.md",
+          "sourceType": "doc_index",
+          "ref": "ops/data-source/README.md",
+          "result": "backup source mapping and score delay risk are documented"
+        }
+      ],
+      "missingEvidence": [
+        "football_data_live_sample_report",
+        "football_data_provider_status_summary",
+        "football_data_delay_or_plan_confirmation"
+      ],
+      "degradation": "Use the backup provider only for low-frequency cross-check or manual review until live sample coverage is recorded",
+      "collectionPlaybook": {
+        "flowId": "football_data_backup_sample",
+        "operatorSteps": [
+          "Run the W0-02 sampler with the backup provider credential and the sanitized output path.",
+          "Confirm the report includes three to five sanitized backup fixture samples when provider data is available.",
+          "Review score, status, stage, and delay or plan limitations.",
+          "Record provider status and delay observations as summaries only.",
+          "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the sanitized report id and owner conclusion."
+        ],
+        "recordOnly": [
+          "sanitized report id",
+          "provider status",
+          "sample count",
+          "field coverage summary",
+          "delay summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw provider payload",
+          "credential values",
+          "private account identifiers",
+          "full console screenshot",
+          "provider account URL"
+        ],
+        "outputRefs": [
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-review-intake-contract.json",
+          "ops/release/w0-02-data-source-live-review-intake-result.json",
+          "ops/data-source/w0-02-live-sample-report.json",
+          "ops/data-source/README.md"
+        ],
+        "fallbackDecision": "If backup provider coverage is missing, use it only for manual cross-check after owner review."
+      }
+    },
+    {
+      "id": "cross_source_field_coverage",
+      "name": "cross-source required field coverage",
+      "status": "blocked",
+      "owner": "D",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "requiredFieldCoverage.missingFields is empty or each missing field has manual fallback",
+        "L1/L2 score and status fields are proven by live samples",
+        "clean_sheet, red_card, late_goal coverage is proven or feature-gated",
+        "target competition stage mapping is confirmed"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-02:live-sample-helper",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "required field coverage matrix is generated locally"
+        },
+        {
+          "id": "W3-03:data-source-delay",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "data-source delay fallback gate passes locally"
+        }
+      ],
+      "missingEvidence": [
+        "required_field_coverage_live_summary",
+        "score_status_live_coverage",
+        "special_event_live_coverage_or_feature_flag",
+        "stage_mapping_live_confirmation"
+      ],
+      "degradation": "Fields that are not proven by live samples must stay out of automated settlement and route through manual review",
+      "collectionPlaybook": {
+        "flowId": "cross_source_field_coverage",
+        "operatorSteps": [
+          "Compare requiredFieldCoverage across the primary and backup provider summaries.",
+          "Confirm L1/L2 score and status fields are proven by live samples.",
+          "Confirm clean_sheet, red_card, and late_goal are proven or feature-gated for manual review.",
+          "Record target competition stage mapping and every missing field fallback.",
+          "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the sanitized report id and owner conclusion."
+        ],
+        "recordOnly": [
+          "sanitized report id",
+          "field coverage summary",
+          "missing field summary",
+          "manual fallback summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw provider payload",
+          "credential values",
+          "private account identifiers",
+          "full console screenshot",
+          "provider account URL"
+        ],
+        "outputRefs": [
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-review-intake-contract.json",
+          "ops/release/w0-02-data-source-live-review-intake-result.json",
+          "ops/data-source/w0-02-live-sample-report.json",
+          "docs/product/prediction-flow.md"
+        ],
+        "fallbackDecision": "If a field is not proven by live samples, keep it out of automated settlement and route it through needs_review."
+      }
+    },
+    {
+      "id": "manual_review_degradation",
+      "name": "needs_review and manual result degradation",
+      "status": "needs_review",
+      "owner": "D",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "needs_review sample or owner sign-off fallback",
+        "source conflict routes to admin manual review",
+        "manual result entry remains available when provider data is incomplete",
+        "MVP/POTM remains outside automated settlement"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-04",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "admin settlement ops and manual review local gate passes"
+        },
+        {
+          "id": "ops/data-source/README.md",
+          "sourceType": "doc_index",
+          "ref": "ops/data-source/README.md",
+          "result": "manual review and excluded event policy are documented"
+        }
+      ],
+      "missingEvidence": [
+        "needs_review_live_sample_or_signoff",
+        "source_conflict_live_or_fixture_replay_evidence",
+        "manual_result_owner_confirmation"
+      ],
+      "degradation": "Use admin manual result entry and needs_review guard for any missing or conflicting provider field",
+      "collectionPlaybook": {
+        "flowId": "manual_review_degradation",
+        "operatorSteps": [
+          "Record either a sanitized needs_review live sample or an owner signoff fallback.",
+          "Confirm source conflict routes to admin manual review without automatic reward.",
+          "Confirm manual result entry remains available for missing or conflicting provider data.",
+          "Confirm MVP and POTM stay outside automated settlement.",
+          "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the sanitized report id and owner conclusion."
+        ],
+        "recordOnly": [
+          "sanitized report id",
+          "needs_review summary",
+          "conflict fallback summary",
+          "manual result owner role",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw provider payload",
+          "credential values",
+          "private account identifiers",
+          "full console screenshot",
+          "provider account URL"
+        ],
+        "outputRefs": [
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-review-intake-contract.json",
+          "ops/release/w0-02-data-source-live-review-intake-result.json",
+          "docs/api/admin-tools.md",
+          "ops/data-source/README.md"
+        ],
+        "fallbackDecision": "If needs_review live evidence is missing, require owner signoff and use admin manual result entry for affected fields."
+      }
+    },
+    {
+      "id": "quota_and_rate_limit_plan",
+      "name": "quota and rate-limit operating plan",
+      "status": "needs_review",
+      "owner": "D",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "primary provider plan can cover match-day polling",
+        "backup provider plan and delay limits are recorded",
+        "quota exhaustion fallback is documented",
+        "retry and backoff avoids tight loops"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "ops/data-source/README.md",
+          "sourceType": "doc_index",
+          "ref": "ops/data-source/README.md",
+          "result": "quota, pricing, and fallback strategy are documented from prior source review"
+        },
+        {
+          "id": "W3-03:data-source-delay",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "delayed source fallback is covered locally"
+        }
+      ],
+      "missingEvidence": [
+        "current_provider_plan_owner_confirmation",
+        "quota_header_live_summary",
+        "rate_limit_backoff_owner_confirmation"
+      ],
+      "degradation": "Use low-frequency manual sync and admin result entry if provider quota or delay cannot support automated settlement",
+      "collectionPlaybook": {
+        "flowId": "quota_and_rate_limit_plan",
+        "operatorSteps": [
+          "Confirm current provider plan ownership for primary and backup sources.",
+          "Record quota and rate-limit observations from the sanitized sampler summary.",
+          "Confirm retry and backoff policy avoids tight loops during match-day polling.",
+          "Record the owner decision for low-frequency sync or manual result fallback.",
+          "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the sanitized report id and owner conclusion."
+        ],
+        "recordOnly": [
+          "sanitized report id",
+          "provider status",
+          "quota summary",
+          "rate-limit summary",
+          "fallback decision",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw provider payload",
+          "credential values",
+          "private account identifiers",
+          "full console screenshot",
+          "provider account URL"
+        ],
+        "outputRefs": [
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-review-intake-contract.json",
+          "ops/release/w0-02-data-source-live-review-intake-result.json",
+          "ops/data-source/README.md"
+        ],
+        "fallbackDecision": "If quota or rate-limit support is not proven, use low-frequency manual sync and admin result entry."
+      }
+    },
+    {
+      "id": "sanitized_report_storage",
+      "name": "sanitized report storage and redaction",
+      "status": "blocked",
+      "owner": "D",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "w0-02-live-sample-report-20260518 generated",
+        "report includes only sanitized provider summaries",
+        "partial_sampled report lists verification.missingProviders when only one provider was sampled",
+        "report verification.liveSampleComplete is true or missing fields are listed with owner fallback",
+        "raw provider payloads remain external"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-02:live-sample-helper",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "report writer and redaction gate pass locally"
+        }
+      ],
+      "missingEvidence": [
+        "sanitized_report_output_path",
+        "verification_live_sample_complete_or_owner_fallback",
+        "raw_payload_external_storage_confirmation"
+      ],
+      "degradation": "Do not attach raw provider responses to repository; keep release decision blocked until the sanitized report is indexed",
+      "collectionPlaybook": {
+        "flowId": "sanitized_report_storage",
+        "operatorSteps": [
+          "Run the sampler with the repository-safe output path for the sanitized report.",
+          "Confirm the report includes only provider summaries, field coverage, and missing provider status.",
+          "Confirm raw provider responses remain in external restricted storage if they must be retained.",
+          "Record whether liveSampleComplete is true or list owner-approved fallbacks.",
+          "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the sanitized report id and owner conclusion."
+        ],
+        "recordOnly": [
+          "sanitized report id",
+          "provider status",
+          "field coverage summary",
+          "missing provider list",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw provider payload",
+          "credential values",
+          "private account identifiers",
+          "full console screenshot",
+          "provider account URL"
+        ],
+        "outputRefs": [
+          "ops/release/w0-02-data-source-live-evidence-index.json",
+          "ops/release/w0-02-data-source-live-review-intake-contract.json",
+          "ops/release/w0-02-data-source-live-review-intake-result.json",
+          "ops/data-source/w0-02-live-sample-report.json"
+        ],
+        "fallbackDecision": "If a sanitized report cannot be generated, keep W0-02 blocked and do not commit raw provider responses."
+      }
+    }
+  ],
+  "releaseGate": {
+    "blocksProduction": true,
+    "productionStatus": "blocked",
+    "blockingFlowIds": [
+      "credential_readiness",
+      "api_football_fixture_sample",
+      "football_data_backup_sample",
+      "cross_source_field_coverage",
+      "manual_review_degradation",
+      "quota_and_rate_limit_plan",
+      "sanitized_report_storage"
+    ],
+    "nextAction": "Run the W0-02 sampler with whichever provider credentials are available and W0_02_OUTPUT_PATH=ops/data-source/w0-02-live-sample-report.json. If status=partial_sampled, record the sampled provider summary but keep missingProviders blocked; once both provider credentials are available, validate the redacted owner review with node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json, then record sanitized report id, field coverage, missing fields, and owner fallback decisions in this index."
+  }
+}

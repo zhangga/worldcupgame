@@ -13,6 +13,9 @@ import type {
   ConfigGetClientRequest,
   ConfigGetClientResponse,
   InventoryDto,
+  LeaderboardEntryDto,
+  LeaderboardGetDailyRequest,
+  LeaderboardGetDailyResponse,
   MatchDto,
   MatchGetDetailResponse,
   MatchGetDetailRequest,
@@ -27,6 +30,16 @@ import type {
   PlayerRank,
   PlayerUpgradeResponse,
   PlayerUpgradeRequest,
+  PkListOpponentCandidatesRequest,
+  PkListOpponentCandidatesResponse,
+  PkOpponentCandidateDto,
+  PkSimulateRequest,
+  PkSimulateResponse,
+  PosterMetaDto,
+  PosterRenderConfigRequest,
+  PosterRenderConfigResponse,
+  PosterSaveMetaRequest,
+  PosterSaveMetaResponse,
   PredictionDto,
   PredictionListMineResponse,
   PredictionListMineRequest,
@@ -39,10 +52,17 @@ import type {
   SettlementClaimRequest,
   SettlementListMineResponse,
   SettlementListMineRequest,
+  SocialGetGroupRankRequest,
+  SocialGetGroupRankResponse,
+  SocialResolveGroupContextRequest,
+  SocialResolveGroupContextResponse,
+  SubscribeGetSettlementReminderConfigResponse,
+  SubscribeRecordSettlementReminderPreferenceResponse,
   UserDto,
 } from "./ApiTypes";
 
 const MOCK_NOW = "2026-04-28T10:00:00.000Z";
+const MOCK_MINI_PROGRAM_CODE_PROMPT = "扫码回到夏日足球杯";
 const PLAYER_ATTRIBUTE_NAMES: readonly PlayerAttributeName[] = [
   "attack",
   "defense",
@@ -127,9 +147,22 @@ export class MockApiClient implements ApiClient {
               enabled: !isReview,
               owner: "社交传播负责人",
             },
+            pk: {
+              enabled: !isReview,
+              owner: "社交传播负责人",
+            },
             leaderboard: {
               enabled: !isReview,
               owner: "社交传播负责人",
+            },
+            subscribe: {
+              enabled: !isReview,
+              owner: "召回负责人",
+            },
+          },
+          subscribe: {
+            settlementReminder: {
+              templateStatus: "missing",
             },
           },
           maintenance: {
@@ -169,6 +202,8 @@ export class MockApiClient implements ApiClient {
   private settlements: SettlementDto[] = [];
 
   private rewards: RewardDto[] = [];
+
+  private posterMetas: PosterMetaDto[] = [];
 
   public auth = {
     login: async (request: AuthLoginRequest) => {
@@ -552,6 +587,291 @@ export class MockApiClient implements ApiClient {
     },
   };
 
+  public subscribe = {
+    getSettlementReminderConfig: async () =>
+      okResponse<SubscribeGetSettlementReminderConfigResponse>({
+        scene: "settlement_result_ready",
+        available: false,
+        templateStatus: "missing",
+        hiddenReason: "template_missing",
+        requestedAt: MOCK_NOW,
+      }),
+    recordSettlementReminderPreference: async () =>
+      okResponse<SubscribeRecordSettlementReminderPreferenceResponse>({
+        preferenceKey: "subscribe_mock_user_mock_001_settlement_result_ready",
+        templateId: "mock_template_missing",
+        matchId: "mock_match_missing",
+        status: "denied",
+        shouldRequestAgain: false,
+        message: "已关闭赛后提醒，不再打扰",
+        recordedAt: MOCK_NOW,
+      }),
+  };
+
+  public poster = {
+    renderConfig: async (request: PosterRenderConfigRequest) => {
+      const validTemplateIds = new Set([
+        "poster_promotion_static",
+        "poster_magic_hit_static",
+        "poster_pk_report_static",
+      ]);
+
+      if (!validTemplateIds.has(request.templateId)) {
+        return errorResponse<PosterRenderConfigResponse>(
+          "REQUEST_INVALID",
+          "海报生成失败，请稍后重试",
+        );
+      }
+
+      const now = MOCK_NOW;
+      const posterData = {
+        projectName: "夏日足球杯",
+        playerName: "晴空前锋",
+        rankLabel: "预备队",
+        hitResultText: "从训练营冲到预备队",
+        miniProgramCodePlaceholder: MOCK_MINI_PROGRAM_CODE_PROMPT,
+        ...(request.posterData ?? {}),
+      };
+      const sourceScene = request.sourceScene || "promotion";
+      const posterMetaId = makePosterMetaId(
+        this.user.id,
+        request.templateId,
+        sourceScene,
+        posterData,
+      );
+      const imagePath = `cloud://poster-runtime/${this.user.id}/${posterMetaId}.png`;
+      const posterMeta: PosterMetaDto = {
+        id: posterMetaId,
+        userId: this.user.id,
+        templateId: request.templateId,
+        templateType: toPosterTemplateType(request.templateId),
+        sourceScene,
+        status: "rendered",
+        imagePath,
+        posterData,
+        renderVersion: "mock-poster-runtime-v1",
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      return okResponse<PosterRenderConfigResponse>({
+        template: {
+          id: request.templateId,
+          name: getMockPosterTemplateName(request.templateId),
+          type: posterMeta.templateType,
+          package: "art-social",
+          fields: Object.keys(posterData),
+        },
+        renderConfig: {
+          canvas: {
+            width: 1080,
+            height: 1440,
+          },
+          fields: Object.keys(posterData),
+          assetIds: {
+            background: `${request.templateId}_1080x1440`,
+          },
+        },
+        imagePath,
+        posterMeta,
+        sharePayload: {
+          title: `夏日足球杯 · ${getMockPosterTemplateName(request.templateId)}`,
+          imagePath,
+          query: {
+            source: "poster_share",
+            templateId: request.templateId,
+            posterId: posterMeta.id,
+          },
+        },
+      });
+    },
+    savePosterMeta: async (request: PosterSaveMetaRequest) => {
+      const existing = this.posterMetas.find(
+        (item) => item.id === request.posterMeta.id && item.status === "saved",
+      );
+      const savedAt = MOCK_NOW;
+      const savedPosterMeta: PosterMetaDto = {
+        ...request.posterMeta,
+        status: "saved",
+        updatedAt: savedAt,
+        savedAt,
+      };
+
+      if (!existing) {
+        this.posterMetas.push(savedPosterMeta);
+      }
+
+      return okResponse<PosterSaveMetaResponse>({
+        posterMeta: existing ?? savedPosterMeta,
+        idempotent: Boolean(existing),
+      });
+    },
+  };
+
+  public social = {
+    resolveGroupContext: async (request: SocialResolveGroupContextRequest) => {
+      if (request.sourceGroupKey && isValidMockGroupKey(request.sourceGroupKey)) {
+        return okResponse<SocialResolveGroupContextResponse>({
+          sourceGroupKey: request.sourceGroupKey,
+          groupKeyMode: request.sourceGroupKey.startsWith("mock_")
+            ? "mock"
+            : "provided",
+          resolved: true,
+          resolvedAt: MOCK_NOW,
+        });
+      }
+
+      if (request.decryptedGroupId) {
+        return okResponse<SocialResolveGroupContextResponse>({
+          sourceGroupKey: `wxgrp_${hashString(request.decryptedGroupId)}`,
+          groupKeyMode: "wechat_group",
+          resolved: true,
+          resolvedAt: MOCK_NOW,
+        });
+      }
+
+      return okResponse<SocialResolveGroupContextResponse>({
+        sourceGroupKey: "mock_group_summer_cup",
+        groupKeyMode: "mock",
+        resolved: false,
+        fallbackReason: request.shareTicket
+          ? "group_decrypt_unavailable"
+          : "share_ticket_missing",
+        resolvedAt: MOCK_NOW,
+      });
+    },
+    getGroupRank: async (request: SocialGetGroupRankRequest) =>
+      okResponse<SocialGetGroupRankResponse>({
+        matchId: request.matchId,
+        sourceGroupKey: request.sourceGroupKey,
+        groupKeyMode: request.sourceGroupKey.startsWith("mock_")
+          ? "mock"
+          : "provided",
+        rankSource: "mock_fallback",
+        entries: [
+          {
+            rank: 1,
+            userId: "mock_group_user_1",
+            playerId: "mock_group_player_1",
+            playerName: "晴空前锋",
+            score: 4,
+            predictionCount: 1,
+            bestLevel: "SUPER",
+            hitText: "SUPER 趣味预测 4分",
+          },
+          {
+            rank: 2,
+            userId: "mock_group_user_2",
+            playerId: "mock_group_player_2",
+            playerName: "海风铁卫",
+            score: 3,
+            predictionCount: 1,
+            bestLevel: "L3",
+            hitText: "L3 趣味预测 3分",
+          },
+          {
+            rank: 3,
+            userId: "mock_group_user_3",
+            playerId: "mock_group_player_3",
+            playerName: "绿茵新人",
+            score: 2,
+            predictionCount: 1,
+            bestLevel: "L2",
+            hitText: "L2 趣味预测 2分",
+          },
+        ],
+        updatedAt: MOCK_NOW,
+      }),
+  };
+
+  public leaderboard = {
+    getDaily: async (request: LeaderboardGetDailyRequest) => {
+      const scoreType = request.scoreType || "rankScore";
+      const dateKey = request.dateKey || MOCK_NOW.slice(0, 10);
+      const rows = buildMockLeaderboardRows(scoreType);
+      const currentPlayerEntry = this.currentPlayer
+        ? {
+            rank: scoreType === "predictionScore" ? 8 : 6,
+            userId: this.user.id,
+            playerId: this.currentPlayer.id,
+            displayName: this.currentPlayer.name,
+            playerName: this.currentPlayer.name,
+            score:
+              scoreType === "predictionScore"
+                ? this.predictions.length * 2
+                : this.currentPlayer.rankScore,
+            rankLabel: getMockRankLabel(this.currentPlayer.rank),
+            predictionCount: this.predictions.length,
+            profileMode: "authorized" as const,
+            avatarFallback: "avatar_current_player",
+            updatedAt: MOCK_NOW,
+          }
+        : undefined;
+
+      return okResponse<LeaderboardGetDailyResponse>({
+        boardId: `leaderboard_${request.scope || "world"}_${scoreType}_${dateKey}`,
+        scope: request.scope || "world",
+        scoreType,
+        dateKey,
+        timezone: "Asia/Shanghai",
+        entries: rows,
+        myEntry: currentPlayerEntry,
+        totalCount: rows.length + (currentPlayerEntry ? 1 : 0),
+        filteredCount: 0,
+        rankSource: "mock_unavailable",
+        emptyText: "今日榜单还在热身，完成预测或升级后再来看",
+        updatedAt: MOCK_NOW,
+      });
+    },
+  };
+
+  public pk = {
+    listOpponentCandidates: async (request: PkListOpponentCandidatesRequest) => {
+      if (!this.currentPlayer || this.currentPlayer.id !== request.playerId) {
+        return errorResponse<PkListOpponentCandidatesResponse>(
+          "PLAYER_NOT_FOUND",
+          "PK 球员不存在",
+        );
+      }
+
+      const sourceGroupKey = request.sourceGroupKey?.trim();
+      const limit = clampMockPkLimit(request.limit);
+      const candidates = buildMockPkOpponentCandidates(sourceGroupKey).slice(
+        0,
+        limit,
+      );
+
+      return okResponse<PkListOpponentCandidatesResponse>({
+        playerId: this.currentPlayer.id,
+        sourceGroupKey,
+        candidates,
+        fallbackText:
+          "微信好友链未就绪时，先用群内预测和全服榜单推荐 PK 对手",
+        updatedAt: MOCK_NOW,
+      });
+    },
+    simulate: async (request: PkSimulateRequest) => {
+      const leftPlayer =
+        this.currentPlayer?.id === request.leftPlayerId
+          ? this.currentPlayer
+          : null;
+      const rightCandidate = buildMockPkOpponentCandidates(
+        "mock_group_summer_cup",
+      ).find((candidate) => candidate.playerId === request.rightPlayerId);
+
+      if (!leftPlayer || !rightCandidate) {
+        return errorResponse<PkSimulateResponse>(
+          "PLAYER_NOT_FOUND",
+          "PK 球员不存在",
+        );
+      }
+
+      return okResponse<PkSimulateResponse>(
+        buildMockPkSimulationReport(leftPlayer, rightCandidate, request.seed),
+      );
+    },
+  };
+
   private createMatch(
     id: string,
     homeName: string,
@@ -693,4 +1013,252 @@ function getRankByProgress(
   }
 
   return resolvedRank;
+}
+
+function toPosterTemplateType(templateId: string): string {
+  if (templateId === "poster_magic_hit_static") {
+    return "magic_hit";
+  }
+
+  if (templateId === "poster_pk_report_static") {
+    return "pk_report";
+  }
+
+  return "promotion";
+}
+
+function getMockPosterTemplateName(templateId: string): string {
+  if (templateId === "poster_magic_hit_static") {
+    return "神预测命中卡";
+  }
+
+  if (templateId === "poster_pk_report_static") {
+    return "PK 战报";
+  }
+
+  return "晋升卡";
+}
+
+function isValidMockGroupKey(value: string): boolean {
+  return /^[A-Za-z0-9_-]{3,64}$/.test(value);
+}
+
+function buildMockPkOpponentCandidates(
+  sourceGroupKey?: string,
+): PkOpponentCandidateDto[] {
+  const groupCandidate: PkOpponentCandidateDto = {
+    playerId: "player_mock_group_top",
+    userId: "user_mock_group_top",
+    playerName: "群内强敌",
+    rank: "starter",
+    rankLabel: "主力",
+    rankScore: 1200,
+    overallPower: 82,
+    source: sourceGroupKey ? "group" : "leaderboard",
+    reason: sourceGroupKey ? "来自同一群预测入口" : "来自全服段位榜候选",
+  };
+
+  return [
+    groupCandidate,
+    {
+      playerId: "player_mock_world_top",
+      userId: "user_mock_world_top",
+      playerName: "全服高手",
+      rank: "starter",
+      rankLabel: "主力",
+      rankScore: 1400,
+      overallPower: 88,
+      source: "leaderboard",
+      reason: "来自全服段位榜候选",
+    },
+    {
+      playerId: "player_mock_ai_keeper",
+      userId: "user_mock_ai_keeper",
+      playerName: "AI 门将",
+      rank: "reserve",
+      rankLabel: "预备队",
+      rankScore: 720,
+      overallPower: 74,
+      source: "ai",
+      reason: "好友链不可用时的练习对手",
+    },
+  ];
+}
+
+function buildMockLeaderboardRows(
+  scoreType: "rankScore" | "predictionScore",
+): LeaderboardEntryDto[] {
+  const isPredictionBoard = scoreType === "predictionScore";
+
+  return [
+    {
+      rank: 1,
+      userId: "user_mock_world_top",
+      playerId: "player_mock_world_top",
+      displayName: isPredictionBoard ? "神预测队长" : "全服高手",
+      playerName: isPredictionBoard ? "神预测队长" : "全服高手",
+      score: isPredictionBoard ? 18 : 1400,
+      rankLabel: isPredictionBoard ? "SUPER 连中" : "主力",
+      predictionCount: isPredictionBoard ? 6 : 3,
+      profileMode: "fallback",
+      avatarFallback: "avatar_gold",
+      updatedAt: MOCK_NOW,
+    },
+    {
+      rank: 2,
+      userId: "user_mock_group_top",
+      playerId: "player_mock_group_top",
+      displayName: isPredictionBoard ? "比分狙击手" : "群内强敌",
+      playerName: isPredictionBoard ? "比分狙击手" : "群内强敌",
+      score: isPredictionBoard ? 15 : 1200,
+      rankLabel: isPredictionBoard ? "L3 稳定命中" : "主力",
+      predictionCount: isPredictionBoard ? 5 : 2,
+      profileMode: "fallback",
+      avatarFallback: "avatar_silver",
+      updatedAt: MOCK_NOW,
+    },
+    {
+      rank: 3,
+      userId: "user_mock_ai_keeper",
+      playerId: "player_mock_ai_keeper",
+      displayName: isPredictionBoard ? "赛程研究员" : "AI 门将",
+      playerName: isPredictionBoard ? "赛程研究员" : "AI 门将",
+      score: isPredictionBoard ? 12 : 720,
+      rankLabel: isPredictionBoard ? "L2 连胜" : "预备队",
+      predictionCount: isPredictionBoard ? 4 : 1,
+      profileMode: "fallback",
+      avatarFallback: "avatar_bronze",
+      updatedAt: MOCK_NOW,
+    },
+  ];
+}
+
+function buildMockPkSimulationReport(
+  leftPlayer: PlayerDto,
+  rightCandidate: PkOpponentCandidateDto,
+  seed?: string,
+): PkSimulateResponse {
+  const resolvedSeed = seed || `${leftPlayer.id}:${rightCandidate.playerId}`;
+
+  return {
+    reportId: `pk_mock_${hashString(resolvedSeed)}`,
+    seed: resolvedSeed,
+    simulatedAt: MOCK_NOW,
+    leftPlayer: {
+      id: leftPlayer.id,
+      userId: leftPlayer.userId,
+      name: leftPlayer.name,
+      rank: leftPlayer.rank,
+      rankLabel: getMockRankLabel(leftPlayer.rank),
+      rankScore: leftPlayer.rankScore,
+      overallPower: calculateOverallAttributes(leftPlayer.attributes),
+    },
+    rightPlayer: {
+      id: rightCandidate.playerId,
+      userId: rightCandidate.userId,
+      name: rightCandidate.playerName,
+      rank: rightCandidate.rank,
+      rankLabel: rightCandidate.rankLabel,
+      rankScore: rightCandidate.rankScore,
+      overallPower: rightCandidate.overallPower,
+    },
+    score: {
+      left: 2,
+      right: 1,
+    },
+    scoreText: "2 : 1",
+    winner: "left",
+    winnerPlayerId: leftPlayer.id,
+    events: [
+      {
+        minute: 18,
+        type: "goal",
+        side: "left",
+        playerId: leftPlayer.id,
+        playerName: leftPlayer.name,
+        text: `18' ${leftPlayer.name} 抓住空当破门`,
+      },
+      {
+        minute: 57,
+        type: "save",
+        side: "right",
+        playerId: rightCandidate.playerId,
+        playerName: rightCandidate.playerName,
+        text: `57' ${rightCandidate.playerName} 门前完成扑救`,
+      },
+      {
+        minute: 79,
+        type: "counter",
+        side: "left",
+        playerId: leftPlayer.id,
+        playerName: leftPlayer.name,
+        text: `79' ${leftPlayer.name} 快速反击打穿边路`,
+      },
+    ],
+    posterTemplateId: "poster_pk_report_static",
+  };
+}
+
+function getMockRankLabel(rank: string): string {
+  if (rank === "training_camp") {
+    return "训练营";
+  }
+
+  if (rank === "reserve") {
+    return "预备队";
+  }
+
+  if (rank === "starter") {
+    return "主力";
+  }
+
+  if (rank === "core") {
+    return "核心";
+  }
+
+  if (rank === "legend") {
+    return "传奇";
+  }
+
+  if (rank === "king") {
+    return "球王";
+  }
+
+  return rank;
+}
+
+function clampMockPkLimit(value?: number): number {
+  const numberValue = Number(value);
+
+  if (!Number.isFinite(numberValue)) {
+    return 5;
+  }
+
+  return Math.max(1, Math.min(5, Math.floor(numberValue)));
+}
+
+function makePosterMetaId(
+  userId: string,
+  templateId: string,
+  sourceScene: string,
+  posterData: Record<string, string>,
+): string {
+  return `poster_${hashString(
+    JSON.stringify({
+      userId,
+      templateId,
+      sourceScene,
+      posterData,
+    }),
+  )}`;
+}
+
+function hashString(value: string): string {
+  let hash = 0;
+
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
+  }
+
+  return hash.toString(36);
 }

@@ -26,6 +26,7 @@
 | `settlements` | 仅本人 | 禁止 | 允许 | 结算记录，幂等 |
 | `rewards` | 仅本人 | 禁止 | 允许 | 领奖状态，防重复 |
 | `inventories` | 仅本人 | 禁止 | 允许 | 资源余额和物品 |
+| `wechatSessions` | 禁止 | 禁止 | 允许 | 微信 session key 服务端保存，用于群上下文解密 |
 
 ## 3. users
 
@@ -60,6 +61,25 @@
 - `auth.login` 可创建或更新 `openid`、`lastLoginAt`。
 - `auth.upsertProfile` 可更新 `profile`。
 - `player.create` 可写入 `playerId` 和 `onboardingCompleted`。
+
+### 3.1 wechatSessions
+
+用途：保存服务端获取到的微信 `session_key`，只用于 `social.resolveGroupContext` 解密 `wx.getShareInfo` 返回的 `encryptedData/iv`。客户端不得读取或写入，也不得把 session key 作为请求 payload 传给云函数。
+
+字段：
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `_id` / `id` | string | 是 | 建议使用 `openid` 或稳定业务 ID |
+| `openid` | string | 是 | 微信 openid，唯一 |
+| `sessionKey` | string | 是 | 微信 session key，仅服务端可读写 |
+| `updatedAt` | string | 是 | 最近刷新时间 |
+| `expiresAt` | string | 否 | 过期时间，后续可由定时清理使用 |
+
+索引：
+
+- 唯一索引：`openid`
+- 普通索引：`updatedAt`
 
 ## 4. players
 

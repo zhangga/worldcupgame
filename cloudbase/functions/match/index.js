@@ -1,12 +1,12 @@
 const {
   DEFAULT_TIMEZONE,
+  canSubmitPredictionForMatch,
   fail,
   getAction,
   getDateKey,
   getPayload,
   getServerNow,
   isAdminRequest,
-  isLocked,
   isSystemRequest,
   ok,
   resolveOpenId,
@@ -103,7 +103,7 @@ async function getDetail(event, context) {
         ? await store.listPredictionsForUser(userId, match.id)
         : [],
       serverTime: toIso(now),
-      canSubmitPrediction: !isLocked(match, now),
+      canSubmitPrediction: canSubmitPredictionForMatch(match, now),
     },
     context,
   );

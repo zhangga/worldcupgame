@@ -1,0 +1,205 @@
+{
+  "version": "w3-02-telemetry-live-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W3-02",
+  "status": "awaiting_telemetry_live_review",
+  "acceptedReviewVersion": "w3-02-telemetry-live-review-report-20260519",
+  "expectedReviewPaths": [
+    "ops/release/w3-02-telemetry-live-review-intake-report.json"
+  ],
+  "requiredViewport": "720x1280",
+  "requiredRequirementIds": [
+    "cloudbase_telemetry_persistence",
+    "telemetry_ttl_retention",
+    "telemetry_export_permission",
+    "wdt_runtime_visibility",
+    "privacy_redaction_live_sample"
+  ],
+  "requiredProductionRequirementIds": [
+    "cloudbase_telemetry_persistence",
+    "telemetry_ttl_retention",
+    "telemetry_export_permission",
+    "wdt_runtime_visibility",
+    "privacy_redaction_live_sample"
+  ],
+  "requiredEvidenceKeys": [
+    "telemetry_log_live_request_id",
+    "cloudbase_storage_destination",
+    "live_event_query_result",
+    "owner_conclusion_cloudbase_telemetry_persistence",
+    "telemetry_retention_days",
+    "ttl_index_or_cleanup_job",
+    "privacy_owner_signoff",
+    "owner_conclusion_telemetry_ttl_retention",
+    "least_privilege_export_owner_signoff",
+    "export_permission_role",
+    "redacted_export_sample",
+    "owner_conclusion_telemetry_export_permission",
+    "wdt_app_started_event",
+    "wdt_prediction_submitted_event",
+    "wdt_rewarded_video_or_disabled_ad_event",
+    "wdt_critical_error_redaction_spot_check",
+    "owner_conclusion_wdt_runtime_visibility",
+    "live_redacted_event_sample",
+    "live_rejected_event_request_id",
+    "live_critical_error_redaction_sample",
+    "owner_conclusion_privacy_redaction_live_sample"
+  ],
+  "requirementTargets": [
+    {
+      "targetId": "cloudbase_telemetry_persistence",
+      "type": "telemetry_live_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "CloudBase telemetry persistence",
+      "owner": "观测负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "telemetry_log_live_request_id",
+        "cloudbase_storage_destination",
+        "live_event_query_result",
+        "owner_conclusion_cloudbase_telemetry_persistence"
+      ],
+      "missingEvidence": [
+        "telemetry_log_live_request_id",
+        "cloudbase_storage_destination",
+        "live_event_query_result"
+      ],
+      "outputRefs": [
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+        "ops/release/w3-02-telemetry-live-review-intake-result.json",
+        "docs/architecture/telemetry.md"
+      ]
+    },
+    {
+      "targetId": "telemetry_ttl_retention",
+      "type": "telemetry_live_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "Telemetry retention and TTL policy",
+      "owner": "观测负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "telemetry_retention_days",
+        "ttl_index_or_cleanup_job",
+        "privacy_owner_signoff",
+        "owner_conclusion_telemetry_ttl_retention"
+      ],
+      "missingEvidence": [
+        "telemetry_retention_days",
+        "ttl_index_or_cleanup_job",
+        "privacy_owner_signoff"
+      ],
+      "outputRefs": [
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+        "ops/release/w3-02-telemetry-live-review-intake-result.json",
+        "docs/architecture/telemetry.md"
+      ]
+    },
+    {
+      "targetId": "telemetry_export_permission",
+      "type": "telemetry_live_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "Telemetry export permission",
+      "owner": "观测负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "least_privilege_export_owner_signoff",
+        "export_permission_role",
+        "redacted_export_sample",
+        "owner_conclusion_telemetry_export_permission"
+      ],
+      "missingEvidence": [
+        "least_privilege_export_owner_signoff",
+        "export_permission_role",
+        "redacted_export_sample"
+      ],
+      "outputRefs": [
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+        "ops/release/w3-02-telemetry-live-review-intake-result.json",
+        "docs/architecture/telemetry.md"
+      ]
+    },
+    {
+      "targetId": "wdt_runtime_visibility",
+      "type": "telemetry_live_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "WDT runtime telemetry visibility",
+      "owner": "E",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "wdt_app_started_event",
+        "wdt_prediction_submitted_event",
+        "wdt_rewarded_video_or_disabled_ad_event",
+        "wdt_critical_error_redaction_spot_check",
+        "owner_conclusion_wdt_runtime_visibility"
+      ],
+      "missingEvidence": [
+        "wdt_app_started_event",
+        "wdt_prediction_submitted_event",
+        "wdt_rewarded_video_or_disabled_ad_event",
+        "wdt_critical_error_redaction_spot_check"
+      ],
+      "outputRefs": [
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+        "ops/release/w3-02-telemetry-live-review-intake-result.json",
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+      ]
+    },
+    {
+      "targetId": "privacy_redaction_live_sample",
+      "type": "telemetry_live_requirement",
+      "currentStatus": "blocked",
+      "requirementName": "Live telemetry privacy redaction sample",
+      "owner": "观测负责人",
+      "requiredForProduction": true,
+      "requiredEvidenceKeys": [
+        "live_redacted_event_sample",
+        "live_rejected_event_request_id",
+        "live_critical_error_redaction_sample",
+        "owner_conclusion_privacy_redaction_live_sample"
+      ],
+      "missingEvidence": [
+        "live_redacted_event_sample",
+        "live_rejected_event_request_id",
+        "live_critical_error_redaction_sample"
+      ],
+      "outputRefs": [
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+        "ops/release/w3-02-telemetry-live-review-intake-result.json",
+        "docs/architecture/telemetry.md"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review must include every W3-02 telemetry live requirement before gate closure",
+    "each requirement must include all missingEvidence keys plus an owner conclusion before gate closure",
+    "each requirement must include redactionVerified=true before gate closure",
+    "WDT telemetry evidence must use 720x1280 portrait viewport when a viewport is supplied",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values",
+    "review text must not contain raw telemetry payloads, local evidence paths, private identifiers, credential values, database exports, stack traces, or banned compliance terms"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w3-02-telemetry-live-evidence-index.json",
+    "rawPayloadCommitted": false,
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "evidence id",
+    "sanitized request id or event name",
+    "environment or WDT profile",
+    "redaction conclusion",
+    "retention or export conclusion when applicable",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/w3-02-telemetry-live-evidence-index.json"
+  ]
+}

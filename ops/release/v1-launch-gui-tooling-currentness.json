@@ -1,0 +1,67 @@
+{
+  "version": "v1-launch-gui-tooling-currentness-20260523",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-23T20:05:00.000+08:00",
+  "checkedAt": "2026-05-23T20:05:00+08:00",
+  "owner": "E",
+  "status": "gui_tooling_current_ready_for_manual_capture",
+  "policy": {
+    "redactedLocalProbeOnly": true,
+    "rawEvidenceCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "recordsApplicationNamesOnly": true,
+    "sourceOfTruth": "ops/release/v1-launch-gui-tooling-readiness.json"
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-gui-tooling-readiness.json",
+    "ops/release/v1-launch-completion-audit.json"
+  ],
+  "sourceGuiToolingReadiness": {
+    "version": "v1-launch-gui-tooling-readiness-20260523",
+    "status": "ready_for_manual_gui_capture",
+    "generatedAt": "2026-05-23T11:35:00.000+08:00",
+    "owner": "E",
+    "readyForManualGuiCapture": true,
+    "projectConfigReady": true,
+    "cocosAppAvailable": true,
+    "wechatDevToolsAvailable": true,
+    "blockingProjectIds": [],
+    "blockingToolIds": []
+  },
+  "sourceCompletionAudit": {
+    "version": "v1-launch-completion-audit-20260520",
+    "status": "not_complete",
+    "canMarkGoalComplete": false,
+    "canEnterProductionRc": false,
+    "canExpandFullGray": false
+  },
+  "summary": {
+    "persistedToolingGeneratedAt": "2026-05-23T11:35:00.000+08:00",
+    "persistedToolingReviewDate": "2026-05-23",
+    "currentReviewDate": "2026-05-23",
+    "toolingProbeStaleForCurrentReviewDate": false,
+    "readyForManualGuiCapture": true,
+    "projectConfigReady": true,
+    "cocosAppAvailable": true,
+    "wechatDevToolsAvailable": true,
+    "blockingProjectIds": [],
+    "blockingToolIds": [],
+    "mustRerunToolingProbeBeforeManualCapture": false,
+    "canCloseGuiEvidence": false,
+    "stillNoGo": true
+  },
+  "blockedRequirementIds": [
+    "wave1_gui_evidence",
+    "ux_game_feel_review"
+  ],
+  "nextCommands": [
+    "node tools/release/v1-launch-gui-tooling-readiness.mjs --checked-at 2026-05-23T11:35:00+08:00 --print",
+    "node tools/release/v1-launch-gui-tooling-currentness.mjs --print",
+    "node tools/release/v1-launch-gui-evidence-preflight.mjs --print",
+    "manual: capture Cocos Preview and WDT 720x1280 evidence only after the current tooling probe is rerun",
+    "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+    "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json"
+  ]
+}

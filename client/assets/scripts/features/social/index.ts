@@ -3,6 +3,15 @@ export {
   type PosterMvpRuntime,
 } from "./PosterMvpEntry";
 export {
+  generateAndSavePoster,
+  getPosterRuntimeErrorMessage,
+  toPosterShareRequest,
+  type PosterRuntimeApi,
+  type PosterRuntimeFlowResult,
+  type PosterRuntimeInput,
+  type SavedPosterRuntimeResult,
+} from "./PosterRuntimeFlow";
+export {
   GROUP_PREDICTION_SOURCE,
   MOCK_GROUP_KEY,
   buildGroupPredictionSharePayload,
@@ -17,6 +26,13 @@ export {
   type GroupRankRowViewModel,
   type GroupRankViewModel,
 } from "./GroupPredictionCard";
+export {
+  resolveGroupPredictionLaunchTarget,
+  type GroupContextApi,
+  type GroupContextMode,
+  type ResolvedGroupPredictionLaunchTarget,
+  type ResolveGroupPredictionLaunchTargetInput,
+} from "./GroupContextRuntime";
 export {
   GroupPredictionMvpEntry,
   type GroupPredictionMvpRuntime,
@@ -34,6 +50,25 @@ export {
   type FriendPkSimulationReport,
   type FriendPkWinner,
 } from "./FriendPkReport";
+export {
+  getFriendPkOpponentSourceLabel,
+  loadFriendPkOpponentCandidates,
+  simulateFriendPkWithCandidate,
+  toFriendPkOpponentRowViewModel,
+  toFriendPkOpponentSceneViewModel,
+  toFriendPkOpponentViewModel,
+  type FriendPkOpponentApi,
+  type FriendPkOpponentCandidate,
+  type FriendPkOpponentCandidatesResponse,
+  type FriendPkOpponentRowViewModel,
+  type FriendPkOpponentSceneActionViewModel,
+  type FriendPkOpponentSceneRowViewModel,
+  type FriendPkOpponentSceneViewModel,
+  type FriendPkOpponentSource,
+  type FriendPkOpponentViewModel,
+  type LoadFriendPkOpponentCandidatesResult,
+  type SimulateFriendPkWithCandidateResult,
+} from "./FriendPkOpponentFlow";
 export {
   FriendPkMvpEntry,
   type FriendPkMvpRuntime,
@@ -68,3 +103,14 @@ export {
   type PosterTemplateId,
   type PosterTemplateType,
 } from "./PosterTemplateCatalog";
+export {
+  trackGroupShareOpened,
+  trackLeaderboardViewed,
+  trackPkReportViewed,
+  trackPosterGenerated,
+  type GroupShareOpenedTelemetryInput,
+  type LeaderboardViewedTelemetryInput,
+  type PkReportViewedTelemetryInput,
+  type PosterGeneratedTelemetryInput,
+  type SocialTelemetryTracker,
+} from "./SocialTelemetry";

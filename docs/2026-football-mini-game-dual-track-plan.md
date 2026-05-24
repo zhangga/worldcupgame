@@ -149,6 +149,7 @@ worldcupgame/
 - `payment.enabled`
 - `ad.enabled`
 - `groupShare.enabled`
+- `pk.enabled`
 - `leaderboard.enabled`
 - `maintenance.message`
 

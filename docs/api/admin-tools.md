@@ -264,6 +264,11 @@ type SettlementSettleMatchResponse = {
   failedCount: 0
   rewardCount: 0
   idempotent: boolean
+  degraded?: true
+  degradedReason?: "settlement_partial_failure"
+  retryAction?: "admin.retrySettlement"
+  userMessage?: string
+  operatorMessage?: string
 }
 ```
 
@@ -278,13 +283,14 @@ type SettlementSettleMatchResponse = {
 - 首次触发创建 `settlement_job_${matchId}`。
 - 重复触发返回同一 job，`idempotent: true`。
 - W0-04 的 admin retry 也委托该入口执行，不另写 reward 或 inventory。
+- 如果部分 prediction 结算失败，已成功用户的 settlement/reward 保持有效；响应返回 `degraded=true`、`retryAction="admin.retrySettlement"`、用户文案和 operator 补偿提示，失败 prediction 保持 `submitted` 并出现在 `pendingPredictions`。
 
 错误：
 
 - `AUTH_REQUIRED`
 - `MATCH_NOT_FOUND`
 - `MATCH_NEEDS_REVIEW`
-- `SETTLEMENT_NOT_READY`
+- `SETTLEMENT_NOT_READY`：无最终比分或比赛状态未到 `finished/settled`，文案为“结算中，赛果确认后发放奖励”，不创建 settlement/reward。
 - `REQUEST_INVALID`
 
 ## 6. 本地验收

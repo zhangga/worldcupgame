@@ -28,9 +28,21 @@ export interface LeaderboardResponse {
   entries: readonly LeaderboardEntry[];
   myEntry?: LeaderboardEntry;
   totalCount?: number;
+  filteredCount?: number;
+  reviewItems?: readonly LeaderboardReviewItem[];
   rankSource?: string;
+  degraded?: boolean;
+  degradedReason?: string;
   emptyText?: string;
   updatedAt?: string;
+}
+
+export interface LeaderboardReviewItem {
+  userId: string;
+  playerId: string;
+  scoreType: LeaderboardScoreType;
+  score: number;
+  reason: string;
 }
 
 export interface LeaderboardRowViewModel {
@@ -55,6 +67,9 @@ export interface LeaderboardViewModel {
 }
 
 const DEFAULT_AVATAR_FALLBACK = "avatar_placeholder";
+const LEADERBOARD_UNAVAILABLE_MESSAGE =
+  "榜单暂时加载失败，请稍后再试；预测和成长流程不受影响";
+const INTERNAL_EMPTY_TEXT_PATTERN = /MVP|mock|placeholder|占位|debug|调试/i;
 
 export function toLeaderboardViewModel(
   response: LeaderboardResponse,
@@ -62,8 +77,7 @@ export function toLeaderboardViewModel(
   const rows = response.entries.slice(0, 50).map((entry, index) =>
     toLeaderboardRow(entry, index),
   );
-  const emptyText =
-    response.emptyText || "今日榜单还在热身，完成预测或升级后再来看";
+  const emptyText = normalizeLeaderboardEmptyText(response);
 
   return {
     title: getLeaderboardTitle(response.scope, response.scoreType),
@@ -89,12 +103,43 @@ export function formatLeaderboardDisplay(
   return viewModel.rows.map((row) => row.displayText).join("\n");
 }
 
+export function formatLeaderboardFailureMessage(_response?: {
+  errorCode?: string;
+  message?: string;
+  degradedReason?: string;
+}): string {
+  return LEADERBOARD_UNAVAILABLE_MESSAGE;
+}
+
 export function formatMyRankText(entry?: LeaderboardEntry): string {
   if (!entry) {
     return "我的名次 暂未上榜";
   }
 
   return `我的名次 ${entry.rank} · ${entry.displayName} · ${entry.score}分`;
+}
+
+function normalizeLeaderboardEmptyText(response: LeaderboardResponse): string {
+  const fallbackText = getDefaultEmptyText(response.scope);
+  const emptyText = response.emptyText?.trim();
+
+  if (!emptyText || INTERNAL_EMPTY_TEXT_PATTERN.test(emptyText)) {
+    return fallbackText;
+  }
+
+  return emptyText;
+}
+
+function getDefaultEmptyText(scope: LeaderboardScope): string {
+  if (scope === "friends") {
+    return "好友榜即将开启，先看全服每日榜";
+  }
+
+  if (scope === "team") {
+    return "战队榜暂未开放，先看全服每日榜";
+  }
+
+  return "今日榜单还在热身，完成预测或升级后再来看";
 }
 
 function toLeaderboardRow(

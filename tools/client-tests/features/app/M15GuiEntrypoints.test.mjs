@@ -131,6 +131,11 @@ assert.match(
   "The player-home entrypoint should use the existing route callback.",
 );
 assert.match(
+  appBootstrapSource,
+  /const platformLogin = await this\.platform\.login\(\);[\s\S]*code: platformLogin\.code/,
+  "Bootstrap login should pass wx.login code to auth.login so the server can refresh wechatSessions.",
+);
+assert.match(
   playerHomeSource,
   /OpenMatchCenterButton/,
   "Player home should expose a visible match-center return entrypoint.",
@@ -290,6 +295,17 @@ assert.match(
     `Player home should include the UX02 player-card marker ${marker}.`,
   );
 });
+[
+  "PromotionMomentBannerLabel",
+  "toPromotionMomentViewModel",
+  "playRewardHighlight(this.promotionMomentLabel.node)",
+].forEach((marker) => {
+  assert.match(
+    playerHomeSource,
+    new RegExp(marker.replace(/[()]/g, "\\$&")),
+    `Player home should expose a productized promotion moment marker ${marker}.`,
+  );
+});
 assert.doesNotMatch(
   playerHomeSource,
   /const trackWidth = 246/,
@@ -301,6 +317,14 @@ assert.doesNotMatch(
   "PosterMvpRoot",
   "PosterButton",
   "SharePosterButton",
+  "FriendPkRoot",
+  "FriendPkMvpRoot",
+  "FriendPkButton",
+  "FriendPkRefreshButton",
+  "LeaderboardRoot",
+  "LeaderboardMvpRoot",
+  "LeaderboardButton",
+  "LeaderboardPredictionButton",
   "GroupPredictionRoot",
   "GroupPredictionButton",
   "GroupShareButton",
@@ -339,6 +363,7 @@ const reviewConfig = await mockApi.config.getClientConfig({
 assert.equal(reviewConfig.ok, true);
 assert.equal(reviewConfig.data.featureFlags.poster.enabled, true);
 assert.equal(reviewConfig.data.featureFlags.groupShare.enabled, false);
+assert.equal(reviewConfig.data.featureFlags.pk.enabled, false);
 assert.equal(reviewConfig.data.featureFlags.ad.enabled, false);
 assert.equal(reviewConfig.data.featureFlags.leaderboard.enabled, false);
 assert.equal(reviewConfig.data.featureFlags.payment.enabled, false);
@@ -361,6 +386,14 @@ assert.equal(reviewConfig.data.featureFlags.pass.enabled, false);
   "GroupPredictionRoot",
   "GroupPredictionButton",
   "GroupShareButton",
+  "FriendPkRoot",
+  "FriendPkMvpRoot",
+  "FriendPkButton",
+  "FriendPkRefreshButton",
+  "LeaderboardRoot",
+  "LeaderboardMvpRoot",
+  "LeaderboardButton",
+  "LeaderboardPredictionButton",
   "AdRewardRoot",
   "RewardedVideoRoot",
   "WatchVideoDoubleButton",
@@ -386,6 +419,14 @@ for (const environment of ["gray", "production"]) {
     "GroupPredictionRoot",
     "GroupPredictionButton",
     "GroupShareButton",
+    "FriendPkRoot",
+    "FriendPkMvpRoot",
+    "FriendPkButton",
+    "FriendPkRefreshButton",
+    "LeaderboardRoot",
+    "LeaderboardMvpRoot",
+    "LeaderboardButton",
+    "LeaderboardPredictionButton",
     "AdRewardRoot",
     "RewardedVideoRoot",
     "WatchVideoDoubleButton",

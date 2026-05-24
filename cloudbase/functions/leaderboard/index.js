@@ -21,7 +21,15 @@ const {
 const DEFAULT_TOP_LIMIT = 50;
 const COLLECTION_LIMIT = 1000;
 const AVATAR_FALLBACK = "avatar_placeholder";
+const LEADERBOARD_DEGRADED_EMPTY_TEXT =
+  "榜单暂时加载失败，请稍后再试；预测和成长流程不受影响";
+const MAX_RANK_SCORE = 20000;
+const MAX_DAILY_PREDICTION_SCORE = 1000;
+const MAX_REVIEW_ITEMS = 100;
+const FORBIDDEN_PUBLIC_TEXT_PATTERN =
+  /FIFA|World Cup|世界杯|官方|球星|梅西|C罗|投注|下注|博彩|彩票/i;
 const VALID_SCORE_TYPES = new Set(["rankScore", "predictionScore"]);
+const DAILY_CACHE_SCORE_TYPES = ["rankScore", "predictionScore"];
 const VALID_SCOPES = new Set(["world", "friends", "team"]);
 const RANK_LABELS = {
   training_camp: "训练营",
@@ -61,6 +69,10 @@ async function main(event = {}, context = {}) {
     return recalculateDaily(event, context);
   }
 
+  if (action === "recalculateDailyAll") {
+    return recalculateDailyAll(event, context);
+  }
+
   return fail(
     "REQUEST_INVALID",
     `Unsupported leaderboard action: ${action || "empty"}`,
@@ -89,7 +101,17 @@ async function getDaily(event, context) {
   }
 
   const store = createStore(event, context);
-  const cachedBoard = await findCachedBoard(store, request.value);
+  const generatedAt = toIso(getServerNow(event));
+  let cachedBoard;
+
+  try {
+    cachedBoard = await findCachedBoard(store, request.value);
+  } catch (error) {
+    return ok(
+      makeDegradedLeaderboardResponse(request.value, generatedAt),
+      context,
+    );
+  }
 
   if (cachedBoard) {
     return ok(
@@ -103,8 +125,16 @@ async function getDaily(event, context) {
     );
   }
 
-  const generatedAt = toIso(getServerNow(event));
-  const board = await calculateAndSaveBoard(store, request.value, generatedAt);
+  let board;
+
+  try {
+    board = await calculateAndSaveBoard(store, request.value, generatedAt);
+  } catch (error) {
+    return ok(
+      makeDegradedLeaderboardResponse(request.value, generatedAt),
+      context,
+    );
+  }
 
   return ok(
     toLeaderboardResponse({
@@ -149,6 +179,72 @@ async function recalculateDaily(event, context) {
       request: request.value,
       rankSource: "computed_daily",
     }),
+    context,
+  );
+}
+
+async function recalculateDailyAll(event, context) {
+  if (!isAdminRequest(event, context) && !isSystemRequest(event, context)) {
+    return fail("AUTH_REQUIRED", "需要系统任务或管理员重算榜单", context);
+  }
+
+  const requests = [];
+
+  for (const scoreType of DAILY_CACHE_SCORE_TYPES) {
+    const request = parseLeaderboardRequest({
+      ...event,
+      scoreType,
+    });
+
+    if (!request.ok) {
+      return fail("REQUEST_INVALID", request.message, context);
+    }
+
+    requests.push(request.value);
+  }
+
+  const generatedAt = toIso(getServerNow(event));
+
+  if (requests[0].scope !== "world") {
+    return ok(
+      {
+        scope: requests[0].scope,
+        dateKey: requests[0].dateKey,
+        timezone: requests[0].timezone,
+        rankSource: "mock_unavailable",
+        boards: requests.map((request) =>
+          makeUnavailableScopeResponse(request, generatedAt),
+        ),
+        updatedAt: generatedAt,
+      },
+      context,
+    );
+  }
+
+  const store = createStore(event, context);
+  const boards = [];
+
+  for (const request of requests) {
+    const board = await calculateAndSaveBoard(store, request, generatedAt);
+
+    boards.push(
+      toLeaderboardResponse({
+        board,
+        request,
+        rankSource: "computed_daily",
+      }),
+    );
+  }
+
+  return ok(
+    {
+      scope: requests[0].scope,
+      dateKey: requests[0].dateKey,
+      timezone: requests[0].timezone,
+      rankSource: "computed_daily_all",
+      boards,
+      updatedAt: generatedAt,
+    },
     context,
   );
 }
@@ -227,7 +323,8 @@ async function calculateAndSaveBoard(store, request, generatedAt) {
     request.scoreType === "predictionScore"
       ? await calculatePredictionScoreEntries(store, request)
       : await calculateRankScoreEntries(store);
-  const rankedEntries = entries.sort(compareLeaderboardEntries).map(
+  const guardResult = filterLeaderboardEntries(entries, request.scoreType);
+  const rankedEntries = guardResult.entries.sort(compareLeaderboardEntries).map(
     (entry, index) => ({
       ...entry,
       rank: index + 1,
@@ -241,6 +338,8 @@ async function calculateAndSaveBoard(store, request, generatedAt) {
     timezone: request.timezone,
     totalCount: rankedEntries.length,
     entries: rankedEntries,
+    filteredCount: guardResult.filteredCount,
+    reviewItems: guardResult.reviewItems,
     updatedAt: generatedAt,
     createdAt: generatedAt,
   };
@@ -339,13 +438,14 @@ function toLeaderboardEntry({
   fallbackIndex,
 }) {
   const profile = resolvePublicProfile(player, fallbackIndex);
+  const playerName = resolvePublicPlayerName(player.name, fallbackIndex);
 
   return {
     rank: 0,
     userId: player.userId,
     playerId: player.id,
     displayName: profile.displayName,
-    playerName: sanitizeText(player.name),
+    playerName: playerName.value,
     score,
     rankKey: player.rank || "training_camp",
     rankLabel: RANK_LABELS[player.rank] || "训练营",
@@ -354,6 +454,10 @@ function toLeaderboardEntry({
     avatarUrl: profile.avatarUrl,
     avatarFallback: AVATAR_FALLBACK,
     profileMode: profile.profileMode,
+    reviewItems: [...new Set([
+      ...playerName.reviewItems,
+      ...profile.reviewItems,
+    ])],
     updatedAt: lastActivityAt || player.updatedAt || player.createdAt || "",
   };
 }
@@ -365,19 +469,66 @@ function resolvePublicProfile(player, fallbackIndex) {
     player.publicProfileAuthorized === true ||
     player.privacy?.profileAuthorized === true ||
     profile.authorized === true;
-  const playerName = sanitizeText(player.name);
-  const authorizedNickname = sanitizeText(profile.nickname || player.nickname);
+  const playerName = resolvePublicPlayerName(player.name, fallbackIndex);
+  const authorizedNickname = resolvePublicText(
+    profile.nickname || player.nickname,
+    "",
+  );
   const authorizedAvatarUrl = sanitizeAvatarUrl(
     profile.avatarUrl || player.avatarUrl,
   );
+  const reviewItems = [];
+
+  if (profileAuthorized && authorizedNickname.reviewRequired) {
+    reviewItems.push("profile_text_forbidden");
+  }
+
+  const displayName =
+    profileAuthorized && authorizedNickname.value
+      ? authorizedNickname.value
+      : playerName.value;
 
   return {
-    displayName:
-      profileAuthorized && authorizedNickname
-        ? authorizedNickname
-        : playerName || `夏日球员${fallbackIndex}`,
-    avatarUrl: profileAuthorized ? authorizedAvatarUrl : undefined,
-    profileMode: profileAuthorized ? "authorized" : "fallback",
+    displayName,
+    avatarUrl:
+      profileAuthorized && !authorizedNickname.reviewRequired
+        ? authorizedAvatarUrl
+        : undefined,
+    profileMode:
+      profileAuthorized && !authorizedNickname.reviewRequired
+        ? "authorized"
+        : "fallback",
+    reviewItems: [...new Set(reviewItems)],
+  };
+}
+
+function resolvePublicPlayerName(value, fallbackIndex) {
+  return resolvePublicText(value, `夏日球员${fallbackIndex}`);
+}
+
+function resolvePublicText(value, fallback) {
+  const text = sanitizeText(value);
+
+  if (!text) {
+    return {
+      value: fallback,
+      reviewRequired: false,
+      reviewItems: [],
+    };
+  }
+
+  if (FORBIDDEN_PUBLIC_TEXT_PATTERN.test(text)) {
+    return {
+      value: fallback,
+      reviewRequired: true,
+      reviewItems: ["profile_text_forbidden"],
+    };
+  }
+
+  return {
+    value: text,
+    reviewRequired: false,
+    reviewItems: [],
   };
 }
 
@@ -422,6 +573,58 @@ function getPredictionScore(prediction) {
   }
 
   return LEVEL_PARTICIPATION_SCORE[prediction.level] || 1;
+}
+
+function filterLeaderboardEntries(entries, scoreType) {
+  const maxScore =
+    scoreType === "predictionScore"
+      ? MAX_DAILY_PREDICTION_SCORE
+      : MAX_RANK_SCORE;
+  const reviewItems = [];
+  const filteredEntries = [];
+
+  for (const entry of entries) {
+    if (Array.isArray(entry.reviewItems)) {
+      for (const reason of entry.reviewItems) {
+        if (reviewItems.length >= MAX_REVIEW_ITEMS) {
+          break;
+        }
+
+        reviewItems.push({
+          userId: entry.userId,
+          playerId: entry.playerId,
+          scoreType,
+          score: entry.score,
+          reason,
+        });
+      }
+    }
+
+    if (!isLeaderboardScoreAllowed(entry.score, maxScore)) {
+      if (reviewItems.length < MAX_REVIEW_ITEMS) {
+        reviewItems.push({
+          userId: entry.userId,
+          playerId: entry.playerId,
+          scoreType,
+          score: entry.score,
+          reason: "score_out_of_range",
+        });
+      }
+      continue;
+    }
+
+    filteredEntries.push(entry);
+  }
+
+  return {
+    entries: filteredEntries,
+    filteredCount: entries.length - filteredEntries.length,
+    reviewItems,
+  };
+}
+
+function isLeaderboardScoreAllowed(score, maxScore) {
+  return Number.isFinite(score) && score >= 0 && score <= maxScore;
 }
 
 function pickBestLevel(left, right) {
@@ -539,9 +742,11 @@ function toLeaderboardResponse({ board, request, userId, rankSource }) {
     scoreType: board.scoreType || request.scoreType,
     dateKey: board.dateKey || request.dateKey,
     timezone: board.timezone || request.timezone,
-    entries: entries.slice(0, request.topLimit),
-    myEntry,
+    entries: entries.slice(0, request.topLimit).map(toPublicLeaderboardEntry),
+    myEntry: myEntry ? toPublicLeaderboardEntry(myEntry) : undefined,
     totalCount: board.totalCount ?? entries.length,
+    filteredCount: board.filteredCount || 0,
+    reviewItems: Array.isArray(board.reviewItems) ? board.reviewItems : [],
     rankSource,
     emptyText: getEmptyText(request.scope),
     updatedAt: board.updatedAt,
@@ -563,11 +768,40 @@ function makeUnavailableScopeResponse(
     entries: [],
     myEntry: undefined,
     totalCount: 0,
+    filteredCount: 0,
+    reviewItems: [],
     rankSource,
     emptyText: getEmptyText(request.scope),
     updatedAt,
     nextCursor: undefined,
   };
+}
+
+function makeDegradedLeaderboardResponse(request, updatedAt) {
+  return {
+    boardId: makeBoardId(request),
+    scope: request.scope,
+    scoreType: request.scoreType,
+    dateKey: request.dateKey,
+    timezone: request.timezone,
+    entries: [],
+    myEntry: undefined,
+    totalCount: 0,
+    filteredCount: 0,
+    reviewItems: [],
+    rankSource: "degraded_unavailable",
+    degraded: true,
+    degradedReason: "leaderboard_unavailable",
+    emptyText: LEADERBOARD_DEGRADED_EMPTY_TEXT,
+    updatedAt,
+    nextCursor: undefined,
+  };
+}
+
+function toPublicLeaderboardEntry(entry) {
+  const nextEntry = clone(entry);
+  delete nextEntry.reviewItems;
+  return nextEntry;
 }
 
 function getEmptyText(scope) {
@@ -576,7 +810,7 @@ function getEmptyText(scope) {
   }
 
   if (scope === "team") {
-    return "战队榜暂未开放，MVP 先保留入口";
+    return "战队榜暂未开放，先看全服每日榜";
   }
 
   return "今日榜单还在热身，完成预测或升级后再来看";
@@ -591,9 +825,12 @@ module.exports = {
   _internals: {
     calculatePredictionScoreEntries,
     calculateRankScoreEntries,
+    filterLeaderboardEntries,
     getPredictionScore,
     makeBoardId,
+    makeDegradedLeaderboardResponse,
     parseLeaderboardRequest,
     resolvePublicProfile,
+    resolvePublicText,
   },
 };

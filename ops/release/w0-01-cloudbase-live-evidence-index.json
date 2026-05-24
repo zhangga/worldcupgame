@@ -1,0 +1,622 @@
+{
+  "version": "w0-01-cloudbase-live-evidence-index-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-19T00:00:00.000Z",
+  "taskId": "W0-01",
+  "status": "blocked_missing_live_run",
+  "policy": {
+    "rawEvidenceCommitted": false,
+    "redactedIndexOnly": true,
+    "rawEvidenceStorage": "external private evidence directory; repository keeps only redacted request-id summaries, command ids, and conclusions",
+    "redactionRules": [
+      "do not store CloudBase credentials",
+      "do not store raw request payloads or database exports",
+      "do not store private user identifiers",
+      "record only command ids, request-id summaries, collection or index names, and owner conclusions"
+    ]
+  },
+  "environmentScope": [
+    "dev",
+    "staging"
+  ],
+  "localGates": [
+    "W0-01:index-manifest",
+    "W0-01:live-preflight",
+    "W0-01:live-suite",
+    "W0-01:live-smoke-report-intake",
+    "W0-01:live-review-intake",
+    "W0-03",
+    "W0-04",
+    "W2-02:auth-session",
+    "W2-04:leaderboard-cache",
+    "W3-03:data-source-delay",
+    "W3-03:ad-disaster",
+    "W3-03:poster-disaster",
+    "W3-03:leaderboard-disaster"
+  ],
+  "commandPlan": [
+    "TCB_ENV=<dev-env> node tools/seed/w0-01-cloudbase-live-smoke-preflight.mjs",
+    "TCB_ENV=<dev-env> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.dev.json",
+    "TCB_ENV=<staging-env> node tools/seed/w0-01-cloudbase-live-smoke-preflight.mjs",
+    "TCB_ENV=<staging-env> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.staging.json"
+  ],
+  "flows": [
+    {
+      "id": "index_manifest_deployment",
+      "name": "CloudBase index manifest deployment",
+      "status": "needs_review",
+      "owner": "C",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "m05-indexes.json accepted by operator",
+        "dev indexes created or verified",
+        "staging indexes created or verified",
+        "unique index conflicts reviewed before live smoke"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-01:index-manifest",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "static manifest covers required collections and unique indexes"
+        },
+        {
+          "id": "cloudbase/database/m05-indexes.json",
+          "sourceType": "doc_index",
+          "ref": "cloudbase/database/m05-indexes.json",
+          "result": "operator index checklist exists"
+        }
+      ],
+      "missingEvidence": [
+        "dev_index_deployment_confirmation",
+        "staging_index_deployment_confirmation",
+        "unique_index_conflict_review"
+      ],
+      "degradation": "Do not run live smoke against unverified indexes; keep release decision blocked until dev and staging index deployment is recorded",
+      "collectionPlaybook": {
+        "flowId": "index_manifest_deployment",
+        "operatorSteps": [
+          "Review cloudbase/database/m05-indexes.json with the environment owner before creating indexes.",
+          "Verify or create the required dev indexes and record the sanitized confirmation.",
+          "Verify or create the required staging indexes and record the sanitized confirmation.",
+          "Check unique-index conflict summaries before running any live smoke command.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "request-id summary",
+          "environment alias",
+          "collection name",
+          "index name summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "cloudbase/database/m05-indexes.json"
+        ],
+        "fallbackDecision": "If dev or staging indexes are not confirmed, keep W0-01 blocked and do not run CloudBase live smoke."
+      }
+    },
+    {
+      "id": "cloudbase_core_smoke",
+      "name": "Core prediction, settlement, claim, and upgrade live smoke",
+      "status": "blocked",
+      "owner": "C",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "M05_STORE_MODE=cloudbase live command exit 0",
+        "prediction.submit request-id summary",
+        "admin.setMatchResult request-id summary",
+        "settlement.settleMatch request-id summary",
+        "settlement.claim request-id summary",
+        "player.upgrade request-id summary",
+        "sanitized W0-01 live smoke report id",
+        "smoke data cleanup summary"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-01:live-suite",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "suite runner and redaction gate pass locally"
+        },
+        {
+          "id": "M05:memory-smoke",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "repeatable memory smoke passes locally"
+        }
+      ],
+      "missingEvidence": [
+        "dev_m05_live_request_ids",
+        "staging_m05_live_request_ids",
+        "cloudbase_collection_permission_confirmation",
+        "smoke_data_cleanup_confirmation"
+      ],
+      "degradation": "Keep gray package on mock or operator-controlled staging path; do not claim production CloudBase readiness",
+      "collectionPlaybook": {
+        "flowId": "cloudbase_core_smoke",
+        "operatorSteps": [
+          "Run the W0-01 live smoke suite for dev with an output report path.",
+          "Run the W0-01 live smoke suite for staging with an output report path.",
+          "Record sanitized request-id summaries for prediction, result entry, settlement, claim, and upgrade.",
+          "Confirm collection permissions and smoke data cleanup with the environment owner.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "request-id summary",
+          "environment alias",
+          "flow name",
+          "cleanup summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "ops/release/w0-01-cloudbase-live-smoke-report.dev.json",
+          "ops/release/w0-01-cloudbase-live-smoke-report.staging.json"
+        ],
+        "fallbackDecision": "If core smoke fails, keep gray and production readiness blocked and use mock or operator-controlled staging only."
+      }
+    },
+    {
+      "id": "idempotency_transactions",
+      "name": "Live idempotency and transaction behavior",
+      "status": "blocked",
+      "owner": "C",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "M06_LIVE_CLOUDBASE=1 live command exit 0",
+        "duplicate prediction submit does not double write",
+        "duplicate settlement trigger does not double reward",
+        "duplicate claim does not double grant",
+        "concurrent upgrade does not overspend training points",
+        "sanitized W0-01 live smoke report id"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M06",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "fake CloudBase idempotency and transaction path passes locally"
+        },
+        {
+          "id": "W0-01:live-suite",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "live suite is ready to run M06 with live flag"
+        }
+      ],
+      "missingEvidence": [
+        "dev_m06_live_result",
+        "staging_m06_live_result",
+        "staging_duplicate_trigger_idempotency",
+        "transaction_retry_observation"
+      ],
+      "degradation": "Do not run staging load or production settlement automation until live idempotency evidence is indexed",
+      "collectionPlaybook": {
+        "flowId": "idempotency_transactions",
+        "operatorSteps": [
+          "Run the M06 live command in dev after index deployment is confirmed.",
+          "Run the M06 live command in staging after dev behavior is accepted.",
+          "Record duplicate prediction, duplicate settlement, duplicate claim, and concurrent upgrade summaries.",
+          "Record transaction retry observations as aggregate conclusions only.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "request-id summary",
+          "environment alias",
+          "idempotency summary",
+          "transaction retry summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "docs/architecture/settlement.md",
+          "ops/release/w3-04-staging-load-evidence-index.json"
+        ],
+        "fallbackDecision": "If live idempotency is not proven, block staging load and production settlement automation."
+      }
+    },
+    {
+      "id": "remote_configs_live",
+      "name": "remoteConfigs live read and safety switches",
+      "status": "blocked",
+      "owner": "C",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "client:review remote config readable",
+        "client:gray remote config readable",
+        "client:production remote config readable",
+        "payment, pass, and shop switches forced off",
+        "social, ad, poster, leaderboard switches remotely controllable"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-03",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "local config freeze passes"
+        },
+        {
+          "id": "W4-01:build-matrix",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "review, gray, and production build matrix passes"
+        }
+      ],
+      "missingEvidence": [
+        "remoteConfigs_live_read_request_ids",
+        "remoteConfigs_live_write_or_import_confirmation",
+        "payment_pass_shop_forced_off_live",
+        "remote_disable_switch_smoke"
+      ],
+      "degradation": "Keep review/gray/production package release blocked until live remote config read and disable switches are recorded",
+      "collectionPlaybook": {
+        "flowId": "remote_configs_live",
+        "operatorSteps": [
+          "Import or verify client:review, client:gray, and client:production records in dev and staging.",
+          "Read each config through the CloudBase config function and record sanitized request-id summaries.",
+          "Confirm payment, pass, and shop remain forced off in the live response.",
+          "Toggle one remotely controllable non-core switch in staging and confirm the disabled state.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "request-id summary",
+          "environment alias",
+          "config id",
+          "switch summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "cloudbase/functions/config/client-config-presets.json",
+          "ops/release/w4-02-rc-checklist.json"
+        ],
+        "fallbackDecision": "If live remote config read or remote disable fails, block release packages for the affected environment."
+      }
+    },
+    {
+      "id": "admin_settlement_ops_live",
+      "name": "admin audit, needs_review, retry, compensation live path",
+      "status": "blocked",
+      "owner": "C",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "admin.setMatchResult writes audit row with requestId, operator, reason, matchId, and affectedPredictionIds",
+        "result conflict enters needs_review without automatic reward",
+        "admin.retrySettlement records retry audit",
+        "admin.recordCompensationAction writes audit-only compensation record"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-04",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "admin settlement ops local gate passes"
+        },
+        {
+          "id": "M18:admin-compensation",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "admin compensation audit local gate passes"
+        }
+      ],
+      "missingEvidence": [
+        "adminAuditLogs_live_request_id",
+        "needs_review_live_match_id",
+        "retrySettlement_live_request_id",
+        "adminCompensationRecords_live_request_id"
+      ],
+      "degradation": "Use manual result entry with written operator review; do not enable automated settlement claims for matches with conflicting data",
+      "collectionPlaybook": {
+        "flowId": "admin_settlement_ops_live",
+        "operatorSteps": [
+          "Run admin.setMatchResult in staging and record the sanitized audit request-id summary.",
+          "Run a conflict result sample and confirm it enters needs_review without automatic reward.",
+          "Run admin.retrySettlement after a controlled pending prediction sample.",
+          "Record one compensation action as audit-only and confirm no direct inventory bypass.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "request-id summary",
+          "environment alias",
+          "audit action summary",
+          "needs_review summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "docs/api/admin-tools.md",
+          "docs/architecture/settlement.md"
+        ],
+        "fallbackDecision": "If admin ops live evidence is missing, keep conflicting matches on written operator review and do not claim automated settlement readiness."
+      }
+    },
+    {
+      "id": "auth_group_session_live",
+      "name": "auth.login session and group decrypt live path",
+      "status": "blocked",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "auth.login writes user session mapping",
+        "response does not expose session material",
+        "WDT or real-device shareTicket resolves encrypted group context",
+        "social.resolveGroupContext returns irreversible group key"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W2-02:auth-session",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "auth session local contract passes"
+        },
+        {
+          "id": "W2-02:group-context-runtime",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "client group context runtime fallback passes locally"
+        },
+        {
+          "id": "W4-02:platform-evidence-index",
+          "sourceType": "doc_index",
+          "ref": "ops/release/w4-02-platform-evidence-index.json",
+          "result": "platform live group evidence gap is tracked separately"
+        }
+      ],
+      "missingEvidence": [
+        "auth_login_live_request_id",
+        "wechatSessions_live_write_confirmation",
+        "group_decrypt_live_request_id",
+        "wdt_or_real_device_group_reentry"
+      ],
+      "degradation": "Disable groupShare remotely or keep mock/provided group fallback until live session and group decrypt evidence passes",
+      "collectionPlaybook": {
+        "flowId": "auth_group_session_live",
+        "operatorSteps": [
+          "Run auth.login from WDT or a real device against staging and record the sanitized request-id summary.",
+          "Confirm the response hides session material while the server-side session mapping is refreshed.",
+          "Open a group prediction card from WDT or a real device and resolve the group context.",
+          "Record only the irreversible group key summary and fallback status.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index and the W4-02 platform index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "request-id summary",
+          "environment alias",
+          "irreversible group key summary",
+          "fallback status",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "docs/product/social-v1.md"
+        ],
+        "fallbackDecision": "If live group session evidence is missing, disable groupShare remotely or keep mock/provided fallback for production."
+      }
+    },
+    {
+      "id": "poster_ad_leaderboard_live",
+      "name": "poster, ad, and leaderboard CloudBase live dependencies",
+      "status": "blocked",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "poster.savePosterMeta live write request-id summary",
+        "ad.verifyReward and ad.grantReward live request-id summary if ad is enabled",
+        "leaderboard.recalculateDailyAll live or staging scheduled run request-id summary",
+        "remote disable hides risky entrypoints"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W2-01:poster-runtime-flow",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "poster runtime local flow passes"
+        },
+        {
+          "id": "M12",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "rewarded video local idempotency passes"
+        },
+        {
+          "id": "W2-04:leaderboard-cache",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "leaderboard cache local gate passes"
+        },
+        {
+          "id": "W4-02:platform-evidence-index",
+          "sourceType": "doc_index",
+          "ref": "ops/release/w4-02-platform-evidence-index.json",
+          "result": "WDT or real-device gaps are tracked separately"
+        }
+      ],
+      "missingEvidence": [
+        "posterMetas_live_write_request_id",
+        "adRewardGrants_live_request_id_or_disabled_signoff",
+        "leaderboard_live_recalculate_request_id",
+        "remote_disable_switch_result"
+      ],
+      "degradation": "Disable poster, ad, or leaderboard remotely if live CloudBase dependencies fail; core prediction and growth paths remain available",
+      "collectionPlaybook": {
+        "flowId": "poster_ad_leaderboard_live",
+        "operatorSteps": [
+          "Run poster.savePosterMeta against staging and record the sanitized request-id summary.",
+          "Run ad verify and grant paths only if ad is enabled for the test environment; otherwise record disabled owner signoff.",
+          "Run leaderboard.recalculateDailyAll in staging and record the sanitized request-id summary.",
+          "Toggle remote disable for any failing social, ad, poster, or leaderboard path.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index and W4-02 platform index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "request-id summary",
+          "environment alias",
+          "feature switch summary",
+          "disabled signoff",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "docs/product/social-v1.md"
+        ],
+        "fallbackDecision": "If poster, ad, or leaderboard live dependency fails, disable that feature remotely and keep core prediction and growth available."
+      }
+    },
+    {
+      "id": "rollback_and_cleanup",
+      "name": "Rollback owner, smoke data cleanup, and release decision record",
+      "status": "needs_review",
+      "owner": "发布负责人",
+      "dueAt": "2026-05-19T18:00:00+08:00",
+      "requiredEvidence": [
+        "rollback owner named for dev and staging",
+        "smoke data cleanup confirmation",
+        "failed command record includes collection, index, requestId, error, and degradation",
+        "release owner confirms no production promotion until live evidence passes"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W4-02:rc-checklist",
+          "sourceType": "doc_index",
+          "ref": "ops/release/w4-02-rc-checklist.json",
+          "result": "RC decision remains blocked while live evidence is missing"
+        }
+      ],
+      "missingEvidence": [
+        "rollback_owner_signoff",
+        "smoke_data_cleanup_confirmation",
+        "failed_command_triage_template_if_needed",
+        "release_owner_no_go_confirmation"
+      ],
+      "degradation": "Keep no-go production decision; allow only owner-signed gray or mock/staging scope until rollback and cleanup evidence is recorded",
+      "collectionPlaybook": {
+        "flowId": "rollback_and_cleanup",
+        "operatorSteps": [
+          "Name the rollback owner for dev and staging before live smoke starts.",
+          "Record smoke data cleanup confirmation after each environment run.",
+          "If any command fails, record collection, index, request-id summary, error class, and degradation decision.",
+          "Confirm the release owner no-go decision remains until all blocking flows pass.",
+          "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index and the RC checklist with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "request-id summary",
+          "environment alias",
+          "cleanup summary",
+          "error class",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw CloudBase payload",
+          "credential values",
+          "database export",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w0-01-cloudbase-live-evidence-index.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+          "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+          "ops/release/w4-02-rc-checklist.json",
+          "docs/project-progress-board.md"
+        ],
+        "fallbackDecision": "If rollback or cleanup ownership is missing, keep production no-go and allow only owner-signed gray or mock/staging scope."
+      }
+    }
+  ],
+  "releaseGate": {
+    "blocksProduction": true,
+    "productionStatus": "blocked",
+    "blockingFlowIds": [
+      "index_manifest_deployment",
+      "cloudbase_core_smoke",
+      "idempotency_transactions",
+      "remote_configs_live",
+      "admin_settlement_ops_live",
+      "auth_group_session_live",
+      "poster_ad_leaderboard_live",
+      "rollback_and_cleanup"
+    ],
+    "nextAction": "Set TCB_ENV for dev and staging, run tools/seed/w0-01-cloudbase-live-smoke-suite.mjs, validate the redacted owner review with ops/release/w0-01-cloudbase-live-review-intake-contract.json, then record only redacted request-id summaries and owner conclusions in this index."
+  }
+}

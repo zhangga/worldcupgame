@@ -7,20 +7,43 @@ import type { PlatformAdapter } from "../../services/platform/PlatformAdapter";
 import {
   MOCK_GROUP_KEY,
   buildGroupPredictionSharePayload,
-  parseGroupPredictionLaunchContext,
+  formatGroupRankFailureMessage,
   toGroupRankViewModel,
   type GroupRankResponse,
 } from "./GroupPredictionCard";
+import { resolveGroupPredictionLaunchTarget } from "./GroupContextRuntime";
+import {
+  trackGroupShareOpened,
+  type SocialTelemetryTracker,
+} from "./SocialTelemetry";
 
 const { ccclass, property } = _decorator;
 
 export interface GroupPredictionSocialApi {
+  resolveGroupContext?(request: {
+    shareTicket?: string;
+    sourceGroupKey?: string;
+    encryptedData?: string;
+    iv?: string;
+    decryptedGroupId?: string;
+  }): Promise<{
+    ok: boolean;
+    data?: {
+      sourceGroupKey: string;
+      groupKeyMode: "mock" | "provided" | "wechat_group";
+      resolved: boolean;
+      fallbackReason?: "share_ticket_missing" | "group_decrypt_unavailable" | "resolve_failed";
+      resolvedAt: string;
+    };
+    message?: string;
+  }>;
   getGroupRank(request: {
     matchId: string;
     sourceGroupKey: string;
   }): Promise<{
     ok: boolean;
     data?: GroupRankResponse;
+    errorCode?: string;
     message?: string;
   }>;
 }
@@ -28,6 +51,11 @@ export interface GroupPredictionSocialApi {
 export interface GroupPredictionMvpRuntime {
   platform?: PlatformAdapter;
   socialApi?: GroupPredictionSocialApi;
+  telemetry?: SocialTelemetryTracker;
+  getTelemetryContext?: () => {
+    userId?: string;
+    playerId?: string;
+  };
   onOpenMatchDetail?: (matchId: string, sourceGroupKey: string) => void;
 }
 
@@ -47,6 +75,11 @@ export class GroupPredictionMvpEntry extends Component {
     | ((matchId: string, sourceGroupKey: string) => void)
     | null = null;
 
+  private telemetry: SocialTelemetryTracker | undefined;
+
+  private getTelemetryContext: (() => { userId?: string; playerId?: string }) | null =
+    null;
+
   private currentMatchId = "";
 
   private currentGroupKey = MOCK_GROUP_KEY;
@@ -54,8 +87,10 @@ export class GroupPredictionMvpEntry extends Component {
   public configure(runtime: GroupPredictionMvpRuntime): void {
     this.platform = runtime.platform ?? null;
     this.socialApi = runtime.socialApi ?? null;
+    this.telemetry = runtime.telemetry;
+    this.getTelemetryContext = runtime.getTelemetryContext ?? null;
     this.onOpenMatchDetail = runtime.onOpenMatchDetail ?? null;
-    this.handleLaunchContext();
+    void this.handleLaunchContext();
   }
 
   public setMatchContext(matchId: string, sourceGroupKey = MOCK_GROUP_KEY): void {
@@ -63,10 +98,20 @@ export class GroupPredictionMvpEntry extends Component {
     this.currentGroupKey = sourceGroupKey;
   }
 
-  public handleLaunchContext(): boolean {
-    const target = parseGroupPredictionLaunchContext(
-      this.platform?.getLaunchContext(),
-    );
+  public async handleLaunchContext(): Promise<boolean> {
+    const target = await resolveGroupPredictionLaunchTarget({
+      socialApi: this.socialApi?.resolveGroupContext
+        ? {
+            resolveGroupContext: (request) =>
+              this.socialApi?.resolveGroupContext?.(request) ??
+              Promise.resolve({
+                ok: false,
+                message: "social api unavailable",
+              }),
+          }
+        : null,
+      platform: this.platform,
+    });
 
     if (!target) {
       return false;
@@ -74,6 +119,15 @@ export class GroupPredictionMvpEntry extends Component {
 
     this.currentMatchId = target.matchId;
     this.currentGroupKey = target.sourceGroupKey;
+    void trackGroupShareOpened(
+      {
+        ...this.getTelemetryContext?.(),
+        matchId: target.matchId,
+        sourceGroupKey: target.sourceGroupKey,
+        source: "group_prediction_card",
+      },
+      this.telemetry,
+    );
     this.onOpenMatchDetail?.(target.matchId, target.sourceGroupKey);
 
     if (this.statusLabel) {
@@ -110,7 +164,7 @@ export class GroupPredictionMvpEntry extends Component {
     });
 
     if (!response.ok || !response.data) {
-      this.setStatus(response.message || "读取群榜失败");
+      this.setStatus(formatGroupRankFailureMessage(response));
       return;
     }
 

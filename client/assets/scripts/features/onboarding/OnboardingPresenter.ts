@@ -15,6 +15,7 @@ import {
   getFirstValidationMessage,
   validateOnboardingDraft,
 } from "./OnboardingValidation";
+import { CORE_UI_STATE_COPY } from "../../ui/GameUiState";
 
 export interface OnboardingViewModel {
   title: string;
@@ -36,18 +37,22 @@ export function toOnboardingViewModel(
   state: OnboardingState,
 ): OnboardingViewModel {
   const validation = validateOnboardingDraft(state.draft);
+  const validationMessage = getFirstValidationMessage(validation);
 
   return {
     title: state.step === "home" ? "球员已创建" : "创建我的球员",
     subtitle:
       state.step === "submitting"
-        ? "正在保存"
+        ? CORE_UI_STATE_COPY.onboarding.loading
         : "选择一个模板，30 秒内就能开赛。",
     primaryActionLabel:
       state.step === "created" ? "进入主页" : state.step === "submitting" ? "保存中" : "创建球员",
     canSubmit: validation.ok && state.step !== "submitting",
     summary: getDraftSummary(state.draft),
-    errorMessage: state.errorMessage || getFirstValidationMessage(validation),
+    errorMessage:
+      state.errorMessage ||
+      validationMessage ||
+      (!validation.ok ? CORE_UI_STATE_COPY.onboarding.disabled : ""),
   };
 }
 
@@ -69,7 +74,7 @@ export async function submitOnboardingDraft(
   if (!response.ok || !response.data) {
     return {
       ok: false,
-      message: response.message || "创建球员失败",
+      message: response.message || CORE_UI_STATE_COPY.onboarding.error,
     };
   }
 

@@ -1,0 +1,471 @@
+{
+  "version": "w3-04-staging-load-evidence-index-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-19T00:00:00.000Z",
+  "status": "blocked_staging_live",
+  "policy": {
+    "redactedIndexOnly": true,
+    "rawMetricsCommitted": false,
+    "rawEvidenceStorage": "external restricted evidence directory; repository keeps only redacted summaries, request ids and owner conclusions",
+    "scope": [
+      "staging only",
+      "no production data mutation",
+      "no credentials or raw user data in repository",
+      "run after W0-01 CloudBase live smoke passes"
+    ]
+  },
+  "profile": {
+    "id": "hot-match-100k",
+    "predictions": 100000,
+    "failures": 370,
+    "claimSample": 256,
+    "acceptanceTarget": "hot_match_100k_predictions",
+    "liveRequired": true
+  },
+  "dryRunGate": {
+    "id": "W3-04:loadtest-profile",
+    "status": "pass",
+    "command": "npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs --profile=hot-match-100k --dry-run",
+    "evidence": [
+      "tools/loadtest/w3-04-loadtest-profile.test.mjs",
+      "node tools/test/mvp-regression.mjs"
+    ]
+  },
+  "localGates": [
+    {
+      "id": "W3-04:staging-load-evidence",
+      "status": "pass",
+      "command": "node tools/release/w3-04-staging-load-evidence-index.test.mjs",
+      "coverage": [
+        "settlement",
+        "idempotency",
+        "staging_load_evidence"
+      ]
+    },
+    {
+      "id": "W3-04:staging-load-review-intake",
+      "status": "pass",
+      "command": "node tools/release/w3-04-staging-load-review-intake.test.mjs",
+      "coverage": [
+        "settlement",
+        "idempotency",
+        "staging_load_evidence",
+        "staging_load_review_intake"
+      ]
+    }
+  ],
+  "liveRequirements": [
+    {
+      "id": "cloudbase_staging_environment",
+      "name": "CloudBase staging environment readiness",
+      "status": "blocked",
+      "owner": "C",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "W0-01 live suite pass",
+        "staging environment name",
+        "operator and rollback owner",
+        "loadtest execution window"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-01:live-suite",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "local suite runner and redaction gate pass; actual staging run not recorded"
+        }
+      ],
+      "missingEvidence": [
+        "staging_environment_name",
+        "w0_01_live_suite_pass_request_ids",
+        "loadtest_operator",
+        "rollback_owner"
+      ],
+      "degradation": "Do not run or count staging 100k load until W0-01 live smoke and rollback ownership are recorded",
+      "collectionPlaybook": {
+        "requirementId": "cloudbase_staging_environment",
+        "operatorSteps": [
+          "Confirm the staging CloudBase alias and execution window with the release owner.",
+          "Run the W0-01 live suite for staging and record only sanitized request-id summaries.",
+          "Name the loadtest operator and rollback owner before starting any 100k profile run.",
+          "Confirm the run uses staging data only and no production mutation path.",
+          "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "staging environment alias",
+          "request-id summary",
+          "loadtest operator role",
+          "rollback owner role",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw load metrics",
+          "credential values",
+          "raw datastore dump",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w3-04-staging-load-review-intake-contract.json",
+          "ops/release/w3-04-staging-load-review-intake-result.json",
+          "ops/release/w0-01-cloudbase-live-evidence-index.json"
+        ],
+        "fallbackDecision": "If staging environment readiness is not proven, keep W3-04 blocked and do not start the 100k load run."
+      }
+    },
+    {
+      "id": "unique_indexes_deployed",
+      "name": "Settlement and reward unique indexes deployed",
+      "status": "blocked",
+      "owner": "C",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "settlements.idempotencyKey unique index",
+        "settlements.predictionId unique index",
+        "rewards.sourceType/sourceId/userId unique index",
+        "index query or console confirmation"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W0-01:index-manifest",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "static index manifest covers required indexes"
+        }
+      ],
+      "missingEvidence": [
+        "staging_settlements_idempotencyKey_index",
+        "staging_settlements_predictionId_index",
+        "staging_rewards_source_unique_index"
+      ],
+      "degradation": "Use local dry-run only; staging load is blocked until unique indexes are verified",
+      "collectionPlaybook": {
+        "requirementId": "unique_indexes_deployed",
+        "operatorSteps": [
+          "Verify the staging index manifest version matches W0-01 live index requirements.",
+          "Confirm settlements idempotency, settlements prediction, and rewards source uniqueness in staging.",
+          "Record the sanitized index confirmation or query summary for each required unique key.",
+          "Run a tiny duplicate settlement probe only after index confirmation.",
+          "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "index name summary",
+          "collection name",
+          "staging environment alias",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw load metrics",
+          "credential values",
+          "raw datastore dump",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w3-04-staging-load-review-intake-contract.json",
+          "ops/release/w3-04-staging-load-review-intake-result.json",
+          "cloudbase/database/m05-indexes.json"
+        ],
+        "fallbackDecision": "If unique indexes are not proven in staging, keep the run at dry-run only and block hot-match capacity claims."
+      }
+    },
+    {
+      "id": "transaction_retry_behavior",
+      "name": "CloudBase transaction and retry behavior",
+      "status": "blocked",
+      "owner": "压测负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "staging run summary",
+        "transaction retry count",
+        "failed prediction count",
+        "retry settled count"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W3-03:settlement-partial-failure",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "local partial failure retry behavior passes"
+        }
+      ],
+      "missingEvidence": [
+        "staging_transaction_retry_count",
+        "staging_failed_prediction_count",
+        "staging_retry_settled_count"
+      ],
+      "degradation": "Keep settlement retry in operator-controlled mode; do not claim hot-match capacity",
+      "collectionPlaybook": {
+        "requirementId": "transaction_retry_behavior",
+        "operatorSteps": [
+          "Run the staging 100k profile only after environment and index readiness pass.",
+          "Capture the redacted summary for transaction retries, failed predictions, and retry-settled count.",
+          "Confirm failed predictions remain retryable and already settled predictions are not duplicated.",
+          "Record the operator conclusion on whether retry behavior meets release expectations.",
+          "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and summary."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "retry count summary",
+          "failed prediction count",
+          "retry settled count",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw load metrics",
+          "credential values",
+          "raw datastore dump",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w3-04-staging-load-review-intake-contract.json",
+          "ops/release/w3-04-staging-load-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If transaction retry behavior is not proven, keep settlement retry operator-controlled and do not claim 100k capacity."
+      }
+    },
+    {
+      "id": "duplicate_trigger_idempotency",
+      "name": "Duplicate trigger creates no extra rewards",
+      "status": "blocked",
+      "owner": "压测负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "duplicate settlement trigger run",
+        "duplicate_trigger_reward_delta_zero",
+        "duplicate settlement count summary"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M06",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "local fake CloudBase idempotency passes"
+        }
+      ],
+      "missingEvidence": [
+        "staging_duplicate_trigger_run",
+        "duplicate_trigger_reward_delta_zero",
+        "staging_duplicate_settlement_count"
+      ],
+      "degradation": "Use admin.retrySettlement only with operator review until staging duplicate trigger evidence passes",
+      "collectionPlaybook": {
+        "requirementId": "duplicate_trigger_idempotency",
+        "operatorSteps": [
+          "After a successful staging settlement run, trigger settlement for the same match again.",
+          "Compare reward and settlement counts before and after the duplicate trigger.",
+          "Record only the count delta summary and sanitized run id.",
+          "Confirm duplicate reward delta is zero before marking this requirement pass.",
+          "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "sanitized run id",
+          "reward count delta",
+          "settlement count summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw load metrics",
+          "credential values",
+          "raw datastore dump",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w3-04-staging-load-review-intake-contract.json",
+          "ops/release/w3-04-staging-load-review-intake-result.json",
+          "docs/architecture/settlement.md"
+        ],
+        "fallbackDecision": "If duplicate trigger idempotency is not proven, restrict settlement retries to owner-reviewed admin actions."
+      }
+    },
+    {
+      "id": "partial_failure_retry",
+      "name": "Partial failure can be retried without double rewards",
+      "status": "blocked",
+      "owner": "压测负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "370 injected failures or equivalent staging failure sample",
+        "retry only unsettled predictions",
+        "duplicateRewardCount equals zero"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W3-03:settlement-partial-failure",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "local partial-failure retry gate passes"
+        }
+      ],
+      "missingEvidence": [
+        "staging_partial_failure_sample",
+        "staging_retry_unsettled_only",
+        "staging_duplicate_reward_count_zero"
+      ],
+      "degradation": "Keep compensation path manual and auditable if staging retry behavior is not proven",
+      "collectionPlaybook": {
+        "requirementId": "partial_failure_retry",
+        "operatorSteps": [
+          "Run the 370-failure staging profile or an owner-approved smaller failure sample.",
+          "Record the count of pending predictions after the first run.",
+          "Run admin.retrySettlement after fixing or clearing the injected failure condition.",
+          "Confirm only unsettled predictions are retried and duplicate reward count is zero.",
+          "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "failure sample size",
+          "pending prediction count",
+          "retry settled count",
+          "duplicate reward count",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw load metrics",
+          "credential values",
+          "raw datastore dump",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w3-04-staging-load-review-intake-contract.json",
+          "ops/release/w3-04-staging-load-review-intake-result.json",
+          "docs/api/admin-tools.md",
+          "docs/architecture/settlement.md"
+        ],
+        "fallbackDecision": "If partial failure retry is not proven, keep compensation manual and do not enable bulk automatic retry during launch."
+      }
+    },
+    {
+      "id": "latency_error_budget",
+      "name": "Latency and error budget summary",
+      "status": "blocked",
+      "owner": "压测负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "p95 and p99 duration summary",
+        "error rate summary",
+        "CloudBase timeout or quota observation",
+        "operator conclusion"
+      ],
+      "evidenceRefs": [],
+      "missingEvidence": [
+        "staging_p95_duration",
+        "staging_p99_duration",
+        "staging_error_rate",
+        "cloudbase_quota_observation"
+      ],
+      "degradation": "Do not promise 100k hot-match capacity; cap gray size or use manual settlement operations if metrics are missing",
+      "collectionPlaybook": {
+        "requirementId": "latency_error_budget",
+        "operatorSteps": [
+          "Collect the redacted staging summary for p95 duration, p99 duration, and error rate.",
+          "Record CloudBase timeout, quota, or throttling observations as aggregate conclusions only.",
+          "Compare the summary with the release owner acceptance decision for hot-match capacity.",
+          "If the run is aborted, record the abort reason and gray-size cap decision.",
+          "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "p95 duration summary",
+          "p99 duration summary",
+          "error rate summary",
+          "quota observation",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw load metrics",
+          "credential values",
+          "raw datastore dump",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w3-04-staging-load-review-intake-contract.json",
+          "ops/release/w3-04-staging-load-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If latency or error budget is missing or over limit, cap gray size and use manual settlement operations for launch."
+      }
+    },
+    {
+      "id": "rollback_plan",
+      "name": "Loadtest rollback and cleanup plan",
+      "status": "blocked",
+      "owner": "发布负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "staging data cleanup owner",
+        "loadtest flag rollback owner",
+        "feature switch rollback plan",
+        "post-run health check"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W4-01:build-matrix",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "feature switches are available in build matrix"
+        }
+      ],
+      "missingEvidence": [
+        "staging_data_cleanup_owner",
+        "loadtest_flag_rollback_owner",
+        "post_run_health_check"
+      ],
+      "degradation": "Abort staging loadtest if cleanup and rollback ownership is not explicit",
+      "collectionPlaybook": {
+        "requirementId": "rollback_plan",
+        "operatorSteps": [
+          "Name the staging data cleanup owner and loadtest flag rollback owner before the run.",
+          "Confirm the feature switch rollback path for settlement, ad, poster, group share, PK, and leaderboard.",
+          "After the run, perform a health check on prediction, settlement, rewards, and admin audit flows.",
+          "Record the cleanup summary and any rollback action taken.",
+          "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and release owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "cleanup owner role",
+          "rollback owner role",
+          "feature switch summary",
+          "post-run health summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw load metrics",
+          "credential values",
+          "raw datastore dump",
+          "personal identifiers",
+          "full console screenshot"
+        ],
+        "outputRefs": [
+          "ops/release/w3-04-staging-load-evidence-index.json",
+          "ops/release/w3-04-staging-load-review-intake-contract.json",
+          "ops/release/w3-04-staging-load-review-intake-result.json",
+          "ops/release/w4-02-rc-checklist.json"
+        ],
+        "fallbackDecision": "If cleanup or rollback ownership is not explicit, abort staging loadtest and keep W3-04 blocked."
+      }
+    }
+  ]
+}

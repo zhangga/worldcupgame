@@ -1,0 +1,494 @@
+{
+  "version": "w1-core-flow-gui-evidence-index-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-19T00:00:00.000Z",
+  "status": "needs_review",
+  "localGates": [
+    "W1-GUI:core-flow-evidence",
+    "W1-GUI:core-flow-review-intake"
+  ],
+  "policy": {
+    "rawEvidenceCommitted": false,
+    "redactedIndexOnly": true,
+    "rawEvidenceStorage": "external private evidence directory; repository keeps only redacted index, evidence ids, viewport notes, and owner conclusions",
+    "redactionRules": [
+      "do not store raw screenshot or recording files in repository",
+      "do not store private contact fields",
+      "do not store local absolute evidence paths",
+      "use evidence ids, platform labels, viewport notes, and review conclusions in this index"
+    ],
+    "visualBaseline": {
+      "orientation": "portrait",
+      "designResolution": "720x1280",
+      "safeContentWidth": 640
+    }
+  },
+  "surfaces": [
+    {
+      "id": "onboarding_first_session",
+      "name": "Onboarding first session and player creation",
+      "status": "needs_review",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 onboarding and player creation screenshot",
+        "fresh WDT 720x1280 onboarding and player creation screenshot or recording",
+        "project name and create-player action visible in first viewport",
+        "loading, empty, error, and disabled states use formal copy"
+      ],
+      "acceptanceChecks": [
+        "no overlap between title, player creation controls, and bottom safe area",
+        "tap target remains reachable for the primary creation action",
+        "production copy uses 夏日足球杯 wording and no debug, mock, or placeholder language"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W1-01:core-ui-productization",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "core UI state copy gate passes"
+        },
+        {
+          "id": "UX01-COCOS-001",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "older portrait onboarding baseline exists but predates latest Wave 1 productization checks"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_onboarding_first_session",
+        "fresh_wdt_720x1280_onboarding_first_session",
+        "owner_conclusion_onboarding_first_session"
+      ],
+      "reviewConclusion": "Code-side copy gates pass, but fresh 720x1280 Cocos/WDT evidence is still needed after Wave 1 productization.",
+      "collectionPlaybook": {
+        "surfaceId": "onboarding_first_session",
+        "operatorSteps": [
+          "Open the current branch in Cocos Preview at 720x1280 portrait and start as a new player.",
+          "Capture external evidence for the onboarding and player creation first viewport.",
+          "Repeat the same first-session path in WDT at 720x1280 portrait.",
+          "Check that formal copy, safe-area layout, and primary action tap target match the acceptance checks.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "surface name",
+          "acceptance result",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "ops/release/w1-core-flow-review-intake-contract.json",
+          "ops/release/w1-core-flow-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md",
+          "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+        ],
+        "fallbackDecision": "If fresh onboarding evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark the first-session UI accepted."
+      }
+    },
+    {
+      "id": "match_center_scan",
+      "name": "Match center scan and navigation",
+      "status": "needs_review",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 match center screenshot",
+        "fresh WDT 720x1280 match center screenshot or recording",
+        "match cards, player home entry, and refresh/error states visible",
+        "match list empty and disabled states use formal copy"
+      ],
+      "acceptanceChecks": [
+        "no overlap between match cards, navigation entry, and bottom controls",
+        "tap target remains reachable for match detail and player home entry",
+        "production copy avoids debug, mock, placeholder, betting, or official-event wording"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W1-01:core-ui-productization",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "match center state copy gate passes"
+        },
+        {
+          "id": "M15:gui-entrypoints",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "match center and player home entrypoints pass"
+        },
+        {
+          "id": "UX01-COCOS-002",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "older portrait match center baseline exists but predates latest Wave 1 productization checks"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_match_center_scan",
+        "fresh_wdt_720x1280_match_center_scan",
+        "owner_conclusion_match_center_scan"
+      ],
+      "reviewConclusion": "Automated gates cover copy and entrypoints, but fresh 720x1280 match center visual evidence is still missing.",
+      "collectionPlaybook": {
+        "surfaceId": "match_center_scan",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait and navigate to the match center.",
+          "Capture external evidence covering match cards, player home entry, and state copy.",
+          "Open the same match center path in WDT at 720x1280 portrait.",
+          "Verify no overlap, reachable match-card tap targets, and formal production copy.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "surface name",
+          "acceptance result",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "ops/release/w1-core-flow-review-intake-contract.json",
+          "ops/release/w1-core-flow-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md",
+          "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+        ],
+        "fallbackDecision": "If fresh match center evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark match navigation accepted."
+      }
+    },
+    {
+      "id": "match_detail_prediction_states",
+      "name": "Match detail and prediction state clarity",
+      "status": "needs_review",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 match detail and prediction panel screenshot",
+        "fresh WDT 720x1280 match detail and prediction panel screenshot or recording",
+        "L1/L2/L3/SUPER options visible without MVP/POTM auto-settlement promise",
+        "submitted, locked, settling, and settled states can be inspected through test data or owner notes"
+      ],
+      "acceptanceChecks": [
+        "no overlap between match score, level selector, prediction options, and action button",
+        "tap target remains reachable for every enabled prediction level",
+        "production copy explains lock and submitted states without betting or lottery wording"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W1-02:prediction-states",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "prediction level five-state model gate passes"
+        },
+        {
+          "id": "W3-01:prediction-submit-guards",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "submit status guard and security log gate passes"
+        },
+        {
+          "id": "UX01-COCOS-003",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "older portrait match detail baseline exists but predates latest prediction state productization"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_match_detail_prediction_states",
+        "fresh_wdt_720x1280_match_detail_prediction_states",
+        "owner_conclusion_match_detail_prediction_states"
+      ],
+      "reviewConclusion": "State model and guard gates pass; fresh visual evidence is still needed to confirm text density and tap targets.",
+      "collectionPlaybook": {
+        "surfaceId": "match_detail_prediction_states",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait and navigate from match center into a match detail page.",
+          "Capture external evidence for L1/L2/L3/SUPER option visibility and the primary prediction action.",
+          "Use WDT at 720x1280 portrait to inspect the same flow, including at least one submitted or locked state when available.",
+          "Verify no overlap, reachable prediction tap targets, and compliant production copy.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "surface name",
+          "state coverage summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "ops/release/w1-core-flow-review-intake-contract.json",
+          "ops/release/w1-core-flow-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md",
+          "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+        ],
+        "fallbackDecision": "If fresh match detail evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark prediction UI accepted."
+      }
+    },
+    {
+      "id": "settlement_claim_reveal",
+      "name": "Settlement reward reveal and claim",
+      "status": "needs_review",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 settlement claim screenshot",
+        "fresh WDT 720x1280 settlement claim screenshot or recording",
+        "reward reveal, already-claimed, and next-step CTA are visually clear",
+        "duplicate claim refresh does not look like a second reward"
+      ],
+      "acceptanceChecks": [
+        "no overlap between reward values, claim action, and next-step CTA",
+        "tap target remains reachable for claim and next-step action",
+        "production copy explains claimed or waiting state without debug wording"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M03:reward-ui",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "settlement claim view model gate passes"
+        },
+        {
+          "id": "W1-03:promotion-moment",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "reward next-step CTA and duplicate-claim refresh gate passes"
+        },
+        {
+          "id": "UX01-WECHAT-004",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "older WDT main-flow evidence includes settlement and claim"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_settlement_claim_reveal",
+        "fresh_wdt_720x1280_settlement_claim_reveal",
+        "owner_conclusion_settlement_claim_reveal"
+      ],
+      "reviewConclusion": "Reward state gates pass, but fresh Wave 1 settlement reveal visual evidence is still missing.",
+      "collectionPlaybook": {
+        "surfaceId": "settlement_claim_reveal",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait with a settled prediction ready to claim.",
+          "Capture external evidence for reward reveal, claim action, and next-step CTA.",
+          "Repeat in WDT at 720x1280 portrait and include already-claimed behavior when available.",
+          "Verify no overlap, reachable claim tap target, and formal production copy.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "surface name",
+          "claim state summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "ops/release/w1-core-flow-review-intake-contract.json",
+          "ops/release/w1-core-flow-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md",
+          "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+        ],
+        "fallbackDecision": "If fresh settlement evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark reward reveal accepted."
+      }
+    },
+    {
+      "id": "growth_upgrade_flow",
+      "name": "Training allocation, attribute upgrade, and promotion moment",
+      "status": "needs_review",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 growth and upgrade screenshot",
+        "fresh WDT 720x1280 growth and upgrade screenshot or recording",
+        "training point allocation, attribute delta, and promotion moment are visible",
+        "rank feedback matches shared rule and does not mention paid power"
+      ],
+      "acceptanceChecks": [
+        "no overlap between player card, attributes, allocation controls, and promotion banner",
+        "tap target remains reachable for allocation plus and confirm actions",
+        "production copy explains training points, attributes, and rank without shop or payment wording"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W1-03:promotion-moment",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "resource allocation and promotion moment gate passes"
+        },
+        {
+          "id": "M04:inventory-ui",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "player inventory and equipment display copy gate passes"
+        },
+        {
+          "id": "UX-GUI:game-feel-evidence",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "Player Home game-feel evidence index gate tracks fresh visual acceptance separately"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_growth_upgrade_flow",
+        "fresh_wdt_720x1280_growth_upgrade_flow",
+        "owner_conclusion_growth_upgrade_flow"
+      ],
+      "reviewConclusion": "Growth gates pass, but fresh Wave 1 upgrade and promotion moment visual evidence is still missing.",
+      "collectionPlaybook": {
+        "surfaceId": "growth_upgrade_flow",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait with available training points.",
+          "Capture external evidence for allocation controls, attribute deltas, and promotion moment if triggered.",
+          "Repeat in WDT at 720x1280 portrait and include Player Home return state after upgrade.",
+          "Verify no overlap, reachable allocation tap targets, and no shop or payment wording.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "surface name",
+          "growth state summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "ops/release/w1-core-flow-review-intake-contract.json",
+          "ops/release/w1-core-flow-review-intake-result.json",
+          "ops/release/ux-game-feel-evidence-index.json",
+          "docs/plans/mvp-test-plan.md",
+          "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+        ],
+        "fallbackDecision": "If fresh growth evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark growth flow accepted."
+      }
+    },
+    {
+      "id": "post_match_share_band",
+      "name": "Post-match share band and secondary entry layout",
+      "status": "needs_review",
+      "owner": "E",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 post-match share band screenshot",
+        "fresh WDT 720x1280 post-match share band screenshot or recording",
+        "poster, group, PK, leaderboard, ad, and subscribe slots remain within safe layout",
+        "review profile hides gated entries while keeping the main path clear"
+      ],
+      "acceptanceChecks": [
+        "no overlap between poster, group, PK, leaderboard, ad, and subscribe entry slots",
+        "tap target remains reachable for every visible share-band action",
+        "production copy avoids share-for-reward, forced-share, debug, mock, and placeholder wording"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W2-GUI:post-match-share-band-layout",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "720x1280 share band no-overlap layout guard passes"
+        },
+        {
+          "id": "W1-01:runtime-fallback-copy",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "runtime fallback copy gate passes"
+        },
+        {
+          "id": "M15:gui-entrypoints",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "review, gray, and production feature-gated entry visibility passes"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_post_match_share_band",
+        "fresh_wdt_720x1280_post_match_share_band",
+        "owner_conclusion_post_match_share_band"
+      ],
+      "reviewConclusion": "Machine layout guards pass, but fresh productized share-band screenshots or recording are still missing.",
+      "collectionPlaybook": {
+        "surfaceId": "post_match_share_band",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait after a settled or claimable result.",
+          "Capture external evidence for the post-match share band and every visible slot.",
+          "Repeat in WDT at 720x1280 portrait for review and gray or production-like profile when possible.",
+          "Verify no overlap, reachable visible actions, and compliant production copy.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "surface name",
+          "visible entry summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "ops/release/w1-core-flow-review-intake-contract.json",
+          "ops/release/w1-core-flow-review-intake-result.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "docs/plans/mvp-test-plan.md",
+          "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+        ],
+        "fallbackDecision": "If fresh share-band evidence is missing, keep Wave 1 GUI evidence in needs_review and rely on remote switches for any unverified secondary entry."
+      }
+    }
+  ],
+  "releaseGate": {
+    "blocksProduction": true,
+    "productionStatus": "needs_review",
+    "blockingSurfaceIds": [
+      "onboarding_first_session",
+      "match_center_scan",
+      "match_detail_prediction_states",
+      "settlement_claim_reveal",
+      "growth_upgrade_flow",
+      "post_match_share_band"
+    ],
+    "nextAction": "Capture fresh 720x1280 Cocos Preview and WDT evidence for the Wave 1 productized core flow surfaces, then record owner conclusions before marking Wave 1 GUI accepted."
+  }
+}

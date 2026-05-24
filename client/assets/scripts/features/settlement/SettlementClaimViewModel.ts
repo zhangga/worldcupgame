@@ -37,6 +37,18 @@ export interface SettlementClaimViewModel {
   claimedRewards: SettlementRewardViewModel[];
   summaryText: string;
   emptyText: string;
+  nextAction: SettlementClaimNextActionViewModel;
+}
+
+export interface SettlementClaimNextActionViewModel {
+  kind: "claim_reward" | "allocate_training" | "wait_settlement";
+  ctaText: string;
+  guidanceText: string;
+}
+
+export interface SettlementClaimFailureViewModel {
+  message: string;
+  shouldRefreshRewards: boolean;
 }
 
 export function toSettlementClaimViewModel(
@@ -66,6 +78,10 @@ export function toSettlementClaimViewModel(
         ? `待领取奖励 ${pendingRewards.length} 条`
         : "暂无待领取奖励",
     emptyText: "暂无赛后奖励",
+    nextAction: toSettlementClaimNextActionViewModel(
+      pendingRewards,
+      claimedRewards,
+    ),
   };
 }
 
@@ -107,6 +123,43 @@ export function getSettlementClaimErrorMessage(
   }
 
   return fallbackMessage || "领取失败";
+}
+
+export function toSettlementClaimFailureViewModel(
+  errorCode?: SharedErrorCode,
+  fallbackMessage?: string,
+): SettlementClaimFailureViewModel {
+  return {
+    message: getSettlementClaimErrorMessage(errorCode, fallbackMessage),
+    shouldRefreshRewards: errorCode === "REWARD_ALREADY_CLAIMED",
+  };
+}
+
+function toSettlementClaimNextActionViewModel(
+  pendingRewards: readonly SettlementRewardViewModel[],
+  claimedRewards: readonly SettlementRewardViewModel[],
+): SettlementClaimNextActionViewModel {
+  if (pendingRewards.length > 0) {
+    return {
+      kind: "claim_reward",
+      ctaText: "领取赛果奖励",
+      guidanceText: "先领取奖励，再把训练点投入主角成长",
+    };
+  }
+
+  if (claimedRewards.length > 0) {
+    return {
+      kind: "allocate_training",
+      ctaText: "去分配训练点",
+      guidanceText: "训练点已入账，升级属性冲段位",
+    };
+  }
+
+  return {
+    kind: "wait_settlement",
+    ctaText: "等待赛后结算",
+    guidanceText: "完成预测后，赛果确认会自动发放奖励",
+  };
 }
 
 function toRewardItemViewModel(

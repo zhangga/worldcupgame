@@ -1,0 +1,98 @@
+{
+  "version": "ux-game-feel-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "UX-GUI",
+  "status": "awaiting_fresh_visual_review",
+  "acceptedReviewVersion": "ux-game-feel-manual-review-report-20260519",
+  "freshReviewNotBefore": "2026-05-22T00:00:00+08:00",
+  "surfaceId": "player_home_game_feel",
+  "surfaceName": "Player Home game-feel and growth moment",
+  "requiredOrientation": "portrait",
+  "requiredViewport": "720x1280",
+  "expectedReviewPaths": [
+    "ops/release/ux-game-feel-review-intake-report.json"
+  ],
+  "requiredEvidenceKeys": [
+    "fresh_cocos_720x1280_player_home_game_feel",
+    "fresh_wdt_720x1280_player_home_game_feel",
+    "ux_owner_signoff",
+    "cocos_information_json_release_owner_confirmation"
+  ],
+  "requiredVisualChecks": [
+    "playerHomeVisible",
+    "promotionMomentVisible",
+    "attributeUpgradeFeedbackVisible",
+    "noOverlap",
+    "tapTargetsUsable",
+    "productionCopyOnly"
+  ],
+  "indexTargets": [
+    {
+      "targetId": "player_home_game_feel",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_player_home_game_feel",
+        "fresh_wdt_720x1280_player_home_game_feel",
+        "ux_owner_signoff"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_player_home_game_feel",
+        "fresh_wdt_720x1280_player_home_game_feel",
+        "ux_owner_signoff"
+      ],
+      "outputRefs": [
+        "ops/release/ux-game-feel-evidence-index.json",
+        "docs/plans/mvp-test-plan.md",
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+      ]
+    },
+    {
+      "targetId": "client/settings/v2/packages/information.json",
+      "type": "client_settings_review",
+      "currentStatus": "needs_review",
+      "requiredEvidenceKeys": [
+        "cocos_information_json_release_owner_confirmation"
+      ],
+      "missingEvidence": [
+        "cocos_information_json_release_owner_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/w4-02-rc-checklist.json",
+        "client/settings/v2/packages/information.json"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review.reviewedAt must be on or after 2026-05-22T00:00:00+08:00",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review surface must be player_home_game_feel",
+    "orientation must be portrait and viewport must be 720x1280",
+    "fresh Cocos Preview, fresh WDT, UX owner signoff, and release owner Cocos information confirmation must be present before UX gate closure",
+    "each required evidence ref must use the expected sourceType, result=accepted, and rawMediaCommitted=false",
+    "all required visual checks must be true before UX gate closure",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values",
+    "review text must not contain raw media paths, raw SID URLs, private identifiers, credentials, or banned compliance terms"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/ux-game-feel-evidence-index.json",
+    "clientSettingsPath": "client/settings/v2/packages/information.json",
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "evidence id",
+    "platform",
+    "viewport",
+    "surface name",
+    "review conclusion",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/ux-game-feel-evidence-index.json",
+    "client/settings/v2/packages/information.json"
+  ]
+}

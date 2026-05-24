@@ -17,6 +17,7 @@ const {
 const {
   calculatePredictionRewards,
 } = require("../../../packages/shared/src/rules/rewards.ts");
+const { recordTelemetryEvent } = require("../telemetry/index.js");
 
 async function main(event = {}, context = {}) {
   const action = getAction(event);
@@ -92,7 +93,7 @@ async function settleMatch(event, context) {
   }
 
   if (!match.score || !["finished", "settled"].includes(match.status)) {
-    return fail("SETTLEMENT_NOT_READY", "比赛结果尚未录入", context);
+    return fail("SETTLEMENT_NOT_READY", "结算中，赛果确认后发放奖励", context);
   }
 
   const predictions = await store.listPredictionsForMatch(match.id);
@@ -181,22 +182,49 @@ async function settleMatch(event, context) {
     });
   }
 
-  return ok(
+  const responseData = {
+    matchId: match.id,
+    job,
+    settledCount: settlements.length,
+    skippedCount,
+    failedCount,
+    rewardCount: rewards.length,
+    settlements,
+    rewards,
+    pendingCount: pendingPredictions.length,
+    pendingPredictions: pendingPredictions.map(toPredictionSummary),
+    idempotent: settlements.length === 0 && skippedCount > 0,
+    ...(failedCount > 0 ? getPartialFailureFallback() : {}),
+  };
+
+  recordTelemetryEvent(
+    "settlement_triggered",
     {
-      matchId: match.id,
-      job,
-      settledCount: settlements.length,
-      skippedCount,
-      failedCount,
-      rewardCount: rewards.length,
-      settlements,
-      rewards,
-      pendingCount: pendingPredictions.length,
-      pendingPredictions: pendingPredictions.map(toPredictionSummary),
-      idempotent: settlements.length === 0 && skippedCount > 0,
+      matchId: responseData.matchId,
+      settledCount: responseData.settledCount,
+      skippedCount: responseData.skippedCount,
+      failedCount: responseData.failedCount,
+      rewardCount: responseData.rewardCount,
+      idempotent: responseData.idempotent,
+      requestId: context.requestId,
     },
-    context,
+    {
+      recordedAt: settledAt,
+    },
   );
+
+  return ok(responseData, context);
+}
+
+function getPartialFailureFallback() {
+  return {
+    degraded: true,
+    degradedReason: "settlement_partial_failure",
+    retryAction: "admin.retrySettlement",
+    userMessage: "部分奖励结算暂未完成，已保留待重试；已结算奖励不受影响",
+    operatorMessage:
+      "请修复 pendingPredictions 对应数据后，通过 admin.retrySettlement 补跑未结算用户",
+  };
 }
 
 async function claim(event, context) {

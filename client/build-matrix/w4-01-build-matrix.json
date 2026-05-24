@@ -1,0 +1,216 @@
+{
+  "version": "w4-01-build-matrix-20260518",
+  "updatedAt": "2026-05-18T00:00:00.000Z",
+  "sourceSettings": {
+    "builder": "client/settings/v2/packages/builder.json",
+    "project": "client/settings/v2/packages/project.json",
+    "remoteConfigPresets": "cloudbase/functions/config/client-config-presets.json"
+  },
+  "targets": [
+    {
+      "environment": "review",
+      "configEnvironment": "review",
+      "remoteConfigId": "client:review",
+      "platform": "wechatgame",
+      "orientation": "portrait",
+      "designResolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "artifactDir": "client/build/wechatgame-review",
+      "featureFlags": {
+        "payment": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "pass": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "ad": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "poster": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "groupShare": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "pk": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "leaderboard": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "subscribe": {
+          "enabled": false,
+          "remoteClosable": true
+        }
+      },
+      "corePaths": [
+        "onboarding",
+        "match_center",
+        "prediction",
+        "settlement",
+        "reward_claim",
+        "player_growth",
+        "poster"
+      ],
+      "compliance": {
+        "paymentEntryAllowed": false,
+        "passEntryAllowed": false,
+        "shopEntryAllowed": false,
+        "forbiddenWordsGate": true
+      },
+      "notes": [
+        "审核包默认关闭广告、群分享、PK、榜单和订阅提醒。",
+        "保留预测、结算、领奖、成长和海报主路径。"
+      ]
+    },
+    {
+      "environment": "gray",
+      "configEnvironment": "gray",
+      "remoteConfigId": "client:gray",
+      "platform": "wechatgame",
+      "orientation": "portrait",
+      "designResolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "artifactDir": "client/build/wechatgame-gray",
+      "featureFlags": {
+        "payment": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "pass": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "ad": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "poster": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "groupShare": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "pk": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "leaderboard": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "subscribe": {
+          "enabled": true,
+          "remoteClosable": true
+        }
+      },
+      "corePaths": [
+        "onboarding",
+        "match_center",
+        "prediction",
+        "settlement",
+        "reward_claim",
+        "player_growth",
+        "poster",
+        "group_share",
+        "pk",
+        "leaderboard",
+        "rewarded_video",
+        "subscribe_reminder"
+      ],
+      "compliance": {
+        "paymentEntryAllowed": false,
+        "passEntryAllowed": false,
+        "shopEntryAllowed": false,
+        "forbiddenWordsGate": true
+      },
+      "notes": [
+        "灰度包用于 10-300 人测试，广告、群分享、PK、榜单和订阅提醒必须可远程关闭。",
+        "支付、通行证和商店入口继续关闭。"
+      ]
+    },
+    {
+      "environment": "production",
+      "configEnvironment": "production",
+      "remoteConfigId": "client:production",
+      "platform": "wechatgame",
+      "orientation": "portrait",
+      "designResolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "artifactDir": "client/build/wechatgame-production",
+      "featureFlags": {
+        "payment": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "pass": {
+          "enabled": false,
+          "remoteClosable": true
+        },
+        "ad": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "poster": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "groupShare": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "pk": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "leaderboard": {
+          "enabled": true,
+          "remoteClosable": true
+        },
+        "subscribe": {
+          "enabled": true,
+          "remoteClosable": true
+        }
+      },
+      "corePaths": [
+        "onboarding",
+        "match_center",
+        "prediction",
+        "settlement",
+        "reward_claim",
+        "player_growth",
+        "poster",
+        "group_share",
+        "pk",
+        "leaderboard",
+        "rewarded_video",
+        "subscribe_reminder"
+      ],
+      "compliance": {
+        "paymentEntryAllowed": false,
+        "passEntryAllowed": false,
+        "shopEntryAllowed": false,
+        "forbiddenWordsGate": true
+      },
+      "notes": [
+        "生产包默认开启社交和广告能力，但全部保留远程关闭开关。",
+        "6/11 开幕日只做稳定性响应，不发布大功能。"
+      ]
+    }
+  ]
+}

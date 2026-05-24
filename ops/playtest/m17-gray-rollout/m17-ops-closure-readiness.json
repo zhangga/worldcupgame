@@ -1,0 +1,111 @@
+{
+  "version": "m17-ops-closure-readiness-20260520",
+  "project": "夏日足球杯",
+  "generatedAt": "2026-05-20T08:30:00.000+08:00",
+  "status": "blocked_missing_mapping_result",
+  "owner": "A",
+  "policy": {
+    "redactedReadinessOnly": true,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "rawContactCommitted": false,
+    "rawEvidenceCommitted": false,
+    "rawFeishuUrlCommitted": false,
+    "noFullGrayFromMappingIntake": true
+  },
+  "generatedFrom": [
+    "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+    "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+    "ops/playtest/m17-gray-rollout/m17-dryrun-readiness-guard.json",
+    "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+    "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md"
+  ],
+  "sourceContract": {
+    "version": "m17-mapping-review-intake-contract-20260519",
+    "status": "awaiting_feishu_mapping_review",
+    "acceptedReviewVersion": "m17-mapping-review-report-20260519",
+    "requiredAnonymousCount": 20,
+    "flowTargetIds": [
+      "feishu_private_mapping",
+      "ops_record_smoke",
+      "evidence_directory_privacy",
+      "dryrun_invite_decision"
+    ]
+  },
+  "dryRunGuard": {
+    "version": "m17-dryrun-readiness-guard-20260519",
+    "status": "blocked_awaiting_ops01_review",
+    "canInviteDryRun": false,
+    "canExpand100Plus": false,
+    "openBlockerIds": [
+      "m17_mapping_review_result",
+      "m17_dryrun_not_executed",
+      "m17_100_plus_metrics_not_met"
+    ],
+    "decisions": {
+      "dryRunInvite": "no_go_to_dryrun_invite",
+      "fullGray": "no_go_to_100_plus"
+    }
+  },
+  "privateInputBoundary": {
+    "requiredSource": "private M17 mapping source outside the repository",
+    "allowedRecordOnly": [
+      "anonymous evidence id",
+      "20/20 row count summary",
+      "ops smoke record id",
+      "evidence directory permission conclusion",
+      "owner conclusion",
+      "gate status"
+    ],
+    "doNotRecord": [
+      "phone number",
+      "private mapping table",
+      "private contact fields",
+      "raw evidence file",
+      "screenshot or recording",
+      "local evidence path",
+      "raw platform payload"
+    ]
+  },
+  "summary": {
+    "resultPresent": false,
+    "resultStatus": "missing",
+    "acceptedReportUpdateCount": 0,
+    "blockedReasonCount": 1,
+    "canRegenerateDryRunGuard": false,
+    "canInviteDryRun": false,
+    "canExpand100Plus": false,
+    "stillNoGo": true
+  },
+  "mappingResult": {
+    "resultPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+    "status": "blocked_missing_mapping_result",
+    "resultExists": false,
+    "resultStatus": "missing",
+    "resultVersion": "missing",
+    "reviewVersion": "missing",
+    "canUpdateDryRunReports": false,
+    "canCloseMappingBlocker": false,
+    "mappedRows": 0,
+    "requiredAnonymousCount": 20,
+    "missingAnonymousIds": [],
+    "duplicateAnonymousIds": [],
+    "acceptedFlowIds": [],
+    "acceptedReportUpdateCount": 0,
+    "blockingReasons": [
+      "missing intake result: ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json"
+    ]
+  },
+  "updatePlan": {
+    "canApplyAutomatically": false,
+    "requiresOwnerReportWriteback": false,
+    "nextGuardCommand": "node tools/release/m17-dryrun-readiness-guard.mjs",
+    "updateGroups": []
+  },
+  "nextCommands": [
+    "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+    "node tools/release/m17-ops-closure-readiness.mjs --print",
+    "node tools/release/m17-dryrun-readiness-guard.mjs",
+    "node tools/release/v1-launch-completion-audit.mjs --print"
+  ]
+}

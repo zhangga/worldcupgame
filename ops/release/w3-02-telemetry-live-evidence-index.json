@@ -1,0 +1,371 @@
+{
+  "version": "w3-02-telemetry-live-evidence-index-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-19T00:00:00.000Z",
+  "status": "blocked_live_evidence",
+  "policy": {
+    "redactedIndexOnly": true,
+    "rawPayloadCommitted": false,
+    "rawEvidenceStorage": "external private evidence directory; repository keeps only event names, request ids and redacted conclusions",
+    "privacyBoundary": [
+      "payload uses event-level allowlists",
+      "private identifiers are not accepted in payload",
+      "live samples must be redacted before indexing",
+      "export access requires an owner and least-privilege signoff"
+    ]
+  },
+  "localGates": [
+    {
+      "id": "T12:client",
+      "status": "pass",
+      "command": "npm exec --yes --package=tsx -- tsx tools/client-tests/services/telemetry/TelemetryService.test.mjs",
+      "coverage": [
+        "client telemetry whitelist",
+        "mock transport buffer",
+        "sensitive payload filtering"
+      ]
+    },
+    {
+      "id": "W3-02:telemetry-coverage",
+      "status": "pass",
+      "command": "npm exec --yes --package=tsx -- tsx tools/client-tests/services/telemetry/TelemetryCoverage.test.mjs",
+      "coverage": [
+        "W3 event names",
+        "poster/group/ad/error privacy filtering"
+      ]
+    },
+    {
+      "id": "W3-02:runtime-hooks",
+      "status": "pass",
+      "command": "npm exec --yes --package=tsx -- tsx tools/client-tests/features/telemetry/W3RuntimeTelemetryHooks.test.mjs",
+      "coverage": [
+        "app start",
+        "schedule",
+        "poster",
+        "group share",
+        "PK",
+        "leaderboard",
+        "rewarded video",
+        "claim",
+        "critical error"
+      ]
+    },
+    {
+      "id": "W3-02:settlement-telemetry",
+      "status": "pass",
+      "command": "npm exec --yes --package=tsx -- tsx cloudbase/functions/settlement/w3-02-settlement-telemetry.test.mjs",
+      "coverage": [
+        "settlement_triggered",
+        "idempotent settlement counters"
+      ]
+    },
+    {
+      "id": "T12",
+      "status": "pass",
+      "command": "npm exec --yes --package=tsx -- tsx cloudbase/functions/telemetry/telemetry-log.test.mjs",
+      "coverage": [
+        "telemetry.log POC",
+        "W3 cloud function event allowlist"
+      ]
+    },
+    {
+      "id": "W3-02:telemetry-live-review-intake",
+      "status": "pass",
+      "command": "node tools/release/w3-02-telemetry-live-review-intake.test.mjs",
+      "coverage": [
+        "redacted telemetry live review intake",
+        "owner signoff candidate validation",
+        "raw payload and private identifier rejection"
+      ]
+    }
+  ],
+  "liveRequirements": [
+    {
+      "id": "cloudbase_telemetry_persistence",
+      "name": "CloudBase telemetry persistence",
+      "status": "blocked",
+      "owner": "观测负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "telemetry.log live invoke command",
+        "telemetry_log_live_request_id",
+        "redacted accepted event sample",
+        "storage destination confirmation"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "T12",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "telemetry.log local POC passes"
+        }
+      ],
+      "missingEvidence": [
+        "telemetry_log_live_request_id",
+        "cloudbase_storage_destination",
+        "live_event_query_result"
+      ],
+      "degradation": "Treat analytics as local-only; do not rely on live dashboards for production decision until persistence is proven",
+      "collectionPlaybook": {
+        "requirementId": "cloudbase_telemetry_persistence",
+        "operatorSteps": [
+          "Use dev or staging CloudBase and invoke telemetry.log with one accepted W3 event from the client or function console.",
+          "Record the sanitized request id and accepted event name from the response.",
+          "Query only the destination summary or aggregate count needed to prove persistence.",
+          "Confirm unsupported event rejection still returns a sanitized request id.",
+          "Run node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "sanitized request id",
+          "event name",
+          "storage destination summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw telemetry payload",
+          "private identifiers",
+          "database export",
+          "stack trace",
+          "contact fields"
+        ],
+        "outputRefs": [
+          "ops/release/w3-02-telemetry-live-evidence-index.json",
+          "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+          "ops/release/w3-02-telemetry-live-review-intake-result.json",
+          "docs/architecture/telemetry.md"
+        ],
+        "fallbackDecision": "If live persistence cannot be proven, keep analytics local-only for release decisions."
+      }
+    },
+    {
+      "id": "telemetry_ttl_retention",
+      "name": "Telemetry retention and TTL policy",
+      "status": "blocked",
+      "owner": "观测负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "retention or TTL policy",
+        "collection/index owner",
+        "privacy review conclusion"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "docs/architecture/telemetry.md",
+          "sourceType": "doc_index",
+          "ref": "docs/architecture/telemetry.md",
+          "result": "local privacy boundary documented; live retention still open"
+        }
+      ],
+      "missingEvidence": [
+        "telemetry_retention_days",
+        "ttl_index_or_cleanup_job",
+        "privacy_owner_signoff"
+      ],
+      "degradation": "Keep telemetry payload minimal and do not export user-level history until retention policy is signed off",
+      "collectionPlaybook": {
+        "requirementId": "telemetry_ttl_retention",
+        "operatorSteps": [
+          "Confirm retention days with the observation owner before production RC.",
+          "Record whether CloudBase TTL index, scheduled cleanup, or manual retention process is used.",
+          "Confirm the policy covers telemetry samples, exports, and rollback investigations.",
+          "Get privacy owner signoff on the retention summary.",
+          "Run node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index and telemetry architecture docs with the redacted conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "retention days",
+          "cleanup mechanism summary",
+          "owner conclusion",
+          "signoff date"
+        ],
+        "doNotRecord": [
+          "raw telemetry payload",
+          "private identifiers",
+          "database export",
+          "stack trace",
+          "contact fields"
+        ],
+        "outputRefs": [
+          "ops/release/w3-02-telemetry-live-evidence-index.json",
+          "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+          "ops/release/w3-02-telemetry-live-review-intake-result.json",
+          "docs/architecture/telemetry.md"
+        ],
+        "fallbackDecision": "If retention is not signed off, do not enable export or user-level telemetry review for production."
+      }
+    },
+    {
+      "id": "telemetry_export_permission",
+      "name": "Telemetry export permission",
+      "status": "blocked",
+      "owner": "观测负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "least-privilege export role",
+        "export owner",
+        "redacted export sample or blocked export conclusion"
+      ],
+      "evidenceRefs": [],
+      "missingEvidence": [
+        "least_privilege_export_owner_signoff",
+        "export_permission_role",
+        "redacted_export_sample"
+      ],
+      "degradation": "Use aggregate console/requestId checks only; do not grant broad database export access",
+      "collectionPlaybook": {
+        "requirementId": "telemetry_export_permission",
+        "operatorSteps": [
+          "Ask the observation owner to identify the least-privilege export role or decide that export stays disabled.",
+          "Run a redacted export sample only if the approved role exists.",
+          "Verify the export sample contains only allowlisted fields and aggregate-safe identifiers.",
+          "Record blocked export conclusion if the role is not approved.",
+          "Run node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with the evidence id and owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "export role name",
+          "redacted sample summary",
+          "blocked export conclusion",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw telemetry payload",
+          "private identifiers",
+          "database export",
+          "stack trace",
+          "contact fields"
+        ],
+        "outputRefs": [
+          "ops/release/w3-02-telemetry-live-evidence-index.json",
+          "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+          "ops/release/w3-02-telemetry-live-review-intake-result.json",
+          "docs/architecture/telemetry.md"
+        ],
+        "fallbackDecision": "If least-privilege export cannot be proven, keep telemetry export disabled and use aggregate request-id checks only."
+      }
+    },
+    {
+      "id": "wdt_runtime_visibility",
+      "name": "WDT runtime telemetry visibility",
+      "status": "blocked",
+      "owner": "E",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "WDT app_started visible",
+        "WDT prediction_submitted visible",
+        "WDT rewarded_video_completed or disabled-ad conclusion",
+        "WDT critical_error redaction spot check"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M15-WDT",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/m15-full-qa-report.md",
+          "result": "earlier WDT flow observed player, match and prediction events; W3 telemetry events need fresh RC spot check"
+        }
+      ],
+      "missingEvidence": [
+        "wdt_app_started_event",
+        "wdt_prediction_submitted_event",
+        "wdt_rewarded_video_or_disabled_ad_event",
+        "wdt_critical_error_redaction_spot_check"
+      ],
+      "degradation": "Use local mock buffer for QA; do not claim live observability until WDT RC telemetry spot check is indexed",
+      "collectionPlaybook": {
+        "requirementId": "wdt_runtime_visibility",
+        "operatorSteps": [
+          "Open the RC build in WDT using the review or gray profile under test.",
+          "Trigger app start, match view, prediction submit, and settlement claim paths.",
+          "Trigger rewarded video completion if enabled, otherwise record the disabled-ad conclusion.",
+          "Trigger one controlled critical-error path and confirm the visible sample is redacted.",
+          "Run node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Record only evidence ids and event names in this index."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "WDT profile",
+          "event name",
+          "redaction conclusion",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw telemetry payload",
+          "raw screenshots or recordings",
+          "private identifiers",
+          "stack trace",
+          "contact fields"
+        ],
+        "outputRefs": [
+          "ops/release/w3-02-telemetry-live-evidence-index.json",
+          "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+          "ops/release/w3-02-telemetry-live-review-intake-result.json",
+          "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+        ],
+        "fallbackDecision": "If WDT runtime visibility is not indexed, keep live observability claims blocked and use local mock buffer only."
+      }
+    },
+    {
+      "id": "privacy_redaction_live_sample",
+      "name": "Live telemetry privacy redaction sample",
+      "status": "blocked",
+      "owner": "观测负责人",
+      "dueAt": "2026-06-04T18:00:00+08:00",
+      "requiredEvidence": [
+        "live accepted event sample without private identifiers",
+        "rejected unsupported event sample",
+        "critical_error sample without stack or contact fields"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W3-02:telemetry-coverage",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "local privacy allowlist and sensitive field filtering pass"
+        }
+      ],
+      "missingEvidence": [
+        "live_redacted_event_sample",
+        "live_rejected_event_request_id",
+        "live_critical_error_redaction_sample"
+      ],
+      "degradation": "Keep telemetry payload allowlist strict; disable or ignore live telemetry exports if redaction cannot be proven",
+      "collectionPlaybook": {
+        "requirementId": "privacy_redaction_live_sample",
+        "operatorSteps": [
+          "Send one accepted live telemetry event using allowlisted payload fields.",
+          "Send one unsupported event and record the sanitized rejection request id.",
+          "Send one controlled critical_error sample with sensitive inputs and confirm stack/contact fields are removed.",
+          "Confirm the stored or visible sample contains no private identifiers.",
+          "Run node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json before writing owner conclusions back to this index.",
+          "Update this index with evidence ids and privacy owner conclusion."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "event name",
+          "sanitized request id",
+          "redaction conclusion",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw telemetry payload",
+          "private identifiers",
+          "database export",
+          "stack trace",
+          "contact fields"
+        ],
+        "outputRefs": [
+          "ops/release/w3-02-telemetry-live-evidence-index.json",
+          "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+          "ops/release/w3-02-telemetry-live-review-intake-result.json",
+          "docs/architecture/telemetry.md"
+        ],
+        "fallbackDecision": "If live redaction cannot be proven, ignore live telemetry exports for production decisions and keep allowlists strict."
+      }
+    }
+  ]
+}

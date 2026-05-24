@@ -7,7 +7,7 @@ import type {
   PlayerUpgradeResponse,
 } from "../../services/api/ApiTypes";
 import {
-  PLAYER_PROMOTION_PLACEHOLDER_EVENT,
+  PLAYER_PROMOTION_EVENT,
   toPlayerUpgradeResultViewModel,
   toResourceAllocationViewModel,
   type PlayerUpgradeResultViewModel,
@@ -16,11 +16,13 @@ import {
   trackAttributeUpgraded,
   type PlayerTelemetryTracker,
 } from "./PlayerTelemetry";
+import { CORE_UI_STATE_COPY } from "../../ui/GameUiState";
 
 const { ccclass, property } = _decorator;
 
 export {
-  PLAYER_PROMOTION_PLACEHOLDER_EVENT,
+  PLAYER_PROMOTION_EVENT,
+  toPromotionMomentViewModel,
   type PlayerUpgradeResultViewModel,
 } from "./ResourceAllocationViewModel";
 
@@ -107,20 +109,20 @@ export class ResourceAllocationController extends Component {
     }
 
     if (!this.api) {
-      this.setError("启动中，请稍后再试");
+      this.setError(CORE_UI_STATE_COPY.resourceAllocation.error);
       return;
     }
 
     const player = this.state.player;
 
     if (!player) {
-      this.setError("请先创建球员");
+      this.setError(CORE_UI_STATE_COPY.resourceAllocation.empty);
       return;
     }
 
     this.busy = true;
     this.errorMessage = "";
-    this.resultMessage = "升级中";
+    this.resultMessage = CORE_UI_STATE_COPY.resourceAllocation.loading;
     this.render();
 
     const response = await this.api.player.upgrade({
@@ -153,7 +155,7 @@ export class ResourceAllocationController extends Component {
     this.onUpdated?.(response.data);
 
     if (resultViewModel.promoted) {
-      this.node.emit(PLAYER_PROMOTION_PLACEHOLDER_EVENT, resultViewModel);
+      this.node.emit(PLAYER_PROMOTION_EVENT, resultViewModel);
       this.onPromotionEvent?.(resultViewModel);
     }
 
@@ -184,7 +186,7 @@ export class ResourceAllocationController extends Component {
               .map(formatAttributeSummary)
               .join(" / "),
           ].join("\n")
-        : viewModel.emptyText;
+        : CORE_UI_STATE_COPY.resourceAllocation.empty;
     }
 
     if (this.resultLabel) {
@@ -208,7 +210,7 @@ function getUpgradeErrorMessage(
   fallbackMessage?: string,
 ): string {
   if (errorCode === "INSUFFICIENT_RESOURCE") {
-    return "训练点不足";
+    return CORE_UI_STATE_COPY.resourceAllocation.disabled;
   }
 
   if (errorCode === "ATTRIBUTE_INVALID") {
@@ -219,7 +221,11 @@ function getUpgradeErrorMessage(
     return "球员不存在";
   }
 
-  return fallbackMessage || "升级失败";
+  if (errorCode === "PLAYER_STATE_INVALID") {
+    return fallbackMessage || "球员状态异常，请稍后再试";
+  }
+
+  return fallbackMessage || CORE_UI_STATE_COPY.resourceAllocation.error;
 }
 
 function formatUpgradeResult(result: PlayerUpgradeResultViewModel): string {

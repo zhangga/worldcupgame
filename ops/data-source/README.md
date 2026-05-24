@@ -98,6 +98,51 @@ node tools/seed/m07-fixture-replay.test.mjs
 
 MVP/POTM、球员评分、真实球员姓名不进入自动结算字段。完赛但比分、事件或阶段字段缺失时，match 写为 `status = "needs_review"`、`needsManualReview = true`，等待 admin 人工复核，不触发自动发奖。
 
+### 4.0.1 W0-02 live sample 工具
+
+W0-02 新增真实数据源 smoke 工具：
+
+```bash
+API_FOOTBALL_KEY=<redacted> FOOTBALL_DATA_TOKEN=<redacted> node tools/seed/w0-02-live-sample.mjs
+```
+
+需要留存证据时，使用 `--output` 或 `W0_02_OUTPUT_PATH` 写入脱敏报告：
+
+```bash
+API_FOOTBALL_KEY=<redacted> FOOTBALL_DATA_TOKEN=<redacted> node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json
+```
+
+默认请求：
+
+- API-Football：`https://v3.football.api-sports.io/fixtures?league=1&season=2026`
+- football-data.org：`https://api.football-data.org/v4/competitions/WC/matches?season=2026`
+
+工具输出为脱敏摘要，只包含 endpoint、状态码、样例数量、映射结果、`needs_review` 原因、special event 类型、字段覆盖矩阵和 redacted headers，不保存 API key、token 或原始 payload。`--output` 报告版本为 `w0-02-live-sample-report-20260518`，落盘前会二次过滤白名单字段并替换 env 中的 key/token/secret 值。无 key 时输出和报告状态均为 `blocked_missing_credentials`，只列出缺少的 `API_FOOTBALL_KEY`、`FOOTBALL_DATA_TOKEN`，不能视为 live sample 通过。只有一个 provider 凭据到位时，工具会请求可用 provider 并输出 `status="partial_sampled"`、`ok=false` 和 `verification.missingProviders`；这类报告可用于提前关闭单个 provider 样例缺口，但不能解锁生产或视为 W0-02 完成。本地工具门禁命令为：
+
+```bash
+node tools/seed/w0-02-live-sample.test.mjs
+```
+
+W0-02 release evidence index 为 `ops/release/w0-02-data-source-live-evidence-index.json`。真实 provider 样例补跑后，只把脱敏报告 ID、字段覆盖、缺失字段、`needs_review`/人工复核降级、配额/限频 owner 结论写回索引；不要把原始响应或凭据写入仓库。每个未通过 flow 已补 `collectionPlaybook`，覆盖凭据就绪、主源样例、备源样例、跨源字段覆盖、人工复核降级、配额限频和脱敏报告存储；采证时只记录 sanitized report id、provider status、字段覆盖摘要和 owner 结论。索引门禁命令为：
+
+```bash
+node tools/release/w0-02-data-source-live-evidence-index.test.mjs
+```
+
+live sample 的 `requiredFieldCoverage` 必须重点看：
+
+- `kickoffAt`
+- `lockAt`
+- `status`
+- `stage`
+- `score`
+- `clean_sheet`
+- `red_card`
+- `late_goal`
+- `needs_review`
+
+如果 `missingFields` 非空，不代表工具失败，但代表真实样例还不足以证明字段稳定性；需要补请求 3-5 条更合适的 finished / needs_review 样例，或在 W0-02 报告中写明该字段暂走人工复核。
+
 ### 4.1 API-Football -> shared Match
 
 | shared 字段 | API-Football 字段 | 说明/风险 |

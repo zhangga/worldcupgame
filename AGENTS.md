@@ -51,11 +51,11 @@ v1.0 不做或尽量延后：
 
 ### 当前压缩上下文
 
-已完成：工程骨架、shared 类型/规则、CloudBase 合同、本地 store 边界、Cocos 720x1280 竖屏、选角、L1/L2/L3/SUPER 预测、锁盘、admin 录结果、结算/领奖/升级、装备展示、telemetry、静态海报模板、群预测回流、PK 模拟、排行榜、激励视频双倍、功能开关、MVP 自动回归、Cocos/WDT GUI、M16 本地 10k 压测。
+已完成：工程骨架、shared 类型/规则、CloudBase 合同、本地 store 边界、Cocos 720x1280 竖屏、选角、L1/L2/L3/SUPER 预测、锁盘、admin 录结果、结算/领奖/升级、装备展示、telemetry、静态海报模板、群回流、PK 模拟、排行榜、激励视频双倍、功能开关、MVP 自动回归、Cocos/WDT GUI、M16 本地 10k 压测、W0-03 配置冻结、W0-04 admin/settlement 审计、W0-01 静态索引与 live preflight 覆盖矩阵门禁、W0-02 live sample 工具门禁、W1-02 预测层级状态自动门禁、W1-03 晋升 moment 与重复领奖刷新自动门禁、W2-04 榜单双榜定时缓存门禁、W3-02 telemetry 事件合同/运行时 hook、W3-01 排行榜异常分数过滤、榜单昵称内容安全和升级异常状态守卫门禁、W3-03 数据源延迟降级、榜单失败降级、海报保存失败降级、结算部分失败重试降级和广告服务端失败降级门禁。
 
 需复核：UX02/UX Game-Feel Player Home 已进入当前分支，但还缺 720x1280 人工视觉验收；M17 飞书匿名映射准备完成，但还缺主线程复核 20/20 行和运营链路 smoke。
 
-当前开发主线：按 `docs/plans/v1-launch-product-plan.md` 的 Wave 0-4 推进首发产品版 v1.0。先清 CloudBase live、赛事 API live、remoteConfigs、admin/settlement 补偿审计等技术卡点，再做核心玩法 UI 产品化、社交传播产品化、稳定性风控和 RC。
+当前开发主线：按 `docs/plans/v1-launch-product-plan.md` 的 Wave 0-4 推进首发产品版 v1.0。先清 CloudBase live、赛事 API live 等外部技术卡点；没有外部凭据时，可以继续推进 Wave 1 核心玩法 UI/成长闭环产品化、Wave 2 社交传播产品化、稳定性风控和 RC。
 
 当前运营线：M17-DryRun、100-300 人灰度、飞书联系人/证据目录和种子用户测试并行推进，不阻塞开发继续前进。
 
@@ -73,10 +73,9 @@ v1.0 不做或尽量延后：
 
 近期默认先派 Wave 0：
 
-1. W0-01 CloudBase Live Smoke & Indexes：覆盖真实集合、索引、事务、权限，以及 W0-04 新增 admin/settlement 审计路径。
+1. W0-01 CloudBase Live Smoke & Indexes：覆盖真实集合、索引、事务、权限，W0-03 远程配置读取，以及 W0-04 新增 admin/settlement 审计路径。
 2. W0-02 Data Source Live Sample。
-3. W0-03 Client Config Freeze。
-4. UX Game-Feel GUI Review。
+3. UX Game-Feel GUI Review。
 
 Wave 1-4 的 UI 产品化、社交传播产品化、上线级风控和 RC 准备，按 `docs/plans/v1-launch-product-plan.md` 继续拆派。
 

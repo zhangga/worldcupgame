@@ -136,19 +136,19 @@ export const INITIAL_EQUIPMENT_OPTIONS: readonly InitialEquipmentOption[] = [
     id: "boots_basic",
     label: "基础球鞋",
     slot: "boots",
-    description: "默认装备，占位展示，不影响阶段 0B 数值。",
+    description: "默认开局装备，适合第一次创建球员。",
   },
   {
     id: "guard_basic",
     label: "训练护腿板",
     slot: "guard",
-    description: "防护装备，占位展示，不影响阶段 0B 数值。",
+    description: "稳健开局装备，适合防守成长路线。",
   },
   {
     id: "gloves_basic",
     label: "练习手套",
     slot: "gloves",
-    description: "守门装备，占位展示，不影响阶段 0B 数值。",
+    description: "守门风格装备，适合稳住后场的球员。",
   },
 ] as const;
 
@@ -178,4 +178,3 @@ export function getEquipmentOption(
 ): InitialEquipmentOption | undefined {
   return INITIAL_EQUIPMENT_OPTIONS.find((option) => option.id === equipmentId);
 }
-

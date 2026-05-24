@@ -257,4 +257,21 @@ assert.equal(friendBoard.data.rankSource, "mock_unavailable");
 assert.equal(friendBoard.data.entries.length, 0);
 assert.match(friendBoard.data.emptyText, /好友榜/);
 
+const teamBoard = await leaderboardFunction.main(
+  {
+    __store: "memory",
+    __mockOpenid: "openid_m11_me",
+    __mockNow: now,
+    action: "getDaily",
+    scope: "team",
+  },
+  mockContext,
+);
+
+assert.equal(teamBoard.ok, true);
+assert.equal(teamBoard.data.rankSource, "mock_unavailable");
+assert.equal(teamBoard.data.entries.length, 0);
+assert.equal(teamBoard.data.emptyText, "战队榜暂未开放，先看全服每日榜");
+assert.doesNotMatch(teamBoard.data.emptyText, /MVP|mock|placeholder|占位|debug|调试/i);
+
 console.log("M11 leaderboard MVP passed");

@@ -4,6 +4,22 @@
 适用任务：T02 CloudBase 数据模型与函数合同
 集合细节：`cloudbase/database/collections.md`
 
+## 0. W0-01 Live Smoke Preflight
+
+W0-01 新增 live smoke 预检工具：
+
+```bash
+node tools/seed/w0-01-cloudbase-live-smoke-preflight.mjs
+```
+
+该工具不会连接真实 CloudBase，只检查：
+
+- 是否存在 `TCB_ENV`。
+- `cloudbase/database/m05-indexes.json` 的版本、集合数量和唯一索引摘要。
+- 后续应执行的 live smoke 命令。
+
+未设置 `TCB_ENV` 时返回 `blocked_missing_environment`，退出码为 2；设置后返回 `ready`，但仍需人工确认索引已在 dev/staging CloudBase 控制台创建。输出只包含环境名和脱敏摘要，不输出密钥、token 或真实业务 payload。W0-01 live evidence index 已为索引部署、核心 smoke、幂等事务、remoteConfigs、admin/settlement ops、auth/group session、poster/ad/leaderboard 依赖和 rollback/cleanup 补齐采证 playbook；仓库只记录脱敏 evidence id、requestId 摘要和 owner 结论，不提交原始 CloudBase payload 或数据导出。
+
 ## 1. 架构原则
 
 CloudBase 数据库作为阶段 1 的权威状态存储。客户端可以读取本人数据和公开赛程，但不能直接写入会影响公平性的数据。
@@ -132,11 +148,14 @@ featureFlags.pass.enabled = false
 featureFlags.ad.enabled = true | false
 featureFlags.poster.enabled = true | false
 featureFlags.groupShare.enabled = true | false
+featureFlags.pk.enabled = true | false
 featureFlags.leaderboard.enabled = true | false
 maintenance.enabled = false
 ```
 
-无远程文档时，云函数使用代码内默认值：支付和通行证所有环境默认关闭；审核环境默认关闭广告、群分享和榜单；灰度/生产默认开启广告、海报、群分享和榜单。客户端读取失败时走 fail-closed，本地只保留安全默认值并隐藏高风险入口。
+W0-03 已将首发配置冻结到 `cloudbase/functions/config/client-config-presets.json`：`client:review` 默认关闭支付、通行证、广告、群分享、PK、榜单和订阅提醒，保留海报；`client:gray` 与 `client:production` 默认关闭支付、通行证，开启广告、海报、群分享、PK、榜单和订阅提醒，并为每个开关写入 owner、reason、version。
+
+无远程文档时，云函数使用 W0-03 冻结配置。远程 `remoteConfigs` 文档只能关闭或调整低风险功能，不得打开支付或通行证：即使远程误填 `payment.enabled=true` 或 `pass.enabled=true`，`config.getClientConfig` 也会强制返回 false。客户端读取失败时走 fail-closed，本地只保留安全默认值并隐藏高风险入口。
 
 配置只下发公开开关、owner、reason、version 和维护提示，不下发密钥、广告位 ID、支付参数或后台口令。审核、灰度、生产可以通过不同 `remoteConfigs` 文档使用不同开关组合，但不得用远程配置绕过审核后开启未审功能。
 
@@ -162,7 +181,7 @@ userId + matchId + level
 流程：
 
 1. 读取 `matches`。
-2. 使用服务端当前时间比较 `match.lockAt`。
+2. 使用服务端比赛状态和当前时间判断：仅 `match.status = scheduled` 且当前时间早于 `match.lockAt` 可提交。
 3. 校验 `playerId` 归属当前用户。
 4. 校验 `pick` 与 `level` 匹配。
 5. 创建 `predictions`。
@@ -170,6 +189,8 @@ userId + matchId + level
 唯一键冲突时返回 `PREDICTION_DUPLICATE`。
 
 M05 CloudBase store 在创建 `predictions` 前会查询 `players` 校验 `playerId` 属于当前用户；memory store 为了兼容历史 POC，只保留 `playerId` 非空校验。
+
+W3-01 起，非 `scheduled` 比赛的提交会返回 `MATCH_LOCKED`，不会写入 `predictions`。若客户端仍强行提交，服务端写 `securityReviewLogs`，`operation = prediction_submit_guard`、`reason = match_status_not_predictable`，用于追踪异常入口或脏数据源状态。
 
 ### 结算
 
@@ -207,11 +228,11 @@ M05 CloudBase store 会在事务边界内读取 `reward` 与 `inventory`，更�
 `player.upgrade` 通过 store 的升级提交边界读取当前 `player` 与 `inventory`，在同一提交中完成：
 
 1. 校验球员归属当前用户。
-2. 校验训练点余额。
+2. 校验已落库属性、段位分、累计训练消耗和训练点余额均处于服务端允许范围。
 3. 扣减 `inventories.balances.training_point`。
 4. 更新 `players.attributes`、`rankScore`、`rank`、`totalTrainingPointsSpent`。
 
-阶段 1/M05 段位分仍采用 `newRankScore = oldRankScore + spentTrainingPoints`。M06 继续补并发扣减和事务冲突测试。
+阶段 1/M05 段位分仍采用 `newRankScore = oldRankScore + spentTrainingPoints`。M06 继续补并发扣减和事务冲突测试。W3-01 起，若发现负属性、越界属性、负训练点、越界段位分，或本次升级会把段位分推到上限外，返回 `PLAYER_STATE_INVALID`，不扣资源、不改属性，并写入 `securityReviewLogs`。
 
 ## 5. 索引策略
 
@@ -231,12 +252,31 @@ P0 索引：
 - `rewards.userId, rewards.status`。
 - `remoteConfigs.id` 唯一。
 - `remoteConfigs.environment`。
+- `adRewardWatches.id` 唯一。
+- `adRewardWatches.userId, rewardId, adScene`。
 - `adRewardGrants.idempotencyKey` 唯一。
 - `adRewardGrants.userId, rewardId, adScene`。
+- `adminAuditLogs.requestId`。
+- `adminAuditLogs.matchId, createdAt`。
+- `adminAuditLogs.operation, status`。
+- `wechatSessions.openid` 唯一。
+- `wechatSessions.updatedAt`。
+- `adminCompensationRecords.id` 唯一。
+- `adminCompensationRecords.auditLogId`。
+- `adminCompensationRecords.matchId, operation`。
+- `securityReviewLogs.id` 唯一。
+- `securityReviewLogs.operation, status`。
+- `securityReviewLogs.userId, createdAt`。
+- `posterMetas.id` 唯一。
+- `posterMetas.userId, createdAt`。
+- `leaderboards.id` 唯一。
+- `leaderboards.scope, scoreType, dateKey`。
+- `predictions.sourceGroupKey, matchId`。
 
 P1 索引：
 
 - `players.rank, players.rankScore`。
+- `players.rankScore`。
 - `predictions.userId, predictions.submittedAt`。
 - `settlements.userId, settlements.settledAt`。
 - `matches.needsManualReview, matches.kickoffAt`。
@@ -254,4 +294,4 @@ P1 索引：
 - admin 函数和后台权限模型由后续结算/运营任务补充。
 - M07 已补 API-Football/football-data.org 本地 fixture 回放；真实 API key 到位后仍需保存 3-5 条真实样例并跑 dev/staging smoke。
 - 榜单是否单独建缓存集合，等待阶段 2 社交与排行任务。
-- `adRewardGrants.idempotencyKey` 唯一索引需要在 CloudBase live 环境手工创建并记录验证结果；M13 已在文档中列为 P0 live 索引要求。
+- W0-01 已将 live 索引清单升级为 `cloudbase/database/m05-indexes.json` 的 `w0-01-live-indexes-v1`，并新增 `node cloudbase/database/w0-01-index-manifest.test.mjs` 作为静态门禁。`ops/release/w0-01-cloudbase-live-evidence-index.json` 已补采证 playbook；真实 dev/staging 仍需按该清单在 CloudBase 控制台创建并记录脱敏结果。

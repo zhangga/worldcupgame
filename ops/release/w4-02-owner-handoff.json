@@ -1,0 +1,1632 @@
+{
+  "version": "w4-02-owner-handoff-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-20T09:00:00+08:00",
+  "policy": {
+    "redactedHandoffOnly": true,
+    "rawEvidenceCommitted": false,
+    "aggregateSubmissionReadinessOnly": true,
+    "aggregateClosureReadinessOnly": true,
+    "reviewWindowStalenessOnly": true,
+    "reviewWindowCurrentnessOnly": true,
+    "releaseSafetyScanOnly": true,
+    "sourceOfTruth": "ops/release/w4-02-readiness-summary.json",
+    "doNotRecord": [
+      "raw evidence file",
+      "raw screenshot or recording",
+      "private contact fields",
+      "credential values",
+      "database export",
+      "raw platform payload"
+    ]
+  },
+  "releaseDecision": {
+    "status": "no_go_to_production",
+    "reason": "local gates pass, but live CloudBase, live data source, live telemetry, staging load, Wave 1 fresh GUI evidence, UX game-feel review, PK GUI evidence, and live platform sharing/ad evidence are still missing",
+    "lastScheduledReviewAt": "2026-05-19T18:00:00+08:00",
+    "nextReviewAt": "2026-05-20T18:00:00+08:00",
+    "rolloverStatus": "overdue_no_go_review",
+    "source": "ops/release/w4-02-readiness-summary.json"
+  },
+  "reviewWindowStaleness": {
+    "sourcePath": "ops/release/w4-02-readiness-summary.json",
+    "owner": "release owner",
+    "checkedAt": "2026-05-20T21:00:00+08:00",
+    "nextReviewAt": "2026-05-20T18:00:00+08:00",
+    "status": "elapsed_no_go_review_window",
+    "nextReviewElapsed": true,
+    "recommendedNextReviewAt": "2026-05-21T18:00:00+08:00",
+    "action": "schedule_next_owner_review_slot",
+    "keepsNoGo": true,
+    "nextAction": "manual: schedule release owner no-go review at 2026-05-21T18:00:00+08:00 before go/no-go or downgrade decision"
+  },
+  "reviewWindowCurrentness": {
+    "sourcePath": "ops/release/v1-launch-review-window-currentness.json",
+    "owner": "release owner",
+    "status": "review_window_recheck_required",
+    "checkedAt": "2026-05-24T09:00:00+08:00",
+    "priorRecommendedNextReviewAt": "2026-05-21T18:00:00+08:00",
+    "priorRecommendationElapsed": true,
+    "recommendedNextReviewAt": "2026-05-24T18:00:00+08:00",
+    "keepsNoGo": true,
+    "stillNoGo": true,
+    "nextAction": "manual: schedule release owner no-go review at 2026-05-24T18:00:00+08:00 before go/no-go or downgrade decision"
+  },
+  "submissionReadiness": {
+    "sourcePath": "ops/release/v1-launch-submission-readiness-index.json",
+    "owner": "release owner",
+    "status": "blocked_missing_submission_reports",
+    "nextCommand": "node tools/release/v1-launch-submission-readiness-index.mjs --print",
+    "policy": {
+      "doesNotCloseRequirements": true,
+      "canApplyAutomatically": false,
+      "stillNoGo": true
+    },
+    "summary": {
+      "guardCount": 4,
+      "submissionCount": 12,
+      "missingReportCount": 12,
+      "missingResultCount": 12,
+      "resultMismatchCount": 0,
+      "unsafeReportCount": 0,
+      "acceptedSubmissionCount": 0,
+      "blockedRequirementIds": [
+        "wave1_gui_evidence",
+        "ux_game_feel_review",
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "telemetry_live",
+        "staging_load_test",
+        "required_platform_flows",
+        "ops_m17_mapping_review",
+        "release_decision_guard"
+      ],
+      "blockedGuardIds": [
+        "gui_submission_integrity",
+        "w0_external_submission_integrity",
+        "ops_submission_integrity",
+        "ops_decision_submission_integrity"
+      ],
+      "canProceedToAllClosureReadiness": false,
+      "canProceedToEvidenceIndexWriteback": false
+    },
+    "releasePreflightGuards": {
+      "sourceGuardId": "ops_decision_submission_integrity",
+      "sourcePath": "ops/release/v1-launch-ops-decision-submission-integrity.json",
+      "releaseSafetyScanGuard": {
+        "status": "pass",
+        "sourcePath": "ops/release/v1-launch-release-safety-scan.json",
+        "violationCount": 0,
+        "stillNoGo": true,
+        "canSatisfyReleaseGuard": true,
+        "blockingReasons": []
+      },
+      "blockingInputRequestFreshnessGuard": {
+        "status": "pass",
+        "sourcePath": "ops/release/v1-launch-blocking-input-request-pack-freshness.json",
+        "requestCount": 9,
+        "blockingReasonCount": 0,
+        "noCredentialPrivateInputPolicyMatches": true,
+        "stillNoGo": true,
+        "canSatisfyReleaseGuard": true,
+        "blockingReasons": []
+      },
+      "stillNoGo": true,
+      "canApplyAutomatically": false
+    }
+  },
+  "closureReadiness": {
+    "sourcePath": "ops/release/v1-launch-closure-readiness-index.json",
+    "owner": "release owner",
+    "status": "blocked_missing_closure_results",
+    "nextCommand": "node tools/release/v1-launch-closure-readiness-index.mjs --print",
+    "policy": {
+      "doesNotCloseRequirements": true,
+      "canApplyAutomatically": false,
+      "stillNoGo": true
+    },
+    "summary": {
+      "guardCount": 4,
+      "requirementCount": 8,
+      "missingClosureResultCount": 11,
+      "blockedReasonCount": 11,
+      "acceptedRequirementCount": 0,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "blockedRequirementIds": [
+        "wave1_gui_evidence",
+        "ux_game_feel_review",
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "telemetry_live",
+        "staging_load_test",
+        "required_platform_flows",
+        "ops_m17_mapping_review"
+      ],
+      "blockedGuardIds": [
+        "gui_closure_readiness",
+        "w0_external_closure_readiness",
+        "ops_closure_readiness",
+        "m17_ops_closure_readiness"
+      ],
+      "canProceedToAllEvidenceIndexWriteback": false,
+      "canProceedToM17DryRunWriteback": false,
+      "canProceedToAllClosureWriteback": false
+    },
+    "releasePreflightGuards": {
+      "sourceIndexPath": "ops/release/v1-launch-submission-readiness-index.json",
+      "sourceGuardId": "ops_decision_submission_integrity",
+      "sourcePath": "ops/release/v1-launch-ops-decision-submission-integrity.json",
+      "releaseSafetyScanGuard": {
+        "status": "pass",
+        "sourcePath": "ops/release/v1-launch-release-safety-scan.json",
+        "violationCount": 0,
+        "stillNoGo": true,
+        "canSatisfyReleaseGuard": true,
+        "blockingReasons": []
+      },
+      "blockingInputRequestFreshnessGuard": {
+        "status": "pass",
+        "sourcePath": "ops/release/v1-launch-blocking-input-request-pack-freshness.json",
+        "requestCount": 9,
+        "blockingReasonCount": 0,
+        "noCredentialPrivateInputPolicyMatches": true,
+        "stillNoGo": true,
+        "canSatisfyReleaseGuard": true,
+        "blockingReasons": []
+      },
+      "stillNoGo": true,
+      "canApplyAutomatically": false
+    }
+  },
+  "releaseSafetyScan": {
+    "sourcePath": "ops/release/v1-launch-release-safety-scan.json",
+    "owner": "release owner",
+    "status": "pass",
+    "nextCommand": "node tools/release/v1-launch-release-safety-scan.mjs --print",
+    "policy": {
+      "scansJsonArtifactsOnly": false,
+      "scansRawEvidenceFiles": true,
+      "scansPlaytestMarkdown": true,
+      "scansReleaseMarkdownDocs": true,
+      "scansLongRunHarness": true,
+      "scansDataSourceReports": true,
+      "scansCocosProfileJson": true,
+      "scansCocosAssetJson": true,
+      "scansClientRuntimeTypeScript": true,
+      "scansCloudBaseRuntimeJavaScript": true,
+      "scansSharedPackageTypeScript": true,
+      "scansToolSupportRuntimeMjs": true,
+      "scansPosterPreviewHtml": true,
+      "scansReleaseToolingRuntimeMjs": true,
+      "generatedReportsAreNotEvidence": true,
+      "doesNotCloseRequirements": true,
+      "rawEvidenceCommitted": false
+    },
+    "summary": {
+      "scannedArtifactCount": 56,
+      "requiredArtifactCount": 17,
+      "missingRequiredArtifactCount": 0,
+      "violationCount": 0,
+      "rawEvidencePathMatches": 0,
+      "credentialLeakMatches": 0,
+      "privateIdentityMatches": 0,
+      "officialOrGamblingMatches": 0,
+      "rawEvidenceFileCount": 0,
+      "scannedLaunchSupportJsonArtifactCount": 6,
+      "launchSupportJsonViolationCount": 0,
+      "scannedSourceConfigJsonArtifactCount": 11,
+      "sourceConfigJsonViolationCount": 0,
+      "scannedCocosProfileJsonArtifactCount": 10,
+      "cocosProfileJsonViolationCount": 0,
+      "scannedCocosAssetJsonArtifactCount": 81,
+      "cocosAssetJsonViolationCount": 0,
+      "scannedClientRuntimeTypeScriptArtifactCount": 62,
+      "clientRuntimeTypeScriptViolationCount": 0,
+      "scannedCloudBaseRuntimeJavaScriptArtifactCount": 18,
+      "cloudBaseRuntimeJavaScriptViolationCount": 0,
+      "scannedSharedPackageTypeScriptArtifactCount": 29,
+      "sharedPackageTypeScriptViolationCount": 0,
+      "scannedToolSupportRuntimeMjsArtifactCount": 6,
+      "toolSupportRuntimeMjsViolationCount": 0,
+      "scannedPosterPreviewHtmlArtifactCount": 1,
+      "posterPreviewHtmlViolationCount": 0,
+      "scannedReleaseToolingRuntimeMjsArtifactCount": 48,
+      "releaseToolingRuntimeMjsViolationCount": 0,
+      "scannedMarkdownArtifactCount": 10,
+      "markdownViolationCount": 0,
+      "scannedReleaseMarkdownArtifactCount": 52,
+      "docMarkdownViolationCount": 0,
+      "scannedHarnessArtifactCount": 2,
+      "harnessViolationCount": 0,
+      "scannedDataSourceArtifactCount": 0,
+      "dataSourceViolationCount": 0,
+      "stillNoGo": true
+    }
+  },
+  "blockingInputRequests": {
+    "sourcePath": "ops/release/v1-launch-blocking-input-request-pack.json",
+    "owner": "release owner",
+    "status": "blocking_inputs_open",
+    "nextCommand": "node tools/release/v1-launch-blocking-input-request-pack.mjs --print",
+    "policy": {
+      "redactedRequestPackOnly": true,
+      "rawEvidenceCommitted": false,
+      "generatedReportsAreNotEvidence": true,
+      "doesNotCloseRequirements": true,
+      "safeForOwnerDispatch": true,
+      "noCredentialDoesNotMeanNoPrivateInput": true,
+      "stillNoGo": true
+    },
+    "summary": {
+      "requestCount": 9,
+      "ownerCount": 7,
+      "externalInputRequestCount": 2,
+      "manualEvidenceRequestCount": 2,
+      "privateInputRequestCount": 1,
+      "dependencyWaitingRequestCount": 4,
+      "releaseDecisionRequestCount": 1,
+      "readyWithoutPrivateInputRequestIds": [
+        "wave1_gui_evidence",
+        "ux_game_feel_review"
+      ],
+      "privateInputRequiredRequestIds": [
+        "ops_m17_mapping_review"
+      ],
+      "blockedByExternalInputRequestIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample"
+      ],
+      "waitingOnDependencyRequestIds": [
+        "required_platform_flows",
+        "telemetry_live",
+        "staging_load_test",
+        "release_decision_guard"
+      ],
+      "allRequestsHaveOwnerDispatchCommand": true,
+      "allRequestsHaveRecordBoundary": true,
+      "allRequestsAreRedacted": true,
+      "noCredentialDoesNotMeanNoPrivateInput": true,
+      "stillNoGo": true
+    },
+    "reviewWindowCurrentness": {
+      "sourcePath": "ops/release/v1-launch-review-window-currentness.json",
+      "owner": "release owner",
+      "status": "review_window_recheck_required",
+      "checkedAt": "2026-05-24T09:00:00+08:00",
+      "priorRecommendedNextReviewAt": "2026-05-21T18:00:00+08:00",
+      "priorRecommendationElapsed": true,
+      "recommendedNextReviewAt": "2026-05-24T18:00:00+08:00",
+      "keepsNoGo": true,
+      "stillNoGo": true,
+      "nextAction": "manual: schedule release owner no-go review at 2026-05-24T18:00:00+08:00 before go/no-go or downgrade decision"
+    },
+    "releaseOwnerDowngradeGuard": {
+      "status": "not_recorded",
+      "resultPresent": false,
+      "resultValidationReasons": [
+        "release-owner downgrade intake result is missing"
+      ],
+      "canSatisfyReleaseGuardDowngradePath": false,
+      "canSatisfyCurrentProductionBlockers": false,
+      "acceptedProductionItemIds": [],
+      "acceptedProductionEvidenceIndexPaths": [],
+      "missingCurrentProductionItemIds": [
+        "cloudbase_live_smoke",
+        "data_source_live_sample",
+        "cocos_wdt_manual",
+        "ux_game_feel_review",
+        "telemetry_live",
+        "staging_load_test",
+        "poster_share",
+        "cocos_wdt_rc_flow",
+        "poster_save_share",
+        "group_code2session_decrypt"
+      ],
+      "missingCurrentProductionEvidenceIndexPaths": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/w3-02-telemetry-live-evidence-index.json",
+        "ops/release/w3-04-staging-load-evidence-index.json",
+        "ops/release/w4-02-platform-evidence-index.json"
+      ],
+      "sourceRef": "ops/release/w4-02-release-owner-downgrade-intake-result.json"
+    }
+  },
+  "counts": {
+    "owners": 8,
+    "handoffItems": 14,
+    "requiredForProductionItems": 10,
+    "grayOnlyItems": 4,
+    "parallelOpsItems": 1
+  },
+  "handoffOrder": [
+    "cloudbase_live_smoke",
+    "data_source_live_sample",
+    "cocos_wdt_manual",
+    "ux_game_feel_review",
+    "telemetry_live",
+    "staging_load_test",
+    "poster_share",
+    "cocos_wdt_rc_flow",
+    "poster_save_share",
+    "group_code2session_decrypt",
+    "pk_opponent_gui",
+    "ad_complete_watch",
+    "leaderboard_recalculate",
+    "m17_mapping_review"
+  ],
+  "ownerOrder": [
+    "C",
+    "D",
+    "E",
+    "观测负责人",
+    "压测负责人",
+    "社交传播负责人",
+    "商业化负责人",
+    "A"
+  ],
+  "owners": [
+    {
+      "owner": "C",
+      "itemCount": 1,
+      "requiredForProductionCount": 1,
+      "statuses": {
+        "blocked": 1,
+        "needs_review": 0,
+        "pass_local": 0
+      },
+      "items": [
+        {
+          "id": "cloudbase_live_smoke",
+          "name": "CloudBase live smoke and indexes",
+          "owner": "C",
+          "status": "blocked",
+          "sourceType": "rc_gate",
+          "sourcePath": "ops/release/w4-02-rc-checklist.json",
+          "requiredForProduction": true,
+          "action": "close_before_production_or_record_owner_downgrade",
+          "primaryCommands": [
+            "node tools/release/w0-external-readiness-snapshot.test.mjs",
+            "node tools/release/w0-external-readiness-currentness.mjs --print",
+            "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+            "TCB_ENV=<dev-or-staging> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+            "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+            "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json",
+            "node tools/release/v1-launch-w0-external-submission-integrity.mjs --print",
+            "node tools/release/w0-01-cloudbase-live-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "node tools/release/w0-external-readiness-snapshot.test.mjs",
+            "node tools/release/w0-external-readiness-currentness.mjs --print",
+            "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+            "TCB_ENV=<dev-or-staging> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+            "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+            "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json",
+            "node tools/release/v1-launch-w0-external-submission-integrity.mjs --print",
+            "node tools/release/w0-01-cloudbase-live-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+            "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+            "ops/release/w0-01-live-smoke-report-intake-contract.json",
+            "ops/release/w0-external-readiness-currentness.json",
+            "ops/release/w0-external-readiness-snapshot.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+            "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+            "ops/release/w0-01-live-smoke-report-intake-contract.json",
+            "ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+            "ops/release/v1-launch-w0-external-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+            "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+            "ops/release/w0-01-live-smoke-report-intake-contract.json",
+            "ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+            "ops/release/v1-launch-w0-external-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Follow the W0-01 CloudBase live evidence playbooks for dev and staging.",
+            "Record sanitized request-id summaries for index deployment, core smoke, idempotency, remote configs, admin ops, social dependencies, and cleanup.",
+            "Run node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json before updating this RC gate.",
+            "Update the W0-01 evidence index first, then mirror the owner conclusion in this RC checklist.",
+            "If any W0-01 blocking flow remains open, keep releaseDecision no_go_to_production."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "gate status",
+            "environment alias",
+            "request-id summary"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw CloudBase payload"
+          ],
+          "fallbackDecision": "If CloudBase live smoke remains blocked, keep production no-go and limit any gray run to mock or owner-approved staging scope.",
+          "degradation": "Do not call production ready; keep gray package on mock/staging-only path until live smoke passes or owner signs a written rollback plan"
+        }
+      ]
+    },
+    {
+      "owner": "D",
+      "itemCount": 1,
+      "requiredForProductionCount": 1,
+      "statuses": {
+        "blocked": 1,
+        "needs_review": 0,
+        "pass_local": 0
+      },
+      "items": [
+        {
+          "id": "data_source_live_sample",
+          "name": "real fixture data source sample",
+          "owner": "D",
+          "status": "blocked",
+          "sourceType": "rc_gate",
+          "sourcePath": "ops/release/w4-02-rc-checklist.json",
+          "requiredForProduction": true,
+          "action": "close_before_production_or_record_owner_downgrade",
+          "primaryCommands": [
+            "node tools/release/w0-external-readiness-snapshot.test.mjs",
+            "node tools/release/w0-external-readiness-currentness.mjs --print",
+            "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+            "node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+            "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+            "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json",
+            "node tools/release/v1-launch-w0-external-submission-integrity.mjs --print",
+            "node tools/release/w0-02-data-source-live-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "node tools/release/w0-external-readiness-snapshot.test.mjs",
+            "node tools/release/w0-external-readiness-currentness.mjs --print",
+            "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+            "node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+            "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+            "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json",
+            "node tools/release/v1-launch-w0-external-submission-integrity.mjs --print",
+            "node tools/release/w0-02-data-source-live-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w0-02-data-source-live-evidence-index.json",
+            "ops/release/w0-02-data-source-live-review-intake-contract.json",
+            "ops/release/w0-02-data-source-live-review-intake-result.json",
+            "ops/release/w0-02-live-sample-report-intake-contract.json",
+            "ops/release/w0-external-readiness-currentness.json",
+            "ops/release/w0-external-readiness-snapshot.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w0-02-data-source-live-evidence-index.json",
+            "ops/release/w0-02-data-source-live-review-intake-contract.json",
+            "ops/release/w0-02-data-source-live-review-intake-result.json",
+            "ops/release/w0-02-live-sample-report-intake-contract.json",
+            "ops/data-source/w0-02-live-sample-report.json",
+            "ops/data-source/w0-02-live-sample-report-intake-result.json",
+            "ops/release/v1-launch-w0-external-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w0-02-data-source-live-evidence-index.json",
+            "ops/release/w0-02-data-source-live-review-intake-contract.json",
+            "ops/release/w0-02-data-source-live-review-intake-result.json",
+            "ops/release/w0-02-live-sample-report-intake-contract.json",
+            "ops/data-source/w0-02-live-sample-report.json",
+            "ops/data-source/w0-02-live-sample-report-intake-result.json",
+            "ops/release/v1-launch-w0-external-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Follow the W0-02 data source live evidence playbooks for credential readiness and provider sampling.",
+            "Record sanitized report id, provider status, field coverage, missing fields, and owner fallback decisions.",
+            "Run node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json before updating this RC gate.",
+            "Update the W0-02 evidence index first, then mirror the owner conclusion in this RC checklist.",
+            "If both required providers are not sampled, keep automated live data validation blocked."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "gate status",
+            "sanitized report id",
+            "field coverage summary"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw provider payload",
+            "private account identifiers",
+            "full console screenshot"
+          ],
+          "fallbackDecision": "If data source live samples remain blocked, use admin manual result entry and needs_review guard for release.",
+          "degradation": "Use manual result entry and needs_review guard; do not claim automated live data validation"
+        }
+      ]
+    },
+    {
+      "owner": "E",
+      "itemCount": 3,
+      "requiredForProductionCount": 3,
+      "statuses": {
+        "blocked": 0,
+        "needs_review": 3,
+        "pass_local": 0
+      },
+      "items": [
+        {
+          "id": "cocos_wdt_manual",
+          "name": "Cocos/WDT 720x1280 manual flow",
+          "owner": "E",
+          "status": "needs_review",
+          "sourceType": "rc_gate",
+          "sourcePath": "ops/release/w4-02-rc-checklist.json",
+          "requiredForProduction": true,
+          "action": "close_before_production_or_record_owner_downgrade",
+          "primaryCommands": [
+            "node tools/release/v1-launch-gui-evidence-preflight.mjs --print",
+            "manual: capture Cocos Preview and WDT 720x1280 Wave 1 core-flow evidence ids",
+            "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+            "node tools/release/v1-launch-gui-submission-integrity.mjs --print",
+            "node tools/release/w1-core-flow-gui-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "node tools/release/v1-launch-gui-evidence-preflight.mjs --print",
+            "manual: capture Cocos Preview and WDT 720x1280 Wave 1 core-flow evidence ids",
+            "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+            "node tools/release/v1-launch-gui-submission-integrity.mjs --print",
+            "node tools/release/w1-core-flow-gui-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/v1-launch-gui-evidence-preflight.json",
+            "ops/release/v1-launch-gui-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/v1-launch-gui-evidence-preflight.json",
+            "ops/release/v1-launch-gui-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Follow the W1-GUI core flow evidence playbooks for productized Wave 1 surfaces.",
+            "Capture fresh external Cocos Preview and WDT evidence ids for onboarding, match center, match detail, settlement, growth, and post-match share band.",
+            "Run node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json before writing owner conclusions back to the evidence index.",
+            "Update the W1 GUI evidence index first, then mirror the owner conclusion in this RC checklist.",
+            "If any W1 GUI surface remains needs_review, keep this RC gate needs_review."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "gate status",
+            "platform",
+            "viewport"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw device identifier",
+            "local absolute evidence path"
+          ],
+          "fallbackDecision": "If fresh Wave 1 GUI evidence remains missing, keep production no-go or require release owner signed downgrade before review submission.",
+          "degradation": "Reuse M15 portrait evidence only as an older baseline; production needs fresh Wave 1 core-flow evidence or release owner downgrade"
+        },
+        {
+          "id": "ux_game_feel_review",
+          "name": "UX02 Player Home game-feel review",
+          "owner": "E",
+          "status": "needs_review",
+          "sourceType": "rc_gate",
+          "sourcePath": "ops/release/w4-02-rc-checklist.json",
+          "requiredForProduction": true,
+          "action": "close_before_production_or_record_owner_downgrade",
+          "primaryCommands": [
+            "node tools/release/v1-launch-gui-evidence-preflight.mjs --print",
+            "manual: capture Player Home game-feel Cocos Preview and WDT 720x1280 evidence ids",
+            "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+            "node tools/release/v1-launch-gui-submission-integrity.mjs --print",
+            "node tools/release/ux-game-feel-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "node tools/release/v1-launch-gui-evidence-preflight.mjs --print",
+            "manual: capture Player Home game-feel Cocos Preview and WDT 720x1280 evidence ids",
+            "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+            "node tools/release/v1-launch-gui-submission-integrity.mjs --print",
+            "node tools/release/ux-game-feel-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/ux-game-feel-evidence-index.json",
+            "ops/release/ux-game-feel-review-intake-contract.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/ux-game-feel-evidence-index.json",
+            "ops/release/ux-game-feel-review-intake-contract.json",
+            "ops/release/ux-game-feel-review-intake-result.json",
+            "ops/release/v1-launch-gui-evidence-preflight.json",
+            "ops/release/v1-launch-gui-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/ux-game-feel-evidence-index.json",
+            "ops/release/ux-game-feel-review-intake-contract.json",
+            "ops/release/ux-game-feel-review-intake-result.json",
+            "ops/release/v1-launch-gui-evidence-preflight.json",
+            "ops/release/v1-launch-gui-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Follow the UX Game-Feel evidence playbooks for fresh Cocos Preview and WDT Player Home capture.",
+            "Record evidence ids, platform, viewport, UX owner conclusion, and Cocos information profile owner conclusion.",
+            "Update the UX evidence index first, then mirror the owner conclusion in this RC checklist.",
+            "If fresh evidence or owner confirmation is missing, keep this gate needs_review."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "gate status",
+            "platform",
+            "viewport"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw SID URL",
+            "local profile cache"
+          ],
+          "fallbackDecision": "If Player Home game-feel evidence remains missing, do not call UX02 accepted and keep production no-go.",
+          "degradation": "Keep production decision blocked until Player Home game-feel is visually accepted or release owner signs a written downgrade"
+        },
+        {
+          "id": "cocos_wdt_rc_flow",
+          "name": "Cocos and WDT portrait RC flow",
+          "owner": "E",
+          "status": "needs_review",
+          "sourceType": "platform_flow",
+          "sourcePath": "ops/release/w4-02-platform-evidence-index.json",
+          "requiredForProduction": true,
+          "action": "close_required_platform_flow_or_record_owner_downgrade",
+          "primaryCommands": [
+            "manual: mirror accepted Wave 1 Cocos/WDT RC evidence in the platform evidence index",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "manual: mirror accepted Wave 1 Cocos/WDT RC evidence in the platform evidence index",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w4-02-platform-evidence-index.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/release/v1-launch-ops-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Run the W1-GUI core flow evidence playbook for all productized Wave 1 surfaces.",
+            "Capture fresh external Cocos Preview and WDT evidence ids for onboarding, match center, match detail, settlement, growth, and post-match share band.",
+            "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+            "Record the owner conclusion in the W1 evidence index, then mirror the RC status here.",
+            "If any Wave 1 surface remains needs_review, keep this platform flow needs_review for production."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "platform type",
+            "viewport",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw screenshots or recordings",
+            "raw device identifier",
+            "local absolute evidence path"
+          ],
+          "fallbackDecision": "If buildMatrix.profile cannot be proven with fresh Wave 1 Cocos/WDT evidence, keep production submission blocked or restrict review to the last accepted owner-signed package.",
+          "degradation": "If release owner rejects reused M15 evidence or Wave 1 fresh evidence remains missing, capture fresh RC screenshots before review submission",
+          "remoteSwitch": "buildMatrix.profile"
+        }
+      ]
+    },
+    {
+      "owner": "观测负责人",
+      "itemCount": 1,
+      "requiredForProductionCount": 1,
+      "statuses": {
+        "blocked": 1,
+        "needs_review": 0,
+        "pass_local": 0
+      },
+      "items": [
+        {
+          "id": "telemetry_live",
+          "name": "live telemetry persistence and privacy evidence",
+          "owner": "观测负责人",
+          "status": "blocked",
+          "sourceType": "rc_gate",
+          "sourcePath": "ops/release/w4-02-rc-checklist.json",
+          "requiredForProduction": true,
+          "action": "close_before_production_or_record_owner_downgrade",
+          "primaryCommands": [
+            "manual: run live telemetry persistence, TTL, export, WDT visibility and privacy checks",
+            "node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w3-02-telemetry-live-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "manual: run live telemetry persistence, TTL, export, WDT visibility and privacy checks",
+            "node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w3-02-telemetry-live-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w3-02-telemetry-live-evidence-index.json",
+            "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+            "ops/release/w3-02-telemetry-live-review-intake-result.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w3-02-telemetry-live-evidence-index.json",
+            "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+            "ops/release/w3-02-telemetry-live-review-intake-result.json",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w3-02-telemetry-live-evidence-index.json",
+            "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+            "ops/release/w3-02-telemetry-live-review-intake-result.json",
+            "ops/release/v1-launch-ops-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Follow the W3-02 telemetry live evidence playbooks for persistence, retention, export permission, WDT visibility, and privacy sample checks.",
+            "Record sanitized evidence ids, request-id summaries, event names, retention/export conclusions, and owner signoff.",
+            "Run node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json before writing owner conclusions back to the evidence index.",
+            "Update the W3-02 telemetry evidence index first, then mirror the owner conclusion in this RC checklist.",
+            "If live telemetry is not proven, keep observability claims local-only."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "gate status",
+            "request-id summary",
+            "event name"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw telemetry payload"
+          ],
+          "fallbackDecision": "If live telemetry evidence remains blocked, treat telemetry as local QA only and do not use live observability for launch decisions.",
+          "degradation": "Treat telemetry as local QA only; do not rely on live observability or exports for production decision until persistence, retention, export and privacy samples are indexed"
+        }
+      ]
+    },
+    {
+      "owner": "压测负责人",
+      "itemCount": 1,
+      "requiredForProductionCount": 1,
+      "statuses": {
+        "blocked": 1,
+        "needs_review": 0,
+        "pass_local": 0
+      },
+      "items": [
+        {
+          "id": "staging_load_test",
+          "name": "staging 100k hot-match loadtest",
+          "owner": "压测负责人",
+          "status": "blocked",
+          "sourceType": "rc_gate",
+          "sourcePath": "ops/release/w4-02-rc-checklist.json",
+          "requiredForProduction": true,
+          "action": "close_before_production_or_record_owner_downgrade",
+          "primaryCommands": [
+            "manual: run owner-approved staging hot-match load test after W0-01 live smoke passes",
+            "node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w3-04-staging-load-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "manual: run owner-approved staging hot-match load test after W0-01 live smoke passes",
+            "node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w3-04-staging-load-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w3-04-staging-load-evidence-index.json",
+            "ops/release/w3-04-staging-load-review-intake-contract.json",
+            "ops/release/w3-04-staging-load-review-intake-result.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w3-04-staging-load-evidence-index.json",
+            "ops/release/w3-04-staging-load-review-intake-contract.json",
+            "ops/release/w3-04-staging-load-review-intake-result.json",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w3-04-staging-load-evidence-index.json",
+            "ops/release/w3-04-staging-load-review-intake-contract.json",
+            "ops/release/w3-04-staging-load-review-intake-result.json",
+            "ops/release/v1-launch-ops-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Follow the W3-04 staging load evidence playbooks after W0-01 live smoke passes.",
+            "Record staging environment, unique index, transaction retry, duplicate trigger, partial retry, SLO, and rollback conclusions.",
+            "Run node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json before updating this RC gate.",
+            "Update the W3-04 evidence index first, then mirror the owner conclusion in this RC checklist.",
+            "If the staging run is missing or over limit, cap gray rollout size."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "gate status",
+            "staging environment alias",
+            "metric summary"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw load metrics"
+          ],
+          "fallbackDecision": "If staging load evidence remains blocked, do not claim hot-match capacity and keep settlement operator-controlled.",
+          "degradation": "Do not claim hot-match capacity; cap gray rollout size or use operator-controlled settlement until staging load evidence passes"
+        }
+      ]
+    },
+    {
+      "owner": "社交传播负责人",
+      "itemCount": 5,
+      "requiredForProductionCount": 3,
+      "statuses": {
+        "blocked": 1,
+        "needs_review": 1,
+        "pass_local": 3
+      },
+      "items": [
+        {
+          "id": "poster_share",
+          "name": "poster generation and share path",
+          "owner": "社交传播负责人",
+          "status": "pass_local",
+          "sourceType": "rc_gate",
+          "sourcePath": "ops/release/w4-02-rc-checklist.json",
+          "requiredForProduction": true,
+          "action": "close_before_production_or_record_owner_downgrade",
+          "primaryCommands": [
+            "manual: capture WDT or real-device poster save/share evidence ids with poster.enabled=true",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "manual: capture WDT or real-device poster save/share evidence ids with poster.enabled=true",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/v1-launch-ops-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Follow the W4-02 platform evidence playbook for poster save and share on WDT or a real device.",
+            "Record external evidence ids for save permission/result and share payload summary.",
+            "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to the evidence index.",
+            "Confirm poster.enabled remote fallback is available if platform evidence fails.",
+            "Update the platform evidence index first, then mirror the owner conclusion in this RC checklist."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "gate status",
+            "platform",
+            "feature switch summary"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "full console screenshot",
+            "local absolute evidence path"
+          ],
+          "fallbackDecision": "If live poster save/share is not proven, keep poster preview-only or disable poster remotely.",
+          "degradation": "If live image save/share fails, keep poster.enabled=true only for local preview or disable poster remotely"
+        },
+        {
+          "id": "poster_save_share",
+          "name": "runtime poster save album and share",
+          "owner": "社交传播负责人",
+          "status": "pass_local",
+          "sourceType": "platform_flow",
+          "sourcePath": "ops/release/w4-02-platform-evidence-index.json",
+          "requiredForProduction": true,
+          "action": "close_required_platform_flow_or_record_owner_downgrade",
+          "primaryCommands": [
+            "manual: trigger save album and shareAppMessage in WDT or real device with poster.enabled=true",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "manual: trigger save album and shareAppMessage in WDT or real device with poster.enabled=true",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w4-02-platform-evidence-index.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/release/v1-launch-ops-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Use a gray or production-like build with poster.enabled=true and payment/pass/shop disabled.",
+            "Generate one promotion or prediction poster through the in-game poster entry.",
+            "Trigger save to album in WDT or a real device and record the permission/result evidence id.",
+            "Trigger shareAppMessage and record the share payload evidence id.",
+            "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+            "If save or share fails, verify the player-facing retry copy and record the fallback evidence id."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "platform type",
+            "sanitized result",
+            "requestId summary when available",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw screenshots or recordings",
+            "cloud file urls",
+            "full share payload with user identifiers"
+          ],
+          "fallbackDecision": "If poster.enabled cannot be proven on WDT or real device, keep poster.enabled disabled or preview-only for production.",
+          "degradation": "Disable poster remotely or keep preview-only fallback until WDT or real-device save/share evidence is indexed",
+          "remoteSwitch": "poster.enabled"
+        },
+        {
+          "id": "group_code2session_decrypt",
+          "name": "group share code2Session and encrypted group context",
+          "owner": "社交传播负责人",
+          "status": "blocked",
+          "sourceType": "platform_flow",
+          "sourcePath": "ops/release/w4-02-platform-evidence-index.json",
+          "requiredForProduction": true,
+          "action": "close_required_platform_flow_or_record_owner_downgrade",
+          "primaryCommands": [
+            "manual: run WDT or real-device group share with groupShare.enabled=true and record sanitized code2Session/decrypt request ids",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "commands": [
+            "manual: run WDT or real-device group share with groupShare.enabled=true and record sanitized code2Session/decrypt request ids",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs",
+            "node tools/release/w4-02-release-owner-downgrade-intake.mjs --validate ops/release/w4-02-release-owner-downgrade-intake-report.json --output ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print"
+          ],
+          "sourceRefs": [
+            "ops/release/w4-02-platform-evidence-index.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "outputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/w0-01-cloudbase-live-evidence-index.json",
+            "ops/release/v1-launch-ops-submission-integrity.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+            "ops/release/w4-02-release-owner-downgrade-intake-result.json",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Use a dev or staging CloudBase environment with groupShare.enabled=true and a valid WeChat app configuration.",
+            "Run auth.login from WDT or real device and record the sanitized code2Session requestId.",
+            "Open the group prediction share path, collect shareTicket through platform.getShareInfo, and record only the evidence id.",
+            "Call social.resolveGroupContext with encryptedData/iv through the client path and record the sanitized decrypt requestId.",
+            "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+            "Re-enter the shared match from group context and verify fallback still works if decrypt is unavailable."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "sanitized requestId",
+            "source mode",
+            "fallback reason",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw screenshots or recordings",
+            "session key",
+            "encryptedData",
+            "iv",
+            "openGId"
+          ],
+          "fallbackDecision": "If groupShare.enabled live decrypt cannot be proven, disable groupShare.enabled or keep mock/provided fallback for production.",
+          "degradation": "Disable groupShare remotely or keep mock/provided fallback until live CloudBase and WDT group evidence is indexed",
+          "remoteSwitch": "groupShare.enabled"
+        },
+        {
+          "id": "pk_opponent_gui",
+          "name": "PK opponent candidate GUI and battle report",
+          "owner": "社交传播负责人",
+          "status": "needs_review",
+          "sourceType": "platform_flow",
+          "sourcePath": "ops/release/w4-02-platform-evidence-index.json",
+          "requiredForProduction": false,
+          "action": "close_for_full_feature_or_keep_remote_disabled_gray_only",
+          "primaryCommands": [
+            "manual: capture PK opponent GUI and battle report evidence ids with pk.enabled=true",
+            "node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w2-03-pk-gui-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [],
+          "commands": [
+            "manual: capture PK opponent GUI and battle report evidence ids with pk.enabled=true",
+            "node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w2-03-pk-gui-evidence-index.test.mjs"
+          ],
+          "sourceRefs": [
+            "ops/release/w4-02-platform-evidence-index.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/w2-03-pk-gui-evidence-index.json",
+            "ops/release/w2-03-pk-gui-review-intake-contract.json",
+            "ops/release/w2-03-pk-gui-review-intake-result.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [],
+          "outputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/w2-03-pk-gui-evidence-index.json",
+            "ops/release/w2-03-pk-gui-review-intake-contract.json",
+            "ops/release/w2-03-pk-gui-review-intake-result.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Follow the W2-03 PK GUI evidence playbooks for entry, candidate selection, refresh or empty state, and battle report generation.",
+            "Record external Cocos Preview or WDT evidence ids and owner conclusions for each PK surface.",
+            "Run node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json before mirroring owner conclusions.",
+            "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+            "Confirm pk.enabled can be disabled remotely and the core prediction, claim, growth, and poster path remains available.",
+            "Update the PK GUI evidence index first, then mirror the owner conclusion in this platform index."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "platform type",
+            "viewport",
+            "remote switch state",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw screenshots or recordings",
+            "raw device identifier",
+            "local absolute evidence path",
+            "full platform payload"
+          ],
+          "fallbackDecision": "If pk.enabled GUI evidence is missing, keep pk.enabled disabled for production or limit PK to owner-approved gray testing.",
+          "degradation": "Disable pk.enabled remotely or keep PK limited to gray testing until WDT/real-device GUI evidence is indexed",
+          "remoteSwitch": "pk.enabled"
+        },
+        {
+          "id": "leaderboard_recalculate",
+          "name": "leaderboard cached recalculation and disable switch",
+          "owner": "社交传播负责人",
+          "status": "pass_local",
+          "sourceType": "platform_flow",
+          "sourcePath": "ops/release/w4-02-platform-evidence-index.json",
+          "requiredForProduction": false,
+          "action": "close_for_full_feature_or_keep_remote_disabled_gray_only",
+          "primaryCommands": [
+            "manual: verify cached leaderboard recalculation and remote disable with leaderboard.enabled=true",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [],
+          "commands": [
+            "manual: verify cached leaderboard recalculation and remote disable with leaderboard.enabled=true",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs"
+          ],
+          "sourceRefs": [
+            "ops/release/w4-02-platform-evidence-index.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/w3-04-staging-load-evidence-index.json",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [],
+          "outputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/release/w3-04-staging-load-evidence-index.json",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Run leaderboard.recalculateDailyAll in staging with system or admin context and record the sanitized run id.",
+            "Open the rank and prediction daily leaderboard entries in WDT and record the evidence ids.",
+            "Flip leaderboard.enabled=false through remote config in staging or review profile and verify entries hide.",
+            "Record fallback copy if leaderboard.getDaily returns degraded_unavailable.",
+            "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+            "Confirm abnormal score reviewItems are present when seeded by the local guard scenario."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "sanitized run id",
+            "rank source",
+            "remote switch state",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw screenshots or recordings",
+            "full leaderboard rows with user identifiers"
+          ],
+          "fallbackDecision": "If leaderboard.enabled scheduled recalculation or disable evidence is missing, keep leaderboard.enabled disabled for production.",
+          "degradation": "Disable leaderboard remotely; core gameplay remains available",
+          "remoteSwitch": "leaderboard.enabled"
+        }
+      ]
+    },
+    {
+      "owner": "商业化负责人",
+      "itemCount": 1,
+      "requiredForProductionCount": 0,
+      "statuses": {
+        "blocked": 0,
+        "needs_review": 0,
+        "pass_local": 1
+      },
+      "items": [
+        {
+          "id": "ad_complete_watch",
+          "name": "rewarded video complete watch and double reward",
+          "owner": "商业化负责人",
+          "status": "pass_local",
+          "sourceType": "platform_flow",
+          "sourcePath": "ops/release/w4-02-platform-evidence-index.json",
+          "requiredForProduction": false,
+          "action": "close_for_full_feature_or_keep_remote_disabled_gray_only",
+          "primaryCommands": [
+            "manual: verify rewarded video complete-watch callback and server double reward with ad.enabled=true",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs"
+          ],
+          "downgradeCommands": [],
+          "commands": [
+            "manual: verify rewarded video complete-watch callback and server double reward with ad.enabled=true",
+            "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "node tools/release/v1-launch-ops-submission-integrity.mjs --print",
+            "node tools/release/w4-02-platform-evidence-index.test.mjs"
+          ],
+          "sourceRefs": [
+            "ops/release/w4-02-platform-evidence-index.json"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/compliance/README.md",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [],
+          "outputRefs": [
+            "ops/release/w4-02-platform-evidence-index.json",
+            "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+            "ops/release/w4-02-platform-evidence-review-intake-result.json",
+            "ops/compliance/README.md",
+            "ops/release/v1-launch-ops-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Use gray or production-like config with ad.enabled=true only after review build remains disabled.",
+            "Trigger the settlement double-resource rewarded video entry in WDT or a real device.",
+            "Record the complete-watch callback evidence id and confirm skipped/closed video does not grant reward.",
+            "Record the sanitized ad.grantReward requestId if the server grant path is enabled.",
+            "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+            "If the SDK or server path fails, verify the player-facing retry copy and remote disable path."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "platform type",
+            "complete-watch result",
+            "sanitized requestId",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "raw screenshots or recordings",
+            "ad unit credentials",
+            "full user identifiers"
+          ],
+          "fallbackDecision": "If ad.enabled complete-watch or server grant evidence is missing, keep ad.enabled disabled for production.",
+          "degradation": "Keep ad disabled remotely; prediction, settlement, claim and growth remain available without ad",
+          "remoteSwitch": "ad.enabled"
+        }
+      ]
+    },
+    {
+      "owner": "A",
+      "itemCount": 1,
+      "requiredForProductionCount": 0,
+      "statuses": {
+        "blocked": 1,
+        "needs_review": 0,
+        "pass_local": 0
+      },
+      "items": [
+        {
+          "id": "m17_mapping_review",
+          "name": "gray user evidence and private mapping review not complete",
+          "owner": "A",
+          "status": "blocked",
+          "sourceType": "ops_track",
+          "sourcePath": "ops/release/w4-02-rc-checklist.json",
+          "requiredForProduction": false,
+          "action": "close_before_dryrun_or_keep_gray_blocked",
+          "primaryCommands": [
+            "manual: review private M17 mapping source outside the repository and confirm U001-U020 20/20 rows",
+            "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print",
+            "node tools/release/m17-dryrun-readiness-guard.mjs"
+          ],
+          "downgradeCommands": [],
+          "commands": [
+            "manual: review private M17 mapping source outside the repository and confirm U001-U020 20/20 rows",
+            "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+            "node tools/release/v1-launch-ops-decision-submission-integrity.mjs --print",
+            "node tools/release/m17-dryrun-readiness-guard.mjs"
+          ],
+          "sourceRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+            "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+            "ops/playtest/m17-gray-rollout/m17-dryrun-readiness-guard.json",
+            "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+            "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+            "docs/plans/mvp-test-plan.md"
+          ],
+          "primaryOutputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+            "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+            "ops/playtest/m17-gray-rollout/m17-dryrun-readiness-guard.json",
+            "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+            "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+            "docs/plans/mvp-test-plan.md",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "downgradeOutputRefs": [],
+          "outputRefs": [
+            "ops/release/w4-02-rc-checklist.json",
+            "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+            "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+            "ops/playtest/m17-gray-rollout/m17-dryrun-readiness-guard.json",
+            "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+            "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+            "docs/plans/mvp-test-plan.md",
+            "ops/release/v1-launch-ops-decision-submission-integrity.json"
+          ],
+          "operatorSteps": [
+            "Review the private mapping source outside the repository and confirm 20/20 rows.",
+            "Run one anonymized operations-record smoke chain.",
+            "Run node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json before dry-run expansion.",
+            "Reject templateOnly, draft_template_not_evidence, or unresolved <redacted ...> placeholder review reports; these remain blocked_unsafe_review_record and cannot trigger OPS-02 readiness.",
+            "Run node tools/release/m17-dryrun-readiness-guard.mjs after the OPS-01 intake result is written; stale result versions, wrong task/source ids, reviewVersion mismatches, incomplete ready flows, missing redaction refs, or unresolved placeholders must keep canInviteDryRun=false.",
+            "Record only anonymized evidence ids and owner conclusion in repository docs.",
+            "Keep 100+ gray expansion blocked until private review passes."
+          ],
+          "allowedRecordOnly": [
+            "evidence id",
+            "owner conclusion",
+            "risk status",
+            "linked gate id"
+          ],
+          "doNotRecord": [
+            "raw evidence file",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "database export",
+            "raw platform payload",
+            "phone number",
+            "private mapping table"
+          ],
+          "fallbackDecision": "Do not expand to 100+; keep Dry Run blocked until private review passes",
+          "degradation": "Do not expand to 100+; keep Dry Run blocked until private review passes",
+          "sourceRiskId": "RC-P1-005"
+        }
+      ]
+    }
+  ],
+  "generatedFrom": [
+    "ops/release/w4-02-readiness-summary.json",
+    "ops/release/w4-02-rc-checklist.json",
+    "ops/release/w4-02-platform-evidence-index.json",
+    "ops/release/v1-launch-submission-readiness-index.json",
+    "ops/release/v1-launch-closure-readiness-index.json",
+    "ops/release/v1-launch-release-safety-scan.json",
+    "ops/release/v1-launch-blocking-input-request-pack.json",
+    "ops/release/v1-launch-review-window-currentness.json"
+  ]
+}

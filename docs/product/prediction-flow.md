@@ -1,8 +1,8 @@
 # 预测流程
 
-更新日期：2026-05-09
-范围：M02 Match Center + L1/L2/L3/SUPER Prediction UI
-阶段：MVP 功能完成与测试
+更新日期：2026-05-17
+范围：M02 Match Center + L1/L2/L3/SUPER Prediction UI、W1-02 Prediction State Upgrade
+阶段：MVP 功能完成；W1 产品化推进中
 
 ## 1. 入口
 
@@ -31,9 +31,19 @@
 - `canSubmitPrediction`：服务端判断当前是否仍可提交预测。
 - `myPredictions`：当前用户对本场已有预测。
 
-若 `myPredictions` 中已存在对应层级的记录，详情展示该层级已提交态，并隐藏或禁用该层级提交入口。
+W1-02 后，详情页统一从 `predictionLevelStates` 展示每个层级状态，不再在 UI 组件中临时拼状态文案。
 
-若 `canSubmitPrediction === false`，详情展示锁盘态，并隐藏或禁用 L1/L2/L3/SUPER 提交入口。
+每个层级状态只允许以下 5 种：
+
+| 状态 | 展示文案 | 按钮 |
+| --- | --- | --- |
+| `available` | 可提交 | 展示 |
+| `submitted` | 已提交：预测摘要 | 隐藏 |
+| `locked` | 已锁盘 | 隐藏 |
+| `settling` | 结算中 | 隐藏 |
+| `settled` | 已结算：预测摘要 | 隐藏 |
+
+`finished` 比赛显示 `结算中`，`settled` 比赛或已 settled 的 prediction 显示 `已结算`。若 `myPredictions` 中已存在对应层级记录，详情展示对应层级的提交/结算摘要，并隐藏该层级入口。
 
 ## 3. L1/L2/L3/SUPER 提交
 
@@ -79,7 +89,9 @@ api.prediction.submit({
 })
 ```
 
-L3 在 L2 比分基础上增加一个稳定事件，当前只开放：
+L3 在 L2 比分基础上增加一个稳定事件。客户端只展示 `getAvailableSpecialEventOptions()` 返回的稳定事件，不硬开 MVP/POTM、点球、逆转等未进入 v1.0 自动结算口径的事件。
+
+当前只开放：
 
 | 事件 | UI 预设 | 提交值 |
 | --- | --- | --- |
@@ -121,3 +133,4 @@ SUPER 复用 L3 的比分 + 事件提交合同，并显示“高风险高奖励�
 11. 进入已锁盘比赛或使用服务端 mock 时间触发 `MATCH_LOCKED`，应展示“比赛已锁盘”，并隐藏所有预测提交按钮。
 12. 使用非法比分或非法事件触发 `PREDICTION_INVALID`，应展示“预测内容不符合规则”；客户端本地比分范围校验失败时展示“比分需为 0-20 的整数”。
 13. 使用不存在的 `matchId` 调用详情或提交，应展示“比赛不存在或已下线”。
+14. 使用 finished/settled 假比赛进入详情，确认 L1/L2/L3/SUPER 分别展示“结算中”或“已结算”，不再展示可提交按钮。

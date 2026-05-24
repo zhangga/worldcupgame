@@ -8,6 +8,8 @@ export type PosterTemplateType =
   | "magic_hit"
   | "pk_report";
 
+export const POSTER_MINI_PROGRAM_CODE_PROMPT = "扫码回到夏日足球杯";
+
 export interface PosterRect {
   x: number;
   y: number;
@@ -107,7 +109,7 @@ export const POSTER_TEMPLATE_CATALOG: readonly PosterTemplate[] = [
       primaryMetricLabel: "新段位",
       hitResultText: "从训练营冲到预备队",
       footer: "扫码查看我的足球传奇",
-      miniProgramCodePlaceholder: "小程序码占位",
+      miniProgramCodePlaceholder: POSTER_MINI_PROGRAM_CODE_PROMPT,
     },
     palette: {
       background: "#16a34a",
@@ -134,7 +136,7 @@ export const POSTER_TEMPLATE_CATALOG: readonly PosterTemplate[] = [
       previousRankLabel: "训练营",
       newRankLabel: "预备队",
       hitResultText: "从训练营冲到预备队",
-      miniProgramCodePlaceholder: "小程序码占位",
+      miniProgramCodePlaceholder: POSTER_MINI_PROGRAM_CODE_PROMPT,
     },
   },
   {
@@ -167,7 +169,7 @@ export const POSTER_TEMPLATE_CATALOG: readonly PosterTemplate[] = [
       primaryMetricLabel: "命中结果",
       hitResultText: "比分 2:1 + 红牌事件",
       footer: "扫码挑战同一场预测",
-      miniProgramCodePlaceholder: "小程序码占位",
+      miniProgramCodePlaceholder: POSTER_MINI_PROGRAM_CODE_PROMPT,
     },
     palette: {
       background: "#2563eb",
@@ -193,7 +195,7 @@ export const POSTER_TEMPLATE_CATALOG: readonly PosterTemplate[] = [
       rankLabel: "主力",
       scoreText: "2 : 1",
       hitResultText: "比分 2:1 + 红牌事件",
-      miniProgramCodePlaceholder: "小程序码占位",
+      miniProgramCodePlaceholder: POSTER_MINI_PROGRAM_CODE_PROMPT,
     },
   },
   {
@@ -228,7 +230,7 @@ export const POSTER_TEMPLATE_CATALOG: readonly PosterTemplate[] = [
       primaryMetricLabel: "最终比分",
       hitResultText: "关键反击锁定胜局",
       footer: "扫码生成你的战报",
-      miniProgramCodePlaceholder: "小程序码占位",
+      miniProgramCodePlaceholder: POSTER_MINI_PROGRAM_CODE_PROMPT,
     },
     palette: {
       background: "#111827",
@@ -257,7 +259,7 @@ export const POSTER_TEMPLATE_CATALOG: readonly PosterTemplate[] = [
       rankLabel: "主力",
       scoreText: "3 : 2",
       hitResultText: "关键反击锁定胜局",
-      miniProgramCodePlaceholder: "小程序码占位",
+      miniProgramCodePlaceholder: POSTER_MINI_PROGRAM_CODE_PROMPT,
     },
   },
 ];

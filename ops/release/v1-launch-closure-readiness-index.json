@@ -1,0 +1,691 @@
+{
+  "version": "v1-launch-closure-readiness-index-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T22:30:00.000+08:00",
+  "status": "blocked_missing_closure_results",
+  "owner": "release owner",
+  "policy": {
+    "redactedReadinessIndexOnly": true,
+    "rawEvidenceCommitted": false,
+    "rawPayloadCommitted": false,
+    "rawMetricsCommitted": false,
+    "rawPrivateMappingCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "validatesClosureReadinessOnly": true,
+    "canApplyAutomatically": false
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-gui-closure-readiness.json",
+    "ops/release/w0-external-closure-readiness.json",
+    "ops/release/v1-launch-ops-closure-readiness.json",
+    "ops/playtest/m17-gray-rollout/m17-ops-closure-readiness.json",
+    "ops/release/v1-launch-submission-readiness-index.json"
+  ],
+  "summary": {
+    "guardCount": 4,
+    "requirementCount": 8,
+    "missingClosureResultCount": 11,
+    "blockedReasonCount": 11,
+    "acceptedRequirementCount": 0,
+    "candidateEvidenceUpdateCount": 0,
+    "candidateDryRunReportUpdateCount": 0,
+    "candidateRequirementIds": [],
+    "candidateEvidenceRequirementIds": [],
+    "candidateDryRunRequirementIds": [],
+    "blockedRequirementIds": [
+      "wave1_gui_evidence",
+      "ux_game_feel_review",
+      "cloudbase_live_smoke",
+      "data_source_live_sample",
+      "telemetry_live",
+      "staging_load_test",
+      "required_platform_flows",
+      "ops_m17_mapping_review"
+    ],
+    "candidateGuardIds": [],
+    "blockedGuardIds": [
+      "gui_closure_readiness",
+      "w0_external_closure_readiness",
+      "ops_closure_readiness",
+      "m17_ops_closure_readiness"
+    ],
+    "canProceedToAnyEvidenceIndexWriteback": false,
+    "canProceedToAllEvidenceIndexWriteback": false,
+    "canProceedToM17DryRunWriteback": false,
+    "canProceedToAllClosureWriteback": false,
+    "canApplyAutomatically": false,
+    "stillNoGo": true
+  },
+  "releasePreflightGuards": {
+    "sourceIndexPath": "ops/release/v1-launch-submission-readiness-index.json",
+    "sourceGuardId": "ops_decision_submission_integrity",
+    "sourcePath": "ops/release/v1-launch-ops-decision-submission-integrity.json",
+    "releaseSafetyScanGuard": {
+      "status": "pass",
+      "sourcePath": "ops/release/v1-launch-release-safety-scan.json",
+      "violationCount": 0,
+      "stillNoGo": true,
+      "canSatisfyReleaseGuard": true,
+      "blockingReasons": []
+    },
+    "blockingInputRequestFreshnessGuard": {
+      "status": "pass",
+      "sourcePath": "ops/release/v1-launch-blocking-input-request-pack-freshness.json",
+      "requestCount": 9,
+      "blockingReasonCount": 0,
+      "noCredentialPrivateInputPolicyMatches": true,
+      "stillNoGo": true,
+      "canSatisfyReleaseGuard": true,
+      "blockingReasons": []
+    },
+    "stillNoGo": true,
+    "canApplyAutomatically": false
+  },
+  "guards": [
+    {
+      "guardId": "gui_closure_readiness",
+      "sourcePath": "ops/release/v1-launch-gui-closure-readiness.json",
+      "owner": "E",
+      "sourceVersion": "v1-launch-gui-closure-readiness-20260520",
+      "sourceStatus": "blocked_missing_owner_results",
+      "status": "blocked_missing_closure_results",
+      "writebackTarget": "evidence_index",
+      "nextCommand": "node tools/release/v1-launch-gui-closure-readiness.mjs --print",
+      "summary": {
+        "requirementCount": 2,
+        "missingClosureResultCount": 2,
+        "blockedReasonCount": 2,
+        "acceptedRequirementCount": 0,
+        "candidateEvidenceUpdateCount": 0,
+        "candidateDryRunReportUpdateCount": 0,
+        "candidateRequirementIds": [],
+        "candidateEvidenceRequirementIds": [],
+        "candidateDryRunRequirementIds": [],
+        "blockedRequirementIds": [
+          "wave1_gui_evidence",
+          "ux_game_feel_review"
+        ],
+        "canProceedToEvidenceIndexWriteback": false,
+        "canProceedToM17DryRunWriteback": false,
+        "canProceedToOwnerWriteback": false,
+        "canApplyAutomatically": false,
+        "stillNoGo": true
+      },
+      "sourceSummary": {
+        "requirementCount": 2,
+        "missingResultCount": 2,
+        "acceptedResultCount": 0,
+        "candidateEvidenceUpdateCount": 0,
+        "blockedRequirementIds": [
+          "wave1_gui_evidence",
+          "ux_game_feel_review"
+        ],
+        "candidateRequirementIds": [],
+        "canUpdateEvidenceIndexes": false,
+        "canCloseGuiEvidenceRequirements": false,
+        "stillNoGo": true
+      }
+    },
+    {
+      "guardId": "w0_external_closure_readiness",
+      "sourcePath": "ops/release/w0-external-closure-readiness.json",
+      "owner": "C/D",
+      "sourceVersion": "w0-external-closure-readiness-20260520",
+      "sourceStatus": "blocked_missing_external_results",
+      "status": "blocked_missing_closure_results",
+      "writebackTarget": "evidence_index",
+      "nextCommand": "node tools/release/w0-external-closure-readiness.mjs --print",
+      "summary": {
+        "requirementCount": 2,
+        "missingClosureResultCount": 5,
+        "blockedReasonCount": 5,
+        "acceptedRequirementCount": 0,
+        "candidateEvidenceUpdateCount": 0,
+        "candidateDryRunReportUpdateCount": 0,
+        "candidateRequirementIds": [],
+        "candidateEvidenceRequirementIds": [],
+        "candidateDryRunRequirementIds": [],
+        "blockedRequirementIds": [
+          "cloudbase_live_smoke",
+          "data_source_live_sample"
+        ],
+        "canProceedToEvidenceIndexWriteback": false,
+        "canProceedToM17DryRunWriteback": false,
+        "canProceedToOwnerWriteback": false,
+        "canApplyAutomatically": false,
+        "stillNoGo": true
+      },
+      "sourceSummary": {
+        "requirementCount": 2,
+        "missingResultCount": 5,
+        "acceptedRequirementCount": 0,
+        "reportCandidateUpdateCount": 0,
+        "reviewCandidateUpdateCount": 0,
+        "blockedRequirementIds": [
+          "cloudbase_live_smoke",
+          "data_source_live_sample"
+        ],
+        "candidateRequirementIds": [],
+        "canUpdateEvidenceIndexes": false,
+        "canCloseExternalLiveRequirements": false,
+        "stillNoGo": true
+      }
+    },
+    {
+      "guardId": "ops_closure_readiness",
+      "sourcePath": "ops/release/v1-launch-ops-closure-readiness.json",
+      "owner": "观测负责人/压测负责人/社交传播负责人",
+      "sourceVersion": "v1-launch-ops-closure-readiness-20260520",
+      "sourceStatus": "blocked_missing_ops_results",
+      "status": "blocked_missing_closure_results",
+      "writebackTarget": "evidence_index",
+      "nextCommand": "node tools/release/v1-launch-ops-closure-readiness.mjs --print",
+      "summary": {
+        "requirementCount": 3,
+        "missingClosureResultCount": 3,
+        "blockedReasonCount": 3,
+        "acceptedRequirementCount": 0,
+        "candidateEvidenceUpdateCount": 0,
+        "candidateDryRunReportUpdateCount": 0,
+        "candidateRequirementIds": [],
+        "candidateEvidenceRequirementIds": [],
+        "candidateDryRunRequirementIds": [],
+        "blockedRequirementIds": [
+          "telemetry_live",
+          "staging_load_test",
+          "required_platform_flows"
+        ],
+        "canProceedToEvidenceIndexWriteback": false,
+        "canProceedToM17DryRunWriteback": false,
+        "canProceedToOwnerWriteback": false,
+        "canApplyAutomatically": false,
+        "stillNoGo": true
+      },
+      "sourceSummary": {
+        "requirementCount": 3,
+        "missingResultCount": 3,
+        "acceptedRequirementCount": 0,
+        "candidateEvidenceUpdateCount": 0,
+        "blockedRequirementIds": [
+          "telemetry_live",
+          "staging_load_test",
+          "required_platform_flows"
+        ],
+        "candidateRequirementIds": [],
+        "canUpdateEvidenceIndexes": false,
+        "canCloseOpsEvidenceRequirements": false,
+        "stillNoGo": true
+      }
+    },
+    {
+      "guardId": "m17_ops_closure_readiness",
+      "sourcePath": "ops/playtest/m17-gray-rollout/m17-ops-closure-readiness.json",
+      "owner": "A",
+      "sourceVersion": "m17-ops-closure-readiness-20260520",
+      "sourceStatus": "blocked_missing_mapping_result",
+      "status": "blocked_missing_closure_results",
+      "writebackTarget": "dryrun_reports",
+      "nextCommand": "node tools/release/m17-ops-closure-readiness.mjs --print",
+      "summary": {
+        "requirementCount": 1,
+        "missingClosureResultCount": 1,
+        "blockedReasonCount": 1,
+        "acceptedRequirementCount": 0,
+        "candidateEvidenceUpdateCount": 0,
+        "candidateDryRunReportUpdateCount": 0,
+        "candidateRequirementIds": [],
+        "candidateEvidenceRequirementIds": [],
+        "candidateDryRunRequirementIds": [],
+        "blockedRequirementIds": [
+          "ops_m17_mapping_review"
+        ],
+        "canProceedToEvidenceIndexWriteback": false,
+        "canProceedToM17DryRunWriteback": false,
+        "canProceedToOwnerWriteback": false,
+        "canApplyAutomatically": false,
+        "stillNoGo": true
+      },
+      "sourceSummary": {
+        "resultPresent": false,
+        "resultStatus": "missing",
+        "acceptedReportUpdateCount": 0,
+        "blockedReasonCount": 1,
+        "canRegenerateDryRunGuard": false,
+        "canInviteDryRun": false,
+        "canExpand100Plus": false,
+        "stillNoGo": true
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "guardId": "gui_closure_readiness",
+      "guardPath": "ops/release/v1-launch-gui-closure-readiness.json",
+      "guardStatus": "blocked_missing_owner_results",
+      "requirementId": "wave1_gui_evidence",
+      "owner": "E",
+      "label": "Wave 1 core-flow GUI evidence",
+      "writebackTarget": "evidence_index",
+      "status": "blocked_missing_intake_result",
+      "sourceStatus": "blocked_missing_intake_result",
+      "evidenceIndexPath": "ops/release/w1-core-flow-gui-evidence-index.json",
+      "resultPaths": [
+        "ops/release/w1-core-flow-review-intake-result.json"
+      ],
+      "missingClosureResultCount": 1,
+      "blockedReasonCount": 1,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "canUpdateEvidenceIndex": false,
+      "canRegenerateDryRunGuard": false,
+      "canCloseRequirement": false,
+      "canApplyAutomatically": false,
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing intake result: ops/release/w1-core-flow-review-intake-result.json"
+      ],
+      "nextCommand": "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+      "nextCommands": [],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "platform",
+        "viewport"
+      ],
+      "doNotRecord": [
+        "raw evidence file",
+        "raw screenshot or recording",
+        "private contact fields",
+        "credential values",
+        "database export",
+        "raw platform payload",
+        "raw device identifier",
+        "local absolute evidence path",
+        "raw SID URL",
+        "local profile cache"
+      ]
+    },
+    {
+      "guardId": "gui_closure_readiness",
+      "guardPath": "ops/release/v1-launch-gui-closure-readiness.json",
+      "guardStatus": "blocked_missing_owner_results",
+      "requirementId": "ux_game_feel_review",
+      "owner": "E",
+      "label": "UX game-feel Player Home evidence",
+      "writebackTarget": "evidence_index",
+      "status": "blocked_missing_intake_result",
+      "sourceStatus": "blocked_missing_intake_result",
+      "evidenceIndexPath": "ops/release/ux-game-feel-evidence-index.json",
+      "resultPaths": [
+        "ops/release/ux-game-feel-review-intake-result.json"
+      ],
+      "missingClosureResultCount": 1,
+      "blockedReasonCount": 1,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "canUpdateEvidenceIndex": false,
+      "canRegenerateDryRunGuard": false,
+      "canCloseRequirement": false,
+      "canApplyAutomatically": false,
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing intake result: ops/release/ux-game-feel-review-intake-result.json"
+      ],
+      "nextCommand": "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+      "nextCommands": [],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "platform",
+        "viewport"
+      ],
+      "doNotRecord": [
+        "raw evidence file",
+        "raw screenshot or recording",
+        "private contact fields",
+        "credential values",
+        "database export",
+        "raw platform payload",
+        "raw device identifier",
+        "local absolute evidence path",
+        "raw SID URL",
+        "local profile cache"
+      ]
+    },
+    {
+      "guardId": "w0_external_closure_readiness",
+      "guardPath": "ops/release/w0-external-closure-readiness.json",
+      "guardStatus": "blocked_missing_external_results",
+      "requirementId": "cloudbase_live_smoke",
+      "taskId": "W0-01",
+      "owner": "C",
+      "label": "CloudBase live smoke and indexes",
+      "writebackTarget": "evidence_index",
+      "status": "blocked_missing_intake_results",
+      "sourceStatus": "blocked_missing_intake_results",
+      "evidenceIndexPath": "ops/release/w0-01-cloudbase-live-evidence-index.json",
+      "resultPaths": [
+        "ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+        "ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json"
+      ],
+      "missingClosureResultCount": 3,
+      "blockedReasonCount": 3,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "canUpdateEvidenceIndex": false,
+      "canRegenerateDryRunGuard": false,
+      "canCloseRequirement": false,
+      "canApplyAutomatically": false,
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing report intake result: ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+        "missing report intake result: ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+        "missing owner review intake result: ops/release/w0-01-cloudbase-live-review-intake-result.json"
+      ],
+      "nextCommands": [
+        "node tools/release/w0-external-readiness-currentness.mjs --print",
+        "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+        "TCB_ENV=<dev-or-staging> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+        "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+        "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "environment alias",
+        "request-id summary"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "credential values",
+        "database export",
+        "personal identifiers",
+        "full console screenshot",
+        "raw platform payload"
+      ]
+    },
+    {
+      "guardId": "w0_external_closure_readiness",
+      "guardPath": "ops/release/w0-external-closure-readiness.json",
+      "guardStatus": "blocked_missing_external_results",
+      "requirementId": "data_source_live_sample",
+      "taskId": "W0-02",
+      "owner": "D",
+      "label": "Data source live sample",
+      "writebackTarget": "evidence_index",
+      "status": "blocked_missing_intake_results",
+      "sourceStatus": "blocked_missing_intake_results",
+      "evidenceIndexPath": "ops/release/w0-02-data-source-live-evidence-index.json",
+      "resultPaths": [
+        "ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json"
+      ],
+      "missingClosureResultCount": 2,
+      "blockedReasonCount": 2,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "canUpdateEvidenceIndex": false,
+      "canRegenerateDryRunGuard": false,
+      "canCloseRequirement": false,
+      "canApplyAutomatically": false,
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing report intake result: ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "missing owner review intake result: ops/release/w0-02-data-source-live-review-intake-result.json"
+      ],
+      "nextCommands": [
+        "node tools/release/w0-external-readiness-currentness.mjs --print",
+        "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+        "node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+        "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "sanitized report id",
+        "field coverage summary"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL",
+        "raw platform payload"
+      ]
+    },
+    {
+      "guardId": "ops_closure_readiness",
+      "guardPath": "ops/release/v1-launch-ops-closure-readiness.json",
+      "guardStatus": "blocked_missing_ops_results",
+      "requirementId": "telemetry_live",
+      "taskId": "W3-02",
+      "owner": "观测负责人",
+      "label": "Telemetry live persistence and privacy evidence",
+      "writebackTarget": "evidence_index",
+      "status": "blocked_missing_intake_result",
+      "sourceStatus": "blocked_missing_intake_result",
+      "evidenceIndexPath": "ops/release/w3-02-telemetry-live-evidence-index.json",
+      "resultPaths": [
+        "ops/release/w3-02-telemetry-live-review-intake-result.json"
+      ],
+      "missingClosureResultCount": 1,
+      "blockedReasonCount": 1,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "canUpdateEvidenceIndex": false,
+      "canRegenerateDryRunGuard": false,
+      "canCloseRequirement": false,
+      "canApplyAutomatically": false,
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing owner review intake result: ops/release/w3-02-telemetry-live-review-intake-result.json"
+      ],
+      "nextCommand": "node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json",
+      "nextCommands": [],
+      "recordOnly": [
+        "evidence id",
+        "sanitized request id or event name",
+        "environment or WDT profile",
+        "redaction conclusion",
+        "retention or export conclusion",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw telemetry payload",
+        "raw payload",
+        "private identifiers",
+        "credential values",
+        "database export",
+        "stack trace",
+        "contact fields",
+        "raw screenshot or recording",
+        "local evidence path"
+      ]
+    },
+    {
+      "guardId": "ops_closure_readiness",
+      "guardPath": "ops/release/v1-launch-ops-closure-readiness.json",
+      "guardStatus": "blocked_missing_ops_results",
+      "requirementId": "staging_load_test",
+      "taskId": "W3-04",
+      "owner": "压测负责人",
+      "label": "Staging load evidence",
+      "writebackTarget": "evidence_index",
+      "status": "blocked_missing_intake_result",
+      "sourceStatus": "blocked_missing_intake_result",
+      "evidenceIndexPath": "ops/release/w3-04-staging-load-evidence-index.json",
+      "resultPaths": [
+        "ops/release/w3-04-staging-load-review-intake-result.json"
+      ],
+      "missingClosureResultCount": 1,
+      "blockedReasonCount": 1,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "canUpdateEvidenceIndex": false,
+      "canRegenerateDryRunGuard": false,
+      "canCloseRequirement": false,
+      "canApplyAutomatically": false,
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing owner review intake result: ops/release/w3-04-staging-load-review-intake-result.json"
+      ],
+      "nextCommand": "node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json",
+      "nextCommands": [],
+      "recordOnly": [
+        "evidence id",
+        "staging environment or run id",
+        "sanitized request-id summary",
+        "aggregate metric summary",
+        "rollback or cleanup conclusion",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw load metrics",
+        "raw metrics",
+        "credential values",
+        "raw datastore dump",
+        "personal identifiers",
+        "full console screenshot",
+        "database export",
+        "raw screenshot or recording",
+        "local evidence path"
+      ]
+    },
+    {
+      "guardId": "ops_closure_readiness",
+      "guardPath": "ops/release/v1-launch-ops-closure-readiness.json",
+      "guardStatus": "blocked_missing_ops_results",
+      "requirementId": "required_platform_flows",
+      "taskId": "W4-02",
+      "owner": "社交传播负责人",
+      "label": "Required platform flows",
+      "writebackTarget": "evidence_index",
+      "status": "blocked_missing_intake_result",
+      "sourceStatus": "blocked_missing_intake_result",
+      "evidenceIndexPath": "ops/release/w4-02-platform-evidence-index.json",
+      "resultPaths": [
+        "ops/release/w4-02-platform-evidence-review-intake-result.json"
+      ],
+      "missingClosureResultCount": 1,
+      "blockedReasonCount": 1,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "canUpdateEvidenceIndex": false,
+      "canRegenerateDryRunGuard": false,
+      "canCloseRequirement": false,
+      "canApplyAutomatically": false,
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing owner review intake result: ops/release/w4-02-platform-evidence-review-intake-result.json"
+      ],
+      "nextCommand": "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+      "nextCommands": [],
+      "recordOnly": [
+        "evidence id",
+        "platform type",
+        "viewport or environment",
+        "remote switch state",
+        "sanitized requestId or result",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw platform payload",
+        "raw screenshots or recordings",
+        "private contact fields",
+        "provider credentials",
+        "session key",
+        "encryptedData",
+        "iv",
+        "openGId",
+        "cloud file url",
+        "local absolute evidence path"
+      ]
+    },
+    {
+      "guardId": "m17_ops_closure_readiness",
+      "guardPath": "ops/playtest/m17-gray-rollout/m17-ops-closure-readiness.json",
+      "guardStatus": "blocked_missing_mapping_result",
+      "requirementId": "ops_m17_mapping_review",
+      "taskId": "OPS-01",
+      "owner": "A",
+      "label": "M17 mapping review and Dry Run report writeback",
+      "writebackTarget": "dryrun_reports",
+      "status": "blocked_missing_mapping_result",
+      "sourceStatus": "blocked_missing_mapping_result",
+      "resultPaths": [
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json"
+      ],
+      "missingClosureResultCount": 1,
+      "blockedReasonCount": 1,
+      "candidateEvidenceUpdateCount": 0,
+      "candidateDryRunReportUpdateCount": 0,
+      "canUpdateEvidenceIndex": false,
+      "canRegenerateDryRunGuard": false,
+      "canCloseRequirement": false,
+      "canApplyAutomatically": false,
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing intake result: ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json"
+      ],
+      "nextCommand": "node tools/release/m17-dryrun-readiness-guard.mjs",
+      "nextCommands": [
+        "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+        "node tools/release/m17-ops-closure-readiness.mjs --print",
+        "node tools/release/m17-dryrun-readiness-guard.mjs",
+        "node tools/release/v1-launch-completion-audit.mjs --print"
+      ],
+      "recordOnly": [
+        "anonymous evidence id",
+        "20/20 row count summary",
+        "ops smoke record id",
+        "evidence directory permission conclusion",
+        "owner conclusion",
+        "gate status"
+      ],
+      "doNotRecord": [
+        "phone number",
+        "private mapping table",
+        "private contact fields",
+        "raw evidence file",
+        "screenshot or recording",
+        "local evidence path",
+        "raw platform payload"
+      ]
+    }
+  ],
+  "nextCommands": [
+    "node tools/release/v1-launch-gui-closure-readiness.mjs --print",
+    "node tools/release/w0-external-closure-readiness.mjs --print",
+    "node tools/release/v1-launch-ops-closure-readiness.mjs --print",
+    "node tools/release/m17-ops-closure-readiness.mjs --print",
+    "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+    "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+    "node tools/release/w0-external-readiness-currentness.mjs --print",
+    "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+    "TCB_ENV=<dev-or-staging> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+    "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+    "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json",
+    "node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+    "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+    "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json",
+    "node tools/release/w3-02-telemetry-live-review-intake.mjs --validate ops/release/w3-02-telemetry-live-review-intake-report.json --output ops/release/w3-02-telemetry-live-review-intake-result.json",
+    "node tools/release/w3-04-staging-load-review-intake.mjs --validate ops/release/w3-04-staging-load-review-intake-report.json --output ops/release/w3-04-staging-load-review-intake-result.json",
+    "node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json",
+    "node tools/release/m17-dryrun-readiness-guard.mjs",
+    "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+    "node tools/release/v1-launch-completion-audit.mjs --print",
+    "node tools/release/v1-launch-closure-readiness-index.mjs --print",
+    "node tools/release/v1-launch-submission-readiness-index.mjs --print",
+    "node tools/release/v1-launch-closure-readiness-index.test.mjs",
+    "node tools/test/mvp-regression.mjs"
+  ]
+}

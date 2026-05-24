@@ -8,7 +8,11 @@ const {
   toIso,
   userIdFromOpenId,
 } = require("../match/mock-store");
-const { createStore } = require("../_shared/store");
+const {
+  STORE_MODE_MEMORY,
+  createStore,
+  memoryState,
+} = require("../_shared/store");
 const { ensureInventoryBalances } = require("../_shared/inventory");
 const {
   PLAYER_ATTRIBUTE_MAX,
@@ -19,6 +23,9 @@ const {
 } = require("../../../packages/shared/src/constants/ranks.ts");
 
 const ATTRIBUTE_NAMES = new Set(PLAYER_ATTRIBUTE_NAMES);
+const PLAYER_RANK_SCORE_MAX = 20000;
+const PLAYER_GUARD_OPERATION = "player_upgrade_guard";
+const PLAYER_GUARD_ERROR_CODES = new Set(["PLAYER_STATE_INVALID"]);
 
 async function main(event = {}, context = {}) {
   const action = getAction(event);
@@ -49,9 +56,10 @@ async function upgrade(event, context) {
   }
 
   const input = validation.value;
+  const store = createStore(event, context);
   const userId = userIdFromOpenId(openid);
   const upgradedAt = toIso(getServerNow(event));
-  const upgradeResult = await createStore(event, context).upgradePlayer({
+  const upgradeResult = await store.upgradePlayer({
     userId,
     playerId: input.playerId,
     applyUpgrade: ({ player, inventory }) =>
@@ -64,6 +72,14 @@ async function upgrade(event, context) {
   });
 
   if (!upgradeResult.ok) {
+    await recordPlayerGuardIfNeeded(store, {
+      upgradeResult,
+      context,
+      userId,
+      playerId: input.playerId,
+      createdAt: upgradedAt,
+    });
+
     return fail(upgradeResult.errorCode, upgradeResult.message, context);
   }
 
@@ -84,7 +100,27 @@ function buildUpgradeResult({ player, inventory, input, upgradedAt }) {
 
   ensureInventoryBalances(inventory);
 
-  const currentValue = player.attributes[input.attribute] || 0;
+  const playerStateValidation = validatePersistedPlayerState(player);
+
+  if (!playerStateValidation.ok) {
+    return validationFailure(
+      "PLAYER_STATE_INVALID",
+      playerStateValidation.message,
+      playerStateValidation.reason,
+    );
+  }
+
+  const inventoryStateValidation = validatePersistedInventoryState(inventory);
+
+  if (!inventoryStateValidation.ok) {
+    return validationFailure(
+      "PLAYER_STATE_INVALID",
+      inventoryStateValidation.message,
+      inventoryStateValidation.reason,
+    );
+  }
+
+  const currentValue = player.attributes[input.attribute];
   const nextValue = currentValue + input.levels;
 
   if (nextValue > PLAYER_ATTRIBUTE_MAX) {
@@ -109,6 +145,15 @@ function buildUpgradeResult({ player, inventory, input, upgradedAt }) {
     [input.attribute]: nextValue,
   };
   const newRankScore = oldRankScore + cost.amount;
+
+  if (!isSafeIntegerInRange(newRankScore, 0, PLAYER_RANK_SCORE_MAX)) {
+    return validationFailure(
+      "PLAYER_STATE_INVALID",
+      "段位分异常，请联系管理员",
+      "rank_score_out_of_range",
+    );
+  }
+
   const newRank = getRankByProgress(
     newRankScore,
     calculateOverallAttributes(newAttributes),
@@ -220,11 +265,136 @@ function getRankByProgress(rankScore, overallAttributes) {
   return resolvedRank;
 }
 
-function validationFailure(errorCode, message) {
+function validatePersistedPlayerState(player) {
+  if (!player.attributes || typeof player.attributes !== "object") {
+    return guardFailure("attribute_state_invalid", "球员属性异常，请联系管理员");
+  }
+
+  for (const attributeName of PLAYER_ATTRIBUTE_NAMES) {
+    const value = player.attributes[attributeName];
+
+    if (!isSafeIntegerInRange(value, 1, PLAYER_ATTRIBUTE_MAX)) {
+      return guardFailure("attribute_state_invalid", "球员属性异常，请联系管理员");
+    }
+  }
+
+  const rankScore = player.rankScore ?? 0;
+
+  if (!isSafeIntegerInRange(rankScore, 0, PLAYER_RANK_SCORE_MAX)) {
+    return guardFailure("rank_score_out_of_range", "段位分异常，请联系管理员");
+  }
+
+  const totalTrainingPointsSpent = player.totalTrainingPointsSpent ?? 0;
+
+  if (!isSafeIntegerInRange(totalTrainingPointsSpent, 0, PLAYER_RANK_SCORE_MAX)) {
+    return guardFailure("training_spent_out_of_range", "训练记录异常，请联系管理员");
+  }
+
+  return {
+    ok: true,
+  };
+}
+
+function validatePersistedInventoryState(inventory) {
+  const trainingPoints = inventory.balances?.training_point;
+
+  if (!isSafeIntegerInRange(trainingPoints, 0, Number.MAX_SAFE_INTEGER)) {
+    return guardFailure("inventory_state_invalid", "训练点数据异常，请联系管理员");
+  }
+
+  return {
+    ok: true,
+  };
+}
+
+function isSafeIntegerInRange(value, min, max) {
+  return Number.isSafeInteger(value) && value >= min && value <= max;
+}
+
+function guardFailure(reason, message) {
+  return {
+    ok: false,
+    reason,
+    message,
+  };
+}
+
+async function recordPlayerGuardIfNeeded(
+  store,
+  { upgradeResult, context, userId, playerId, createdAt },
+) {
+  if (!PLAYER_GUARD_ERROR_CODES.has(upgradeResult.errorCode)) {
+    return;
+  }
+
+  const log = {
+    id: makeSecurityReviewLogId({
+      requestId: context?.requestId || context?.request_id || "request",
+      userId,
+      playerId,
+      reason: upgradeResult.guardReason || "player_state_invalid",
+      createdAt,
+    }),
+    operation: PLAYER_GUARD_OPERATION,
+    requestId: context?.requestId || context?.request_id || "",
+    userId,
+    playerId,
+    errorCode: upgradeResult.errorCode,
+    reason: upgradeResult.guardReason || "player_state_invalid",
+    status: "blocked",
+    createdAt,
+    updatedAt: createdAt,
+  };
+
+  if (store.kind === STORE_MODE_MEMORY) {
+    const logs = ensureMemorySecurityReviewLogs();
+    const existingIndex = logs.findIndex((item) => item.id === log.id);
+
+    if (existingIndex >= 0) {
+      logs[existingIndex] = log;
+      return;
+    }
+
+    logs.push(log);
+    return;
+  }
+
+  if (typeof store._upsertById === "function") {
+    await store._upsertById("securityReviewLogs", log);
+  }
+}
+
+function ensureMemorySecurityReviewLogs() {
+  if (!Array.isArray(memoryState.securityReviewLogs)) {
+    memoryState.securityReviewLogs = [];
+  }
+
+  return memoryState.securityReviewLogs;
+}
+
+function makeSecurityReviewLogId({ requestId, userId, playerId, reason, createdAt }) {
+  return [
+    "security_review",
+    safeIdPart(requestId),
+    safeIdPart(userId),
+    safeIdPart(playerId),
+    safeIdPart(reason),
+    Date.parse(createdAt) || Date.now(),
+  ].join("_");
+}
+
+function safeIdPart(value) {
+  return String(value || "")
+    .replace(/[^A-Za-z0-9_-]/g, "_")
+    .slice(0, 80);
+}
+
+function validationFailure(errorCode, message, guardReason) {
   return {
     ok: false,
     errorCode,
     message,
+    ...(guardReason ? { guardReason } : {}),
   };
 }
 

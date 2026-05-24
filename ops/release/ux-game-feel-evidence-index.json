@@ -1,0 +1,424 @@
+{
+  "version": "ux-game-feel-evidence-index-20260518",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-18T00:00:00.000Z",
+  "status": "needs_review",
+  "localGates": [
+    "UX-GUI:game-feel-evidence",
+    "UX-GUI:game-feel-review-intake"
+  ],
+  "policy": {
+    "rawEvidenceCommitted": false,
+    "redactedIndexOnly": true,
+    "rawEvidenceStorage": "external private evidence directory; repository keeps only redacted index, evidence ids, and conclusions",
+    "redactionRules": [
+      "do not store raw screenshot or recording files in repository",
+      "do not store private contact fields",
+      "do not store provider credentials",
+      "use evidence ids, documents, and review conclusions in this index"
+    ],
+    "visualBaseline": {
+      "orientation": "portrait",
+      "designResolution": "720x1280",
+      "safeContentWidth": 640
+    }
+  },
+  "surfaces": [
+    {
+      "id": "onboarding_branding",
+      "name": "Onboarding branding and player creation",
+      "status": "pass",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "Cocos Preview 720x1280 onboarding screenshot",
+        "WDT 720x1280 onboarding screenshot",
+        "project name visible on first screen",
+        "create-player button visible and tappable"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-COCOS-001",
+          "sourceType": "cocos_preview",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "onboarding portrait evidence indexed"
+        },
+        {
+          "id": "UX01-WECHAT-001",
+          "sourceType": "wdt",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "WDT onboarding portrait evidence indexed"
+        },
+        {
+          "id": "W1-01:core-ui-productization",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "core UI state copy gate passes"
+        }
+      ],
+      "missingEvidence": [],
+      "reviewConclusion": "Existing UX01 evidence and W1-01 gate cover the v1.0 onboarding baseline."
+    },
+    {
+      "id": "match_center",
+      "name": "Match center scan and navigation",
+      "status": "pass",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "Cocos Preview 720x1280 match center screenshot",
+        "WDT 720x1280 match center screenshot",
+        "player home entry visible",
+        "match cards fit portrait safe area"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-COCOS-002",
+          "sourceType": "cocos_preview",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "match center portrait evidence indexed"
+        },
+        {
+          "id": "UX01-WECHAT-002",
+          "sourceType": "wdt",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "WDT match center portrait evidence indexed"
+        },
+        {
+          "id": "M15:gui-entrypoints",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "match center and player home navigation entrypoints pass"
+        }
+      ],
+      "missingEvidence": [],
+      "reviewConclusion": "Existing UX01 evidence covers the v1.0 match center portrait layout."
+    },
+    {
+      "id": "match_detail_prediction",
+      "name": "Match detail and L1/L2/L3 prediction states",
+      "status": "pass",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "Cocos Preview 720x1280 match detail screenshot",
+        "WDT 720x1280 match detail screenshot",
+        "L1/L2/L3/SUPER options visible",
+        "locked, submitted, and disabled states covered by automated gate"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-COCOS-003",
+          "sourceType": "cocos_preview",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "match detail portrait evidence indexed"
+        },
+        {
+          "id": "UX01-WECHAT-003",
+          "sourceType": "wdt",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "WDT match detail portrait evidence indexed"
+        },
+        {
+          "id": "W1-02:prediction-states",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "prediction level state model gate passes"
+        }
+      ],
+      "missingEvidence": [],
+      "reviewConclusion": "Existing UX01 evidence and W1-02 gate cover the prediction UI baseline."
+    },
+    {
+      "id": "player_home_game_feel",
+      "name": "Player Home game-feel and growth moment",
+      "status": "needs_review",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 Player Home game-feel screenshot",
+        "fresh WDT 720x1280 Player Home game-feel screenshot or recording",
+        "promotion moment and attribute upgrade feedback visible",
+        "UX owner sign-off"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-COCOS-004",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "prior portrait player home evidence exists, but it predates the UX02 game-feel pass"
+        },
+        {
+          "id": "M15-GUI-REPORT",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/m15-full-qa-report.md",
+          "result": "M15 manual flow was verified before the current Player Home game-feel review"
+        },
+        {
+          "id": "W1-03:promotion-moment",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "promotion banner and duplicate-claim view-model gate passes"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_player_home_game_feel",
+        "fresh_wdt_720x1280_player_home_game_feel",
+        "ux_owner_signoff"
+      ],
+      "reviewConclusion": "Code-side gates pass, but the latest Player Home game-feel treatment still needs fresh 720x1280 Cocos/WDT visual acceptance.",
+      "collectionPlaybook": {
+        "surfaceId": "player_home_game_feel",
+        "operatorSteps": [
+          "Open the current branch in Cocos Preview at 720x1280 portrait and navigate to Player Home.",
+          "Capture fresh external evidence for Player Home game-feel, including hero player card, attributes, equipment, rewards, and share band visibility.",
+          "Open the same flow in WDT or a real-device equivalent at 720x1280 portrait and capture fresh external evidence.",
+          "Verify promotion moment and attribute upgrade feedback are visible without overlapping Player Home controls.",
+          "Record UX owner signoff in this index using evidence ids and conclusion only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "surface name",
+          "review conclusion",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "full console screenshot",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/ux-game-feel-evidence-index.json",
+          "docs/plans/mvp-test-plan.md",
+          "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+        ],
+        "fallbackDecision": "If fresh Player Home visual evidence is not captured, keep UX Game-Feel in needs_review and do not mark W1 Player Home GUI accepted."
+      }
+    },
+    {
+      "id": "settlement_claim",
+      "name": "Settlement claim and reward reveal",
+      "status": "pass",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "WDT main-flow recording reaches claim state",
+        "claim reward state covered by automated gate",
+        "duplicate claim state does not look like a second reward"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-WECHAT-004",
+          "sourceType": "wdt",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "WDT portrait main-flow recording includes settlement and claim"
+        },
+        {
+          "id": "M03:reward-ui",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "settlement claim view model gate passes"
+        },
+        {
+          "id": "W1-03:promotion-moment",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "growth flow and duplicate-claim state gate passes"
+        }
+      ],
+      "missingEvidence": [],
+      "reviewConclusion": "Existing WDT main-flow evidence and automated gates cover the claim baseline."
+    },
+    {
+      "id": "growth_upgrade",
+      "name": "Training point allocation and rank feedback",
+      "status": "pass",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "WDT main-flow recording reaches upgrade state",
+        "upgrade feedback state covered by automated gate",
+        "rank feedback does not introduce paid-power language"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-WECHAT-004",
+          "sourceType": "wdt",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "WDT portrait main-flow recording includes upgrade"
+        },
+        {
+          "id": "W1-03:promotion-moment",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "resource allocation and promotion moment gate passes"
+        },
+        {
+          "id": "T10",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "server-side upgrade rule gate passes"
+        }
+      ],
+      "missingEvidence": [],
+      "reviewConclusion": "Existing flow evidence and rules gates cover the upgrade baseline."
+    },
+    {
+      "id": "poster_share_entry",
+      "name": "Poster and social entry visibility",
+      "status": "pass",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "WDT main-flow recording reaches poster and share entry",
+        "poster entry remains visible in review profile",
+        "group and ad entries obey remote switches"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-WECHAT-004",
+          "sourceType": "wdt",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "WDT portrait main-flow recording includes poster, group, and ad entry checks"
+        },
+        {
+          "id": "M15:gui-entrypoints",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "review, gray, and production entry visibility gate passes"
+        },
+        {
+          "id": "W2-01:poster-runtime-flow",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "poster generate, save, and share adapter flow gate passes locally"
+        }
+      ],
+      "missingEvidence": [],
+      "reviewConclusion": "Visual entry visibility is covered; live save/share evidence remains tracked by the W4-02 platform index."
+    },
+    {
+      "id": "feature_flags_review",
+      "name": "Review profile feature-gated entry visibility",
+      "status": "pass",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredEvidence": [
+        "review profile hides group share and ad entry",
+        "review profile keeps poster entry visible",
+        "gray and production profiles can enable group share and ad entry"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-P1-001-FIX-001",
+          "sourceType": "automated_gate",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "feature gate fix is indexed and automated"
+        },
+        {
+          "id": "M15:gui-entrypoints",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "dynamic fallback entry visibility gate passes"
+        },
+        {
+          "id": "W4-01:build-matrix",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "review, gray, and production profiles are frozen"
+        }
+      ],
+      "missingEvidence": [],
+      "reviewConclusion": "Automated gates cover release-profile entry visibility; a fresh RC screenshot can be added later without changing this gate."
+    }
+  ],
+  "clientSettingsReview": {
+    "path": "client/settings/v2/packages/information.json",
+    "status": "needs_review",
+    "owner": "E",
+    "dueAt": "2026-05-24T18:00:00+08:00",
+    "requiredEvidence": [
+      "release owner confirms Cocos information profile",
+      "splash entitlement choice matches review package requirement",
+      "automated inspection records current customSplash/removeSplash state without raw SID",
+      "no local profile cache change is needed for this task"
+    ],
+    "evidenceRefs": [
+      {
+        "id": "W4-01:build-matrix",
+        "sourceType": "automated_gate",
+        "ref": "node tools/test/mvp-regression.mjs",
+        "result": "build matrix stays frozen and does not edit information profile"
+      }
+    ],
+    "automatedInspection": {
+      "path": "client/settings/v2/packages/information.json",
+      "profileVersion": "1.0.1",
+      "customSplash": {
+        "enable": true,
+        "complete": false,
+        "formHost": "creator-api.cocos.com",
+        "formSidRedacted": true
+      },
+      "removeSplash": {
+        "enable": true,
+        "complete": false,
+        "formHost": "creator-api.cocos.com",
+        "formSidRedacted": true
+      },
+      "releaseRisk": "needs_release_owner_confirmation",
+      "inspectionConclusion": "Both Cocos splash entitlement toggles are enabled but their hosted forms are incomplete; release owner must confirm whether this is acceptable for the review package before production submission."
+    },
+    "missingEvidence": [
+      "cocos_information_json_release_owner_confirmation"
+    ],
+    "reviewConclusion": "This file is intentionally not modified by the index; it needs release-owner confirmation during the next GUI or RC review.",
+    "collectionPlaybook": {
+      "path": "client/settings/v2/packages/information.json",
+      "operatorSteps": [
+        "Open Cocos Creator release or project information UI for the current package profile.",
+        "Confirm whether customSplash and removeSplash being enabled with incomplete hosted forms is acceptable for the review package.",
+        "Record only the owner conclusion and redacted form host status, not the raw SID URLs.",
+        "If the owner requires a profile change, open a separate config task rather than editing this evidence index.",
+        "Update this index with the evidence id and release owner conclusion."
+      ],
+      "recordOnly": [
+        "evidence id",
+        "profile path",
+        "customSplash status",
+        "removeSplash status",
+        "form host",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw SID URL",
+        "raw screenshot or recording",
+        "private contact fields",
+        "credential values",
+        "local profile cache"
+      ],
+      "outputRefs": [
+        "ops/release/ux-game-feel-evidence-index.json",
+        "ops/release/w4-02-rc-checklist.json",
+        "client/settings/v2/packages/information.json"
+      ],
+      "fallbackDecision": "If release owner confirmation is missing, keep the Cocos information profile in needs_review and block production submission readiness."
+    }
+  },
+  "releaseGate": {
+    "blocksProduction": true,
+    "productionStatus": "needs_review",
+    "blockingSurfaceIds": [
+      "player_home_game_feel"
+    ],
+    "blockingConfigIds": [
+      "client/settings/v2/packages/information.json"
+    ],
+    "nextAction": "Capture fresh 720x1280 Cocos Preview and WDT Player Home game-feel evidence, then add UX owner sign-off before moving this gate to pass."
+  }
+}

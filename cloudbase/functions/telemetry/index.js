@@ -10,8 +10,10 @@ const {
 } = require("../match/mock-store");
 
 const TELEMETRY_EVENT_NAMES = [
+  "app_started",
   "onboarding_start",
   "player_created",
+  "schedule_viewed",
   "match_viewed",
   "prediction_submitted",
   "prediction_error",
@@ -19,13 +21,21 @@ const TELEMETRY_EVENT_NAMES = [
   "settlement_triggered",
   "reward_claimed",
   "attribute_upgraded",
+  "poster_generated",
+  "group_share_opened",
+  "pk_report_viewed",
+  "leaderboard_viewed",
+  "rewarded_video_completed",
+  "critical_error",
 ];
 
 const ALLOWED_EVENT_NAMES = new Set(TELEMETRY_EVENT_NAMES);
 
 const ALLOWED_PAYLOAD_FIELDS = {
+  app_started: ["userId", "route", "clientVersion", "environment", "channel"],
   onboarding_start: ["userId", "route", "source", "sessionId"],
   player_created: ["userId", "playerId", "templateId", "nickname"],
+  schedule_viewed: ["userId", "playerId", "matchCount", "dateKey", "source"],
   match_viewed: [
     "userId",
     "playerId",
@@ -92,6 +102,54 @@ const ALLOWED_PAYLOAD_FIELDS = {
     "promoted",
     "requestId",
   ],
+  poster_generated: [
+    "userId",
+    "playerId",
+    "templateId",
+    "posterId",
+    "status",
+    "requestId",
+  ],
+  group_share_opened: [
+    "userId",
+    "playerId",
+    "matchId",
+    "sourceGroupKey",
+    "source",
+    "requestId",
+  ],
+  pk_report_viewed: [
+    "userId",
+    "playerId",
+    "opponentPlayerId",
+    "opponentSource",
+    "result",
+    "requestId",
+  ],
+  leaderboard_viewed: [
+    "userId",
+    "playerId",
+    "scope",
+    "scoreType",
+    "dateKey",
+    "requestId",
+  ],
+  rewarded_video_completed: [
+    "userId",
+    "rewardId",
+    "adScene",
+    "watchStatus",
+    "requestId",
+  ],
+  critical_error: [
+    "userId",
+    "playerId",
+    "surface",
+    "errorCode",
+    "severity",
+    "recoverable",
+    "requestId",
+  ],
 };
 
 const SENSITIVE_FIELD_NAMES = new Set([
@@ -139,16 +197,11 @@ function log(event, context) {
   const input = validation.value;
   const recordedAt = toIso(getServerNow(event));
   const userId = resolveTelemetryUserId(event, context, input.payload);
-  const telemetryEvent = {
-    id: makeTelemetryEventId(input.eventName, recordedAt),
-    eventName: input.eventName,
-    userId,
-    payload: sanitizeTelemetryPayload(input.eventName, input.payload),
+  const telemetryEvent = recordTelemetryEvent(input.eventName, input.payload, {
     clientTime: readOptionalString(payload.clientTime),
     recordedAt,
-  };
-
-  telemetryEvents.push(telemetryEvent);
+    userId,
+  });
 
   return ok(
     {
@@ -157,6 +210,25 @@ function log(event, context) {
     },
     context,
   );
+}
+
+function recordTelemetryEvent(eventName, payload = {}, options = {}) {
+  if (!ALLOWED_EVENT_NAMES.has(eventName)) {
+    return null;
+  }
+
+  const recordedAt = options.recordedAt || new Date().toISOString();
+  const telemetryEvent = {
+    id: makeTelemetryEventId(eventName, recordedAt),
+    eventName,
+    userId: options.userId,
+    payload: sanitizeTelemetryPayload(eventName, payload),
+    clientTime: options.clientTime,
+    recordedAt,
+  };
+
+  telemetryEvents.push(telemetryEvent);
+  return telemetryEvent;
 }
 
 function validateLogInput(payload) {
@@ -284,5 +356,6 @@ function resetTelemetryEvents() {
 exports.main = main;
 exports.log = log;
 exports.getTelemetryEvents = getTelemetryEvents;
+exports.recordTelemetryEvent = recordTelemetryEvent;
 exports.resetTelemetryEvents = resetTelemetryEvents;
 exports.sanitizeTelemetryPayload = sanitizeTelemetryPayload;

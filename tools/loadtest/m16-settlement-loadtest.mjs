@@ -15,6 +15,29 @@ const {
 const DEFAULT_PREDICTION_COUNT = 10_000;
 const DEFAULT_RECOVERABLE_FAILURE_COUNT = 37;
 const DEFAULT_CLAIM_SAMPLE_COUNT = 64;
+const LOADTEST_PROFILES = {
+  default: {
+    predictions: DEFAULT_PREDICTION_COUNT,
+    failures: DEFAULT_RECOVERABLE_FAILURE_COUNT,
+    claimSample: DEFAULT_CLAIM_SAMPLE_COUNT,
+    acceptanceTarget: "m16_10k_predictions",
+    liveRequired: false,
+  },
+  "hot-match-100k": {
+    predictions: 100_000,
+    failures: 370,
+    claimSample: 256,
+    acceptanceTarget: "hot_match_100k_predictions",
+    liveRequired: true,
+  },
+};
+const LIVE_STAGING_MUST_VERIFY = [
+  "settlements.idempotencyKey unique index",
+  "settlements.predictionId unique index",
+  "rewards.sourceType/sourceId/userId unique index",
+  "CloudBase transaction and retry behavior",
+  "duplicate settlement trigger creates 0 extra rewards",
+];
 const beforeLock = "2026-05-29T00:30:00.000Z";
 const afterLock = "2026-05-29T04:30:00.000Z";
 const finalResult = {
@@ -38,10 +61,16 @@ const finalResult = {
   ],
 };
 
+const profile = readStringOption("profile", "default");
+const profileDefaults = resolveLoadtestProfile(profile);
 const options = {
-  predictions: readNumberOption("predictions", DEFAULT_PREDICTION_COUNT),
-  failures: readNumberOption("failures", DEFAULT_RECOVERABLE_FAILURE_COUNT),
-  claimSample: readNumberOption("claim-sample", DEFAULT_CLAIM_SAMPLE_COUNT),
+  profile,
+  dryRun: hasFlag("dry-run"),
+  predictions: readNumberOption("predictions", profileDefaults.predictions),
+  failures: readNumberOption("failures", profileDefaults.failures),
+  claimSample: readNumberOption("claim-sample", profileDefaults.claimSample),
+  acceptanceTarget: profileDefaults.acceptanceTarget,
+  liveRequired: profileDefaults.liveRequired,
 };
 
 assert.ok(
@@ -53,6 +82,11 @@ assert.ok(
   "--failures must be >= 0 and lower than --predictions",
 );
 assert.ok(options.claimSample >= 0, "--claim-sample must be >= 0");
+
+if (options.dryRun) {
+  console.log(JSON.stringify(buildDryRunSummary(options), null, 2));
+  process.exit(0);
+}
 
 const rows = [];
 
@@ -553,6 +587,54 @@ function readNumberOption(name, fallback) {
   }
 
   return parsed;
+}
+
+function readStringOption(name, fallback) {
+  const arg = process.argv.find((item) => item.startsWith(`--${name}=`));
+  const envName = `M16_${name.toUpperCase().replaceAll("-", "_")}`;
+  const rawValue = arg ? arg.split("=").slice(1).join("=") : process.env[envName];
+
+  return rawValue ? String(rawValue).trim() : fallback;
+}
+
+function hasFlag(name) {
+  const envName = `M16_${name.toUpperCase().replaceAll("-", "_")}`;
+  return process.argv.includes(`--${name}`) || process.env[envName] === "1";
+}
+
+function resolveLoadtestProfile(profileName) {
+  const profileConfig = LOADTEST_PROFILES[profileName];
+
+  if (!profileConfig) {
+    throw new Error(
+      `Unsupported loadtest profile: ${profileName}. Supported profiles: ${Object.keys(
+        LOADTEST_PROFILES,
+      ).join(", ")}`,
+    );
+  }
+
+  return profileConfig;
+}
+
+function buildDryRunSummary(input) {
+  return {
+    ok: true,
+    mode: "dry_run",
+    profile: input.profile,
+    predictions: input.predictions,
+    failures: input.failures,
+    claimSample: input.claimSample,
+    acceptanceTarget: input.acceptanceTarget,
+    liveRequired: input.liveRequired,
+    mustVerify: LIVE_STAGING_MUST_VERIFY,
+    command: [
+      "npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs",
+      `--profile=${input.profile}`,
+      `--predictions=${input.predictions}`,
+      `--failures=${input.failures}`,
+      `--claim-sample=${input.claimSample}`,
+    ].join(" "),
+  };
 }
 
 function makeContext(requestId) {

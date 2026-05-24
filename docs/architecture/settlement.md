@@ -137,6 +137,8 @@ balances.training_point = oldTrainingPointBalance
 
 并发升级中，只有第一个匹配旧余额的请求能扣款和更新 player；后续请求返回 `INSUFFICIENT_RESOURCE`，不得把 `training_point` 扣成负数，也不得重复增加 `totalTrainingPointsSpent`。
 
+W3-01 增加升级前状态守卫：服务端在计算成本前校验 `players.attributes` 五项均为 1-99 的安全整数，`rankScore` 和 `totalTrainingPointsSpent` 在 0-20000 范围内，`inventories.balances.training_point` 为非负安全整数。本次升级若会把 `rankScore` 推出上限，也会被拒绝。异常状态返回 `PLAYER_STATE_INVALID`，不扣资源、不改属性，并写入 `securityReviewLogs`，用于后续人工复核或数据修复。
+
 ## 4. 状态流转
 
 预测：
@@ -179,7 +181,7 @@ T09 POC 不实现 `void`、`failed` 重试队列和补偿事务；这些留给 C
 
 ## 6. 降级与人工处理
 
-- 比赛无最终比分或状态未到 `finished/settled`：返回 `SETTLEMENT_NOT_READY`。
+- 比赛无最终比分或状态未到 `finished/settled`：返回 `SETTLEMENT_NOT_READY`，文案为“结算中，赛果确认后发放奖励”，不创建 settlement/reward。
 - 主源和备源比分冲突：`admin.setMatchResult` 对已有不同结果返回 `MATCH_RESULT_CONFLICT`，写入 `manual_review` audit，并将比赛标记为 `needsManualReview=true` / `reviewStatus=needs_review`。此状态下 `settlement.settleMatch` 返回 `MATCH_NEEDS_REVIEW`，不创建 settlement/reward。
 - L3/SUPER 所需稳定事件缺失：后续真实数据源实现可将相关 prediction 标记为 `failed` 或 `void`，T09 POC 暂按已录入事件判定。
 - 点球大战胜者不影响 L1/L2 判定；如要预测晋级方，另开字段。
@@ -242,6 +244,8 @@ npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs
 
 默认参数生成 10,000 条假预测，首轮注入 37 条可恢复坏数据，并抽样 64 份奖励做重复领奖校验。脚本直接调用现有 `admin.setMatchResult`、`settlement.settleMatch` 和 `settlement.claim`，使用本地 memory store，保证压测可重复且不触碰真实数据。
 
+W3-04 起，脚本支持 `--profile=hot-match-100k` 和 `--dry-run`。dry-run 会输出 100k 热门比赛压测计划，不写入 memory store；正式 profile 默认 `predictions=100000`、`failures=370`、`claimSample=256`，用于 CloudBase staging live 前的本地准备。staging live 必须确认 `settlements.idempotencyKey`、`settlements.predictionId`、`rewards.sourceType/sourceId/userId` 唯一索引和事务/重试行为。`ops/release/w3-04-staging-load-evidence-index.json` 已为 staging 环境、唯一索引、事务重试、重复触发幂等、部分失败重试、SLO/error budget 和回滚清理补齐采证 playbook；`ops/release/w3-04-staging-load-review-intake-contract.json` 会在人工材料写回前校验 evidence key、owner conclusion、redactionVerified、metricSummaryAccepted、rollbackVerified、template skeleton / placeholder 和脱敏规则。`templateOnly=true`、`status=draft_template_not_evidence` 或未替换 `<redacted ...>` 占位符会被判为 `blocked_unsafe_review_record`，不能作为 staging load evidence 写回候选。仓库只记录脱敏 evidence id、requestId 或指标摘要和 owner 结论，不提交原始压测指标或数据导出。
+
 2026-05-13 本地结果：
 
 | 场景 | 耗时 | 失败数 | 重试结果 | 重复发奖数 | 结论 |
@@ -268,10 +272,11 @@ npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs
 
 处理：
 
-1. 不调用或停止重试 `settlement.settleMatch`；如果已调用，函数返回 `SETTLEMENT_NOT_READY`。
+1. 不调用或停止重试 `settlement.settleMatch`；如果已调用，函数返回 `SETTLEMENT_NOT_READY` 和“结算中，赛果确认后发放奖励”。
 2. 客户端比赛详情、奖励列表显示“结算中，赛果确认后发放奖励”。
 3. 后台继续拉取 API-Football 主源和 football-data.org 备源；超过运营阈值后由 admin 人工录入。
 4. 最终比分确认后重新触发同一 `matchId` 结算。
+5. 自动回归 `W3-03:data-source-delay` 覆盖无赛果不发奖、补齐赛果后恢复结算。
 
 用户侧不展示可领取奖励，不发放临时资源。
 
@@ -295,10 +300,11 @@ npm exec --yes --package=tsx -- tsx tools/loadtest/m16-settlement-loadtest.mjs
 处理：
 
 1. 已成功 prediction 保持 `settled`，已创建的 reward 保持 `pending`。
-2. 失败 prediction 保持 `submitted`，`settleMatch` 返回 `failedCount` 和 `pendingPredictions`。
+2. 失败 prediction 保持 `submitted`，`settleMatch` 返回 `failedCount`、`pendingPredictions`、`degraded=true`、`degradedReason=settlement_partial_failure`、`retryAction=admin.retrySettlement` 和用户/值班补偿文案。
 3. 修复异常数据后再次触发同一 `matchId`。
 4. 重试时已经 settled 的 prediction 只计入 `skippedCount`，只为未结算 prediction 创建 reward。
 5. 运营后台使用 `admin.retrySettlement` 时，同步写入 `retry_settlement` audit，记录新增结算 prediction、skipped 数、failed 数和新 reward id。
+6. 自动回归 `W3-03:settlement-partial-failure` 覆盖部分失败、修复后补跑和 audit 记录。
 
 用户侧：已生成 pending reward 的用户可正常领取；仍失败的用户显示“结算中”。如果失败范围较大，运营可临时关闭奖励入口或延迟发奖。
 

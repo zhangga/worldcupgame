@@ -1,0 +1,156 @@
+{
+  "version": "m17-mapping-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "taskId": "OPS-01",
+  "sourceTaskId": "M17-DryRun",
+  "status": "awaiting_feishu_mapping_review",
+  "acceptedReviewVersion": "m17-mapping-review-report-20260519",
+  "expectedReviewPaths": [
+    "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json"
+  ],
+  "requiredReviewIds": [
+    "FEISHU-M17-MAP-001",
+    "FEISHU-M17-OPS-001",
+    "FEISHU-M17-EVIDENCE-001"
+  ],
+  "requiredAnonymousIds": [
+    "U001",
+    "U002",
+    "U003",
+    "U004",
+    "U005",
+    "U006",
+    "U007",
+    "U008",
+    "U009",
+    "U010",
+    "U011",
+    "U012",
+    "U013",
+    "U014",
+    "U015",
+    "U016",
+    "U017",
+    "U018",
+    "U019",
+    "U020"
+  ],
+  "documentedAnonymousIds": [
+    "U001",
+    "U002",
+    "U003",
+    "U004",
+    "U005",
+    "U006",
+    "U007",
+    "U008",
+    "U009",
+    "U010",
+    "U011",
+    "U012",
+    "U013",
+    "U014",
+    "U015",
+    "U016",
+    "U017",
+    "U018",
+    "U019",
+    "U020"
+  ],
+  "flowTargets": [
+    {
+      "targetId": "feishu_private_mapping",
+      "type": "m17_private_mapping",
+      "requiredEvidenceKeys": [
+        "FEISHU-M17-MAP-001",
+        "u001_u020_20_of_20_mapping",
+        "permission_scope_accepted",
+        "owner_conclusion_feishu_private_mapping"
+      ],
+      "requiredForDryRun": true,
+      "outputRefs": [
+        "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+        "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json"
+      ]
+    },
+    {
+      "targetId": "ops_record_smoke",
+      "type": "m17_ops_smoke",
+      "requiredEvidenceKeys": [
+        "FEISHU-M17-OPS-001",
+        "private_table_linked",
+        "feedback_record_linked",
+        "public_evidence_id_linked",
+        "owner_conclusion_ops_record_smoke"
+      ],
+      "requiredForDryRun": true,
+      "outputRefs": [
+        "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+        "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json"
+      ]
+    },
+    {
+      "targetId": "evidence_directory_privacy",
+      "type": "m17_evidence_directory",
+      "requiredEvidenceKeys": [
+        "FEISHU-M17-EVIDENCE-001",
+        "permission_reviewed",
+        "redaction_policy_accepted",
+        "withdrawal_process_accepted",
+        "owner_conclusion_evidence_directory_privacy"
+      ],
+      "requiredForDryRun": true,
+      "outputRefs": [
+        "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+        "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json"
+      ]
+    },
+    {
+      "targetId": "dryrun_invite_decision",
+      "type": "m17_dryrun_decision",
+      "requiredEvidenceKeys": [
+        "conditional_go_to_10_20_after_mapping_review",
+        "no_go_to_full_gray",
+        "owner_conclusion_dryrun_invite_decision"
+      ],
+      "requiredForDryRun": true,
+      "outputRefs": [
+        "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+        "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "reviewIds must include FEISHU-M17-MAP-001, FEISHU-M17-OPS-001, and FEISHU-M17-EVIDENCE-001",
+    "mapping review must prove U001-U020 20/20 private mappings without storing real contacts",
+    "ops record smoke must link private table, feedback record, evidence directory, and public Evidence ID",
+    "evidence directory review must accept permissions, redaction policy, and withdrawal process",
+    "dry run may only become conditional_go_to_10_20_after_mapping_review, not full gray, from this intake",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values",
+    "review text must not contain real names, phone numbers, private chat identifiers, raw Feishu URLs, raw screenshots, raw recordings, or local evidence paths"
+  ],
+  "releaseGateRefs": {
+    "dryRunReportPath": "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+    "commandCenterPath": "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+    "rawContactCommitted": false,
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "anonymous evidence id",
+    "20/20 row count summary",
+    "ops smoke record id",
+    "evidence directory permission conclusion",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+    "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md"
+  ]
+}

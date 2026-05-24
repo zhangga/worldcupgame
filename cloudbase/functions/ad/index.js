@@ -53,40 +53,48 @@ async function verifyReward(event, context) {
   }
 
   const userId = userIdFromOpenId(openid);
+  let reward = null;
+  let existingGrant = null;
+  let watch = null;
   const store = createStore(event, context);
-  const reward = await store.findReward(input.rewardId);
-  const eligibility = validateRewardEligibility(reward, userId);
-
-  if (!eligibility.ok) {
-    return fail(eligibility.errorCode, eligibility.message, context);
-  }
-
-  const existingGrant = await findGrant(store, userId, input.rewardId, input.adScene);
   const nowIso = toIso(getServerNow(event));
 
-  if (existingGrant) {
-    return ok(
-      {
-        eligible: false,
-        rewardId: input.rewardId,
-        adScene: input.adScene,
-        grantStatus: "already_granted",
-        grant: existingGrant,
-        grantPreview: buildGrantPreview(reward),
-        verifiedAt: nowIso,
-      },
-      context,
-    );
+  try {
+    reward = await store.findReward(input.rewardId);
+    const eligibility = validateRewardEligibility(reward, userId);
+
+    if (!eligibility.ok) {
+      return fail(eligibility.errorCode, eligibility.message, context);
+    }
+
+    existingGrant = await findGrant(store, userId, input.rewardId, input.adScene);
+
+    if (existingGrant) {
+      return ok(
+        {
+          eligible: false,
+          rewardId: input.rewardId,
+          adScene: input.adScene,
+          grantStatus: "already_granted",
+          grant: existingGrant,
+          grantPreview: buildGrantPreview(reward),
+          verifiedAt: nowIso,
+        },
+        context,
+      );
+    }
+
+    watch = makeWatchRecord({
+      userId,
+      rewardId: input.rewardId,
+      adScene: input.adScene,
+      nowIso,
+    });
+
+    await saveWatch(store, watch);
+  } catch (error) {
+    return fail("INTERNAL_ERROR", "广告奖励暂时不可用，请稍后再试", context);
   }
-
-  const watch = makeWatchRecord({
-    userId,
-    rewardId: input.rewardId,
-    adScene: input.adScene,
-    nowIso,
-  });
-
-  await saveWatch(store, watch);
 
   return ok(
     {
@@ -121,13 +129,23 @@ async function grantReward(event, context) {
 
   const userId = userIdFromOpenId(openid);
   const store = createStore(event, context);
-  const result = await runGrantTransaction(store, {
-    userId,
-    rewardId: input.rewardId,
-    adScene: input.adScene,
-    watchId: payload.watchId.trim(),
-    grantedAt: toIso(getServerNow(event)),
-  });
+  let result = null;
+
+  try {
+    result = await runGrantTransaction(store, {
+      userId,
+      rewardId: input.rewardId,
+      adScene: input.adScene,
+      watchId: payload.watchId.trim(),
+      grantedAt: toIso(getServerNow(event)),
+    });
+  } catch (error) {
+    return fail(
+      "INTERNAL_ERROR",
+      "广告奖励暂时发放失败，请稍后重试",
+      context,
+    );
+  }
 
   if (!result.ok) {
     return fail(result.errorCode, result.message, context);

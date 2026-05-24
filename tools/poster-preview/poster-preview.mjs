@@ -95,7 +95,7 @@ export function renderPreviewHtml(config) {
 </head>
 <body>
   <h1>夏日足球杯 M08 海报预览</h1>
-  <p>静态模板预览，使用原创抽象足球元素和占位头像/小程序码。</p>
+  <p>静态模板预览，使用原创抽象足球元素和扫码引导文案。</p>
   <main class="grid">
 ${posters}
   </main>

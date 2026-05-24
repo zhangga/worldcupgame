@@ -27,12 +27,23 @@ const defaultReview = await configFunction.main(
 
 assert.equal(defaultReview.ok, true);
 assert.equal(defaultReview.data.environment, "review");
+assert.equal(defaultReview.data.version, "review-20260517-frozen");
 assert.equal(defaultReview.data.featureFlags.payment.enabled, false);
+assert.equal(
+  defaultReview.data.featureFlags.payment.reason,
+  "v1_payment_disabled",
+);
 assert.equal(defaultReview.data.featureFlags.pass.enabled, false);
 assert.equal(defaultReview.data.featureFlags.ad.enabled, false);
 assert.equal(defaultReview.data.featureFlags.poster.enabled, true);
 assert.equal(defaultReview.data.featureFlags.groupShare.enabled, false);
+assert.equal(defaultReview.data.featureFlags.pk.enabled, false);
 assert.equal(defaultReview.data.featureFlags.leaderboard.enabled, false);
+assert.equal(defaultReview.data.featureFlags.subscribe.enabled, false);
+assert.equal(
+  defaultReview.data.subscribe.settlementReminder.templateStatus,
+  "missing",
+);
 assert.deepEqual(Object.keys(defaultReview.data.featureFlags).sort(), [
   ...CLIENT_FEATURE_FLAG_KEYS,
 ].sort());
@@ -75,10 +86,19 @@ assert.equal(
   grayWithRemoteOverrides.data.featureFlags.leaderboard.enabled,
   false,
 );
+assert.equal(grayWithRemoteOverrides.data.featureFlags.pk.enabled, true);
 assert.equal(grayWithRemoteOverrides.data.featureFlags.poster.enabled, true);
 assert.equal(
   grayWithRemoteOverrides.data.featureFlags.payment.enabled,
-  true,
+  false,
+);
+assert.equal(
+  grayWithRemoteOverrides.data.featureFlags.payment.reason,
+  "v1_payment_disabled",
+);
+assert.equal(
+  grayWithRemoteOverrides.data.featureFlags.pass.enabled,
+  false,
 );
 
 const productionWithDbDocument = await configFunction.main(
@@ -118,6 +138,9 @@ const productionWithDbDocument = await configFunction.main(
                             groupShare: {
                               enabled: true,
                             },
+                            pk: {
+                              enabled: false,
+                            },
                           },
                         },
                       ],
@@ -137,6 +160,10 @@ assert.equal(productionWithDbDocument.ok, true);
 assert.equal(productionWithDbDocument.data.environment, "production");
 assert.equal(productionWithDbDocument.data.version, "prod-20260512-b");
 assert.equal(productionWithDbDocument.data.featureFlags.payment.enabled, false);
+assert.equal(
+  productionWithDbDocument.data.featureFlags.payment.reason,
+  "v1_payment_disabled",
+);
 assert.equal(productionWithDbDocument.data.featureFlags.pass.enabled, false);
 assert.equal(productionWithDbDocument.data.featureFlags.ad.enabled, true);
 assert.equal(productionWithDbDocument.data.featureFlags.poster.enabled, false);
@@ -144,9 +171,18 @@ assert.equal(
   productionWithDbDocument.data.featureFlags.groupShare.enabled,
   true,
 );
+assert.equal(productionWithDbDocument.data.featureFlags.pk.enabled, false);
 assert.equal(
   productionWithDbDocument.data.featureFlags.leaderboard.enabled,
   true,
+);
+assert.equal(
+  productionWithDbDocument.data.featureFlags.subscribe.enabled,
+  true,
+);
+assert.equal(
+  productionWithDbDocument.data.subscribe.settlementReminder.templateStatus,
+  "missing",
 );
 
 const normalized = normalizeClientFeatureConfig(
@@ -167,6 +203,12 @@ assert.deepEqual(getClosedFeatureEntryNodeNames(normalized), [
   "PosterMvpRoot",
   "PosterButton",
   "SharePosterButton",
+  "FriendPkRoot",
+  "FriendPkMvpRoot",
+  "FriendPkButton",
+  "FriendPkRefreshButton",
+  "SubscribeReminderRoot",
+  "SettlementReminderButton",
 ]);
 
 const invalidAction = await configFunction.main(

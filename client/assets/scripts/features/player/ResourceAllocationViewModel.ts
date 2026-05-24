@@ -27,12 +27,14 @@ const RANK_LABELS: Record<PlayerRank, string> = {
 const ATTRIBUTE_ORDER = Object.keys(ATTRIBUTE_LABELS) as PlayerAttributeName[];
 const PLAYER_ATTRIBUTE_MAX = 99;
 
-export const PLAYER_PROMOTION_PLACEHOLDER_EVENT =
-  "player_growth_promotion_placeholder";
+export const PLAYER_PROMOTION_EVENT = "player_growth_promotion";
 
-export const PLAYER_GROWTH_PLACEHOLDER_ASSETS = {
-  attributeIcon: "placeholder_attribute_icon",
-  promotionFx: "placeholder_promotion_fx",
+export const PLAYER_GROWTH_PROMOTION_FX_PRESET_ID =
+  "promotion_rank_burst_v1";
+
+export const PLAYER_GROWTH_ASSET_IDS = {
+  attributeIcon: "attribute_training_badge_v1",
+  promotionFx: "promotion_rank_burst_v1",
 } as const;
 
 export interface ResourceAllocationItemViewModel {
@@ -44,7 +46,7 @@ export interface ResourceAllocationItemViewModel {
   canUpgrade: boolean;
   costText: string;
   actionLabel: string;
-  placeholderIconId: string;
+  iconAssetId: string;
 }
 
 export interface ResourceAllocationViewModel {
@@ -66,7 +68,16 @@ export interface PlayerUpgradeResultViewModel {
   spentTrainingPoints: number;
   changedAttributesText: string;
   promotionEventName?: string;
-  promotionFxPlaceholderId?: string;
+  promotionFxAssetId?: string;
+}
+
+export interface PromotionMomentViewModel {
+  visible: boolean;
+  headline: string;
+  bodyText: string;
+  detailText: string;
+  fxPresetId?: string;
+  durationMs: number;
 }
 
 export function toResourceAllocationViewModel(
@@ -126,12 +137,33 @@ export function toPlayerUpgradeResultViewModel(
     newRankLabel: getRankLabel(response.newRank),
     spentTrainingPoints: response.spentTrainingPoints,
     changedAttributesText,
-    promotionEventName: response.promoted
-      ? PLAYER_PROMOTION_PLACEHOLDER_EVENT
+    promotionEventName: response.promoted ? PLAYER_PROMOTION_EVENT : undefined,
+    promotionFxAssetId: response.promoted
+      ? PLAYER_GROWTH_ASSET_IDS.promotionFx
       : undefined,
-    promotionFxPlaceholderId: response.promoted
-      ? PLAYER_GROWTH_PLACEHOLDER_ASSETS.promotionFx
-      : undefined,
+  };
+}
+
+export function toPromotionMomentViewModel(
+  result?: PlayerUpgradeResultViewModel,
+): PromotionMomentViewModel {
+  if (!result?.promoted) {
+    return {
+      visible: false,
+      headline: "",
+      bodyText: "",
+      detailText: "",
+      durationMs: 0,
+    };
+  }
+
+  return {
+    visible: true,
+    headline: "段位晋升",
+    bodyText: `${result.oldRankLabel} → ${result.newRankLabel}`,
+    detailText: `消耗 ${result.spentTrainingPoints} 训练点，训练成果已更新`,
+    fxPresetId: PLAYER_GROWTH_PROMOTION_FX_PRESET_ID,
+    durationMs: 1800,
   };
 }
 
@@ -172,6 +204,6 @@ function toResourceAllocationItemViewModel(
     canUpgrade,
     costText: `消耗 ${upgradeCost} 训练点`,
     actionLabel: canUpgrade ? "升级" : "训练点不足",
-    placeholderIconId: PLAYER_GROWTH_PLACEHOLDER_ASSETS.attributeIcon,
+    iconAssetId: PLAYER_GROWTH_ASSET_IDS.attributeIcon,
   };
 }

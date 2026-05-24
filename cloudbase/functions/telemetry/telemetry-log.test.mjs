@@ -61,6 +61,33 @@ const invalidEvent = await telemetryFunction.main(
 assert.equal(invalidEvent.ok, false);
 assert.equal(invalidEvent.errorCode, "REQUEST_INVALID");
 
+const w3Event = await telemetryFunction.main(
+  {
+    action: "log",
+    __mockOpenid: "openid_t12_user",
+    eventName: "group_share_opened",
+    payload: {
+      userId: "user_openid_t12_user",
+      playerId: "player_t12",
+      matchId: "match_t12",
+      sourceGroupKey: "group_hash_t12",
+      source: "group_prediction_card",
+      groupName: "完整群名不应写入",
+      openid: "raw_openid_should_not_persist",
+    },
+  },
+  mockContext,
+);
+
+assert.equal(w3Event.ok, true);
+assert.deepEqual(w3Event.data.event.payload, {
+  userId: "user_openid_t12_user",
+  playerId: "player_t12",
+  matchId: "match_t12",
+  sourceGroupKey: "group_hash_t12",
+  source: "group_prediction_card",
+});
+
 const missingName = await telemetryFunction.main(
   {
     action: "log",

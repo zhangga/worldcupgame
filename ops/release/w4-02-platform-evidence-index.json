@@ -1,0 +1,492 @@
+{
+  "version": "w4-02-platform-evidence-index-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-19T00:00:00.000Z",
+  "localGates": [
+    "W4-02:platform-evidence-index",
+    "W4-02:platform-evidence-review-intake"
+  ],
+  "policy": {
+    "rawEvidenceCommitted": false,
+    "redactedIndexOnly": true,
+    "rawEvidenceStorage": "external private evidence directory; repository keeps only redacted index and conclusions",
+    "redactionRules": [
+      "do not store private contact fields",
+      "do not store provider credentials",
+      "do not store raw screenshot or recording files in repository",
+      "use evidence ids and conclusions in this index"
+    ]
+  },
+  "flows": [
+    {
+      "id": "cocos_wdt_rc_flow",
+      "name": "Cocos and WDT portrait RC flow",
+      "status": "needs_review",
+      "owner": "E",
+      "dueAt": "2026-05-24T18:00:00+08:00",
+      "requiredForProduction": true,
+      "remoteSwitch": "buildMatrix.profile",
+      "requiredEvidence": [
+        "Cocos Preview 720x1280 onboarding",
+        "Cocos Preview 720x1280 match center",
+        "Cocos Preview 720x1280 match detail",
+        "Cocos Preview 720x1280 player home",
+        "WDT portrait main flow recording",
+        "Wave 1 productized core flow evidence index accepted"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "UX01-COCOS-001..005",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "portrait Cocos Preview evidence indexed"
+        },
+        {
+          "id": "UX01-WECHAT-001..004",
+          "sourceType": "wdt",
+          "ref": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+          "result": "WDT portrait screenshots and main-flow recording indexed"
+        },
+        {
+          "id": "M15-GUI-REPORT",
+          "sourceType": "doc_index",
+          "ref": "ops/playtest/m15-gui-qa/m15-full-qa-report.md",
+          "result": "M15-P1-003 fixed and manually verified"
+        },
+        {
+          "id": "W1-GUI:core-flow-evidence",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "Wave 1 productized core flow evidence index tracks fresh Cocos/WDT gaps"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_wave1_cocos_wdt_core_flow",
+        "wave1_gui_owner_conclusion"
+      ],
+      "degradation": "If release owner rejects reused M15 evidence or Wave 1 fresh evidence remains missing, capture fresh RC screenshots before review submission",
+      "collectionPlaybook": {
+        "flowId": "cocos_wdt_rc_flow",
+        "remoteSwitch": "buildMatrix.profile",
+        "operatorSteps": [
+          "Run the W1-GUI core flow evidence playbook for all productized Wave 1 surfaces.",
+          "Capture fresh external Cocos Preview and WDT evidence ids for onboarding, match center, match detail, settlement, growth, and post-match share band.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+          "Record the owner conclusion in the W1 evidence index, then mirror the RC status here.",
+          "If any Wave 1 surface remains needs_review, keep this platform flow needs_review for production."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform type",
+          "viewport",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshots or recordings",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json",
+          "ops/release/w1-core-flow-gui-evidence-index.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If buildMatrix.profile cannot be proven with fresh Wave 1 Cocos/WDT evidence, keep production submission blocked or restrict review to the last accepted owner-signed package."
+      }
+    },
+    {
+      "id": "poster_save_share",
+      "name": "runtime poster save album and share",
+      "status": "pass_local",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredForProduction": true,
+      "remoteSwitch": "poster.enabled",
+      "requiredEvidence": [
+        "poster.renderConfig local gate",
+        "poster.savePosterMeta local gate",
+        "platform save album success in WDT or real device",
+        "platform share payload in WDT or real device",
+        "poster save/share failure copy does not expose internals"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M18:poster-runtime",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "poster render and metadata local gate passes"
+        },
+        {
+          "id": "W2-01:poster-runtime-flow",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "client poster generate, save, album and share adapter flow passes locally"
+        },
+        {
+          "id": "W3-03:poster-disaster",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "poster unavailable fallback passes locally"
+        }
+      ],
+      "missingEvidence": [
+        "wdt_save_album_result",
+        "wdt_share_payload_result",
+        "real_device_album_permission_result"
+      ],
+      "degradation": "Disable poster remotely or keep preview-only fallback until WDT or real-device save/share evidence is indexed",
+      "collectionPlaybook": {
+        "flowId": "poster_save_share",
+        "remoteSwitch": "poster.enabled",
+        "operatorSteps": [
+          "Use a gray or production-like build with poster.enabled=true and payment/pass/shop disabled.",
+          "Generate one promotion or prediction poster through the in-game poster entry.",
+          "Trigger save to album in WDT or a real device and record the permission/result evidence id.",
+          "Trigger shareAppMessage and record the share payload evidence id.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+          "If save or share fails, verify the player-facing retry copy and record the fallback evidence id."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform type",
+          "sanitized result",
+          "requestId summary when available",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshots or recordings",
+          "private contact fields",
+          "cloud file urls",
+          "full share payload with user identifiers"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If poster.enabled cannot be proven on WDT or real device, keep poster.enabled disabled or preview-only for production."
+      }
+    },
+    {
+      "id": "group_code2session_decrypt",
+      "name": "group share code2Session and encrypted group context",
+      "status": "blocked",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredForProduction": true,
+      "remoteSwitch": "groupShare.enabled",
+      "requiredEvidence": [
+        "auth.login stores runtime session credential",
+        "code2Session live requestId",
+        "WDT or real device shareTicket getShareInfo result",
+        "social.resolveGroupContext decrypt requestId",
+        "fallback keeps mock or provided group key usable"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W2-02:auth-session",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "auth.login session storage contract passes locally"
+        },
+        {
+          "id": "M18:group-context",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "group context resolve fallback and decrypt contract pass locally"
+        },
+        {
+          "id": "W2-02:group-context-runtime",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "client shareTicket runtime fallback flow passes locally"
+        }
+      ],
+      "missingEvidence": [
+        "cloudbase_code2session_request_id",
+        "wdt_share_ticket_get_share_info",
+        "cloudbase_group_decrypt_request_id",
+        "real_device_group_reentry"
+      ],
+      "degradation": "Disable groupShare remotely or keep mock/provided fallback until live CloudBase and WDT group evidence is indexed",
+      "collectionPlaybook": {
+        "flowId": "group_code2session_decrypt",
+        "remoteSwitch": "groupShare.enabled",
+        "operatorSteps": [
+          "Use a dev or staging CloudBase environment with groupShare.enabled=true and a valid WeChat app configuration.",
+          "Run auth.login from WDT or real device and record the sanitized code2Session requestId.",
+          "Open the group prediction share path, collect shareTicket through platform.getShareInfo, and record only the evidence id.",
+          "Call social.resolveGroupContext with encryptedData/iv through the client path and record the sanitized decrypt requestId.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+          "Re-enter the shared match from group context and verify fallback still works if decrypt is unavailable."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "sanitized requestId",
+          "source mode",
+          "fallback reason",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshots or recordings",
+          "private contact fields",
+          "session key",
+          "encryptedData",
+          "iv",
+          "openGId"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json",
+          "ops/release/w0-01-cloudbase-live-evidence-index.json"
+        ],
+        "fallbackDecision": "If groupShare.enabled live decrypt cannot be proven, disable groupShare.enabled or keep mock/provided fallback for production."
+      }
+    },
+    {
+      "id": "pk_opponent_gui",
+      "name": "PK opponent candidate GUI and battle report",
+      "status": "needs_review",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredForProduction": false,
+      "remoteSwitch": "pk.enabled",
+      "requiredEvidence": [
+        "PK entry visible only when pk.enabled is allowed",
+        "WDT 720x1280 opponent candidate selection",
+        "WDT 720x1280 refresh, empty, or failure state",
+        "WDT 720x1280 server-generated battle report",
+        "remote disable hides PK entry without blocking core path"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W2-03:pk-opponent-flow",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "candidate view model, selection, refresh, empty state, and server simulate handoff pass locally"
+        },
+        {
+          "id": "W2-03:pk-gui-evidence",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "PK GUI evidence index tracks Cocos/WDT visual gaps and redaction"
+        },
+        {
+          "id": "W2-GUI:post-match-share-band-layout",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "post-match share band layout guard includes PK slot"
+        },
+        {
+          "id": "M10",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "server-side pk.simulate remains the battle report authority"
+        }
+      ],
+      "missingEvidence": [
+        "wdt_pk_entry_visibility",
+        "wdt_pk_opponent_candidate_selection",
+        "wdt_pk_refresh_empty_failure",
+        "wdt_pk_battle_report_generation",
+        "pk_gui_owner_conclusion"
+      ],
+      "degradation": "Disable pk.enabled remotely or keep PK limited to gray testing until WDT/real-device GUI evidence is indexed",
+      "collectionPlaybook": {
+        "flowId": "pk_opponent_gui",
+        "remoteSwitch": "pk.enabled",
+        "operatorSteps": [
+          "Follow the W2-03 PK GUI evidence playbooks for entry, candidate selection, refresh or empty state, and battle report generation.",
+          "Record external Cocos Preview or WDT evidence ids and owner conclusions for each PK surface.",
+          "Run node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json before mirroring owner conclusions.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+          "Confirm pk.enabled can be disabled remotely and the core prediction, claim, growth, and poster path remains available.",
+          "Update the PK GUI evidence index first, then mirror the owner conclusion in this platform index."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform type",
+          "viewport",
+          "remote switch state",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshots or recordings",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path",
+          "full platform payload"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json",
+          "ops/release/w2-03-pk-gui-evidence-index.json",
+          "ops/release/w2-03-pk-gui-review-intake-contract.json",
+          "ops/release/w2-03-pk-gui-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If pk.enabled GUI evidence is missing, keep pk.enabled disabled for production or limit PK to owner-approved gray testing."
+      }
+    },
+    {
+      "id": "ad_complete_watch",
+      "name": "rewarded video complete watch and double reward",
+      "status": "pass_local",
+      "owner": "商业化负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredForProduction": false,
+      "remoteSwitch": "ad.enabled",
+      "requiredEvidence": [
+        "rewarded video double reward idempotency local gate",
+        "server fallback local gate",
+        "review build keeps ad disabled",
+        "WDT complete-watch callback",
+        "live grant requestId if ad is enabled outside review"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M12",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "rewarded video double reward local gate passes"
+        },
+        {
+          "id": "W3-03:ad-disaster",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "ad server failure fallback passes"
+        },
+        {
+          "id": "W4-01:build-matrix",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "review profile keeps ad disabled"
+        }
+      ],
+      "missingEvidence": [
+        "wdt_complete_watch_callback",
+        "cloudbase_ad_grant_request_id"
+      ],
+      "degradation": "Keep ad disabled remotely; prediction, settlement, claim and growth remain available without ad",
+      "collectionPlaybook": {
+        "flowId": "ad_complete_watch",
+        "remoteSwitch": "ad.enabled",
+        "operatorSteps": [
+          "Use gray or production-like config with ad.enabled=true only after review build remains disabled.",
+          "Trigger the settlement double-resource rewarded video entry in WDT or a real device.",
+          "Record the complete-watch callback evidence id and confirm skipped/closed video does not grant reward.",
+          "Record the sanitized ad.grantReward requestId if the server grant path is enabled.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+          "If the SDK or server path fails, verify the player-facing retry copy and remote disable path."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform type",
+          "complete-watch result",
+          "sanitized requestId",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshots or recordings",
+          "private contact fields",
+          "ad unit credentials",
+          "full user identifiers"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json",
+          "ops/compliance/README.md"
+        ],
+        "fallbackDecision": "If ad.enabled complete-watch or server grant evidence is missing, keep ad.enabled disabled for production."
+      }
+    },
+    {
+      "id": "leaderboard_recalculate",
+      "name": "leaderboard cached recalculation and disable switch",
+      "status": "pass_local",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredForProduction": false,
+      "remoteSwitch": "leaderboard.enabled",
+      "requiredEvidence": [
+        "leaderboard MVP local gate",
+        "daily cached recalculation local gate",
+        "abnormal score guard local gate",
+        "unavailable fallback local gate",
+        "staging scheduled recalculation run",
+        "remote disable hides leaderboard entry"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M11",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "leaderboard MVP local gate passes"
+        },
+        {
+          "id": "W2-04:leaderboard-cache",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "daily cached recalculation local gate passes"
+        },
+        {
+          "id": "W3-01:leaderboard-guards",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "abnormal score guard local gate passes"
+        },
+        {
+          "id": "W3-03:leaderboard-disaster",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "leaderboard unavailable fallback passes"
+        }
+      ],
+      "missingEvidence": [
+        "staging_scheduled_recalculate_run",
+        "wdt_disable_switch_hidden_entry"
+      ],
+      "degradation": "Disable leaderboard remotely; core gameplay remains available",
+      "collectionPlaybook": {
+        "flowId": "leaderboard_recalculate",
+        "remoteSwitch": "leaderboard.enabled",
+        "operatorSteps": [
+          "Run leaderboard.recalculateDailyAll in staging with system or admin context and record the sanitized run id.",
+          "Open the rank and prediction daily leaderboard entries in WDT and record the evidence ids.",
+          "Flip leaderboard.enabled=false through remote config in staging or review profile and verify entries hide.",
+          "Record fallback copy if leaderboard.getDaily returns degraded_unavailable.",
+          "Run node tools/release/w4-02-platform-evidence-review-intake.mjs --validate ops/release/w4-02-platform-evidence-review-intake-report.json --output ops/release/w4-02-platform-evidence-review-intake-result.json before writing owner conclusions back to this index.",
+          "Confirm abnormal score reviewItems are present when seeded by the local guard scenario."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "sanitized run id",
+          "rank source",
+          "remote switch state",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshots or recordings",
+          "private contact fields",
+          "full leaderboard rows with user identifiers",
+          "database export"
+        ],
+        "outputRefs": [
+          "ops/release/w4-02-platform-evidence-index.json",
+          "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+          "ops/release/w4-02-platform-evidence-review-intake-result.json",
+          "ops/release/w3-04-staging-load-evidence-index.json"
+        ],
+        "fallbackDecision": "If leaderboard.enabled scheduled recalculation or disable evidence is missing, keep leaderboard.enabled disabled for production."
+      }
+    }
+  ]
+}

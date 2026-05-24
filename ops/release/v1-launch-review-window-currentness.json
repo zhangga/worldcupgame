@@ -1,0 +1,80 @@
+{
+  "version": "v1-launch-review-window-currentness-20260524",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-24T09:00:00.000+08:00",
+  "owner": "release owner",
+  "status": "review_window_recheck_required",
+  "policy": {
+    "redactedScheduleOnly": true,
+    "rawEvidenceCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "keepsNoGoUntilEvidenceOrDowngrade": true,
+    "sourceOfTruth": "ops/release/w4-02-review-snapshot.json"
+  },
+  "generatedFrom": [
+    "ops/release/w4-02-review-snapshot.json",
+    "ops/release/v1-launch-completion-audit.json"
+  ],
+  "sourceReviewSnapshot": {
+    "version": "w4-02-review-snapshot-20260520",
+    "reviewAt": "2026-05-20T09:00:00+08:00",
+    "reviewWindow": {
+      "lastScheduledReviewAt": "2026-05-19T18:00:00+08:00",
+      "nextReviewAt": "2026-05-20T18:00:00+08:00",
+      "status": "overdue",
+      "action": "hold_no_go_until_required_items_close_or_owner_downgrade"
+    },
+    "rollover": {
+      "status": "overdue_no_go_review",
+      "nextReviewAt": "2026-05-20T18:00:00+08:00",
+      "action": "schedule_same_day_owner_review"
+    },
+    "reviewWindowStaleness": {
+      "checkedAt": "2026-05-20T21:00:00+08:00",
+      "nextReviewAt": "2026-05-20T18:00:00+08:00",
+      "status": "elapsed_no_go_review_window",
+      "nextReviewElapsed": true,
+      "recommendedNextReviewAt": "2026-05-21T18:00:00+08:00",
+      "action": "schedule_next_owner_review_slot",
+      "keepsNoGo": true
+    }
+  },
+  "sourceCompletionAudit": {
+    "version": "v1-launch-completion-audit-20260520",
+    "status": "not_complete",
+    "canMarkGoalComplete": false,
+    "canEnterProductionRc": false,
+    "canExpandFullGray": false
+  },
+  "summary": {
+    "checkedAt": "2026-05-24T09:00:00+08:00",
+    "priorRecommendedNextReviewAt": "2026-05-21T18:00:00+08:00",
+    "priorRecommendationElapsed": true,
+    "recommendedNextReviewAt": "2026-05-24T18:00:00+08:00",
+    "canMarkGoalComplete": false,
+    "canEnterProductionRc": false,
+    "canExpandFullGray": false,
+    "keepsNoGo": true,
+    "stillNoGo": true
+  },
+  "blockedRequirementIds": [
+    "cloudbase_live_smoke",
+    "data_source_live_sample",
+    "wave1_gui_evidence",
+    "ux_game_feel_review",
+    "required_platform_flows",
+    "telemetry_live",
+    "staging_load_test",
+    "ops_m17_mapping_review",
+    "release_decision_guard"
+  ],
+  "nextCommands": [
+    "manual: schedule release owner no-go review at 2026-05-24T18:00:00+08:00 before go/no-go or downgrade decision",
+    "node tools/release/w4-02-review-snapshot.mjs --print",
+    "node tools/release/w4-02-release-decision-guard.mjs --print",
+    "node tools/release/v1-launch-completion-audit.mjs --print",
+    "node tools/release/v1-launch-review-window-currentness.mjs --print"
+  ]
+}

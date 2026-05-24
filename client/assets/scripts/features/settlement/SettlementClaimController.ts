@@ -11,14 +11,21 @@ import type {
 } from "../../services/api/ApiTypes";
 import {
   getSettlementClaimErrorMessage,
+  toSettlementClaimFailureViewModel,
   toSettlementClaimViewModel,
   type SettlementClaimViewModel,
 } from "./SettlementClaimViewModel";
+import {
+  trackRewardClaimed,
+  type SettlementTelemetryTracker,
+} from "./SettlementTelemetry";
+import { CORE_UI_STATE_COPY } from "../../ui/GameUiState";
 
 const { ccclass, property } = _decorator;
 
 export interface SettlementClaimRuntime {
   api: ApiClient;
+  telemetry?: SettlementTelemetryTracker;
   onInventoryUpdated?: (inventory: InventoryDto) => void;
   onOpenResourceAllocation?: () => void;
 }
@@ -44,6 +51,8 @@ export class SettlementClaimController extends Component {
 
   private api: ApiClient | null = null;
 
+  private telemetry: SettlementTelemetryTracker | undefined;
+
   private onInventoryUpdated: ((inventory: InventoryDto) => void) | null = null;
 
   private onOpenResourceAllocation: (() => void) | null = null;
@@ -58,6 +67,7 @@ export class SettlementClaimController extends Component {
 
   public configure(runtime: SettlementClaimRuntime): void {
     this.api = runtime.api;
+    this.telemetry = runtime.telemetry;
     this.onInventoryUpdated = runtime.onInventoryUpdated ?? null;
     this.onOpenResourceAllocation = runtime.onOpenResourceAllocation ?? null;
   }
@@ -76,7 +86,7 @@ export class SettlementClaimController extends Component {
     const firstReward = viewModel.pendingRewards[0];
 
     if (!firstReward) {
-      this.setError("暂无可领取奖励");
+      this.setError(CORE_UI_STATE_COPY.settlementClaim.disabled);
       return;
     }
 
@@ -89,13 +99,13 @@ export class SettlementClaimController extends Component {
     }
 
     if (!this.api) {
-      this.setError("启动中，请稍后再试");
+      this.setError(CORE_UI_STATE_COPY.settlementClaim.error);
       return;
     }
 
     this.busy = true;
     this.errorMessage = "";
-    this.resultMessage = "奖励加载中";
+    this.resultMessage = CORE_UI_STATE_COPY.settlementClaim.loading;
     this.render();
 
     const response = await this.api.settlement.listMine({});
@@ -103,9 +113,15 @@ export class SettlementClaimController extends Component {
 
     if (!response.ok || !response.data) {
       this.resultMessage = "";
-      this.setError(
-        getSettlementClaimErrorMessage(response.errorCode, response.message),
+      const failure = toSettlementClaimFailureViewModel(
+        response.errorCode,
+        response.message,
       );
+      this.setError(failure.message);
+
+      if (failure.shouldRefreshRewards) {
+        await this.refreshRewardsAfterClaimFailure(failure.message);
+      }
       return;
     }
 
@@ -124,7 +140,7 @@ export class SettlementClaimController extends Component {
     }
 
     if (!this.api) {
-      this.setError("启动中，请稍后再试");
+      this.setError(CORE_UI_STATE_COPY.settlementClaim.error);
       return;
     }
 
@@ -159,6 +175,21 @@ export class SettlementClaimController extends Component {
       .map((item) => `${item.resourceType === "training_point" ? "训练点" : item.resourceType} +${item.amount}`)
       .join(" / ")}`;
     this.errorMessage = "";
+    void trackRewardClaimed(
+      {
+        userId: response.data.reward.userId,
+        playerId: getSettlementPlayerId(
+          response.data.reward.sourceId,
+          this.state.settlements,
+        ),
+        rewardId: response.data.reward.id,
+        settlementId: response.data.reward.sourceId,
+        trainingPoint: getRewardAmount(response.data.reward, "training_point"),
+        coin: getRewardAmount(response.data.reward, "coin"),
+        requestId: response.requestId,
+      },
+      this.telemetry,
+    );
     this.onInventoryUpdated?.(response.data.inventory);
     this.onOpenResourceAllocation?.();
     this.render();
@@ -173,11 +204,34 @@ export class SettlementClaimController extends Component {
     this.render();
   }
 
+  private async refreshRewardsAfterClaimFailure(message: string): Promise<void> {
+    if (!this.api) {
+      return;
+    }
+
+    const response = await this.api.settlement.listMine({});
+
+    if (!response.ok || !response.data) {
+      this.resultMessage = "";
+      this.errorMessage = message;
+      this.render();
+      return;
+    }
+
+    this.state = {
+      settlements: response.data.settlements,
+      rewards: response.data.rewards,
+    };
+    this.resultMessage = "奖励列表已刷新";
+    this.errorMessage = message;
+    this.render();
+  }
+
   private render(): void {
     const viewModel = this.getViewModel();
 
     if (this.summaryLabel) {
-      this.summaryLabel.string = viewModel.summaryText;
+      this.summaryLabel.string = `${viewModel.summaryText} · ${viewModel.nextAction.ctaText}`;
     }
 
     if (this.rewardListLabel) {
@@ -212,5 +266,19 @@ function formatRewardList(viewModel: SettlementClaimViewModel): string {
   );
   const lines = [...pendingText, ...claimedText];
 
-  return lines.length > 0 ? lines.join("\n") : viewModel.emptyText;
+  return lines.length > 0 ? lines.join("\n") : CORE_UI_STATE_COPY.settlementClaim.empty;
+}
+
+function getSettlementPlayerId(
+  settlementId: string,
+  settlements?: SettlementListMineResponse["settlements"],
+): string | undefined {
+  return settlements?.find((settlement) => settlement.id === settlementId)
+    ?.playerId;
+}
+
+function getRewardAmount(reward: RewardDto, resourceType: string): number {
+  return reward.items
+    .filter((item) => item.resourceType === resourceType)
+    .reduce((total, item) => total + item.amount, 0);
 }

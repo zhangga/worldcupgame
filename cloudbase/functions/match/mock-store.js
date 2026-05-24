@@ -40,6 +40,8 @@ const state = {
   rewards: [],
   players: [],
   inventories: [],
+  users: [],
+  wechatSessions: [],
 };
 
 function resetMockStore() {
@@ -50,6 +52,8 @@ function resetMockStore() {
   state.rewards = [];
   state.players = [];
   state.inventories = [];
+  state.users = [];
+  state.wechatSessions = [];
 }
 
 function getAction(event) {
@@ -180,6 +184,10 @@ function isLocked(match, now) {
   return now.getTime() >= new Date(match.lockAt).getTime();
 }
 
+function canSubmitPredictionForMatch(match, now) {
+  return match?.status === "scheduled" && !isLocked(match, now);
+}
+
 function isAdminRequest(event, context) {
   const payload = getPayload(event);
   return (
@@ -227,6 +235,7 @@ module.exports = {
   findMatch,
   findSettlementJob,
   addSettlementJob,
+  canSubmitPredictionForMatch,
   getAction,
   getDateKey,
   getPayload,

@@ -17,6 +17,11 @@ import {
   type AppState,
 } from "./AppState";
 import { getDisplayError, toAppError } from "./AppFeedback";
+import {
+  trackAppStarted,
+  trackCriticalError,
+  trackScheduleViewed,
+} from "./AppTelemetry";
 import type { ApiClient } from "../services/api/ApiClient";
 import {
   isFeatureEnabled,
@@ -37,11 +42,22 @@ import {
 import { MatchCenterEntry } from "../features/match/MatchCenterEntry";
 import { PlayerHomeController } from "../features/player/PlayerHomeController";
 import {
-  parseGroupPredictionLaunchContext,
-  type GroupPredictionLaunchTarget,
-} from "../features/social/GroupPredictionCard";
+  resolveGroupPredictionLaunchTarget,
+  type ResolvedGroupPredictionLaunchTarget,
+} from "../features/social/GroupContextRuntime";
 import { PosterMvpEntry } from "../features/social/PosterMvpEntry";
 import { GroupPredictionMvpEntry } from "../features/social/GroupPredictionMvpEntry";
+import { FriendPkMvpEntry } from "../features/social/FriendPkMvpEntry";
+import { LeaderboardMvpEntry } from "../features/social/LeaderboardMvpEntry";
+import { requestSettlementReminderAuthorization } from "../features/subscribe/SettlementReminderSubscribeFlow";
+import {
+  toSettlementReminderSubscribeViewModel,
+  type SettlementReminderAuthorizationStatus,
+} from "../features/subscribe/SettlementReminderSubscribeViewModel";
+import {
+  POST_MATCH_SHARE_BAND_LAYOUT,
+  getPostMatchShareBandSlot,
+} from "./PostMatchShareBandLayout";
 import {
   createGameButton,
   createGameCard,
@@ -117,7 +133,7 @@ export class AppBootstrap extends Component {
 
   private featureConfigLoaded = false;
 
-  private pendingGroupPredictionTarget: GroupPredictionLaunchTarget | null = null;
+  private pendingGroupPredictionTarget: ResolvedGroupPredictionLaunchTarget | null = null;
 
   private groupPredictionTargetOpened = false;
 
@@ -125,7 +141,16 @@ export class AppBootstrap extends Component {
 
   private groupPredictionEntry: GroupPredictionMvpEntry | null = null;
 
+  private friendPkEntry: FriendPkMvpEntry | null = null;
+
+  private leaderboardEntry: LeaderboardMvpEntry | null = null;
+
   private adStatusLabel: Label | null = null;
+
+  private subscribeReminderStatusLabel: Label | null = null;
+
+  private settlementReminderAuthorizationStatus:
+    SettlementReminderAuthorizationStatus = "unknown";
 
   private mvpFeatureUiCreated = false;
 
@@ -186,12 +211,16 @@ export class AppBootstrap extends Component {
       this.featureConfig,
       "groupShare",
     )
-      ? parseGroupPredictionLaunchContext(this.platform.getLaunchContext())
+      ? await resolveGroupPredictionLaunchTarget({
+          socialApi: this.api.social,
+          platform: this.platform,
+        })
       : null;
     this.groupPredictionTargetOpened = false;
-    await this.platform.login();
+    const platformLogin = await this.platform.login();
 
     const loginResponse = await this.api.auth.login({
+      code: platformLogin.code,
       profile: {
         nickname: "测试用户",
         countryCode: "CN",
@@ -219,6 +248,14 @@ export class AppBootstrap extends Component {
       return;
     }
 
+    void trackScheduleViewed({
+      userId: profileResponse.data.user.id,
+      playerId: profileResponse.data.player?.id,
+      matchCount: matchesResponse.data.matches.length,
+      dateKey: getIsoDateKey(matchesResponse.data.serverTime),
+      source: "today_schedule",
+    });
+
     const hasPlayer = Boolean(
       profileResponse.data.player ||
         loginResponse.data.playerId ||
@@ -242,6 +279,13 @@ export class AppBootstrap extends Component {
       error: undefined,
     });
     this.navigate(route);
+    void trackAppStarted({
+      userId: profileResponse.data.user.id,
+      route: route.name,
+      clientVersion: this.clientVersion,
+      environment: this.configEnvironment,
+      channel: this.useMockApi ? "mock" : "wechat",
+    });
     this.tryOpenPendingGroupPredictionTarget();
   }
 
@@ -250,6 +294,8 @@ export class AppBootstrap extends Component {
   }
 
   private fail(error: { code?: string; message: string; requestId?: string }): void {
+    const state = this.store.getState();
+
     this.store.patch({
       phase: "error",
       loading: false,
@@ -257,6 +303,15 @@ export class AppBootstrap extends Component {
     });
 
     this.platform?.showToast(error.message);
+    void trackCriticalError({
+      userId: state.user?.id,
+      playerId: state.player?.id,
+      surface: state.route.name,
+      errorCode: error.code || "INTERNAL_ERROR",
+      severity: "error",
+      recoverable: true,
+      requestId: error.requestId,
+    });
   }
 
   private render(state = this.store.getState()): void {
@@ -364,6 +419,8 @@ export class AppBootstrap extends Component {
     if (firstMatch) {
       this.groupPredictionEntry?.setMatchContext(firstMatch.id);
     }
+
+    this.renderSettlementReminderStatus();
   }
 
   private syncRouteRoots(route: AppRoute): void {
@@ -410,6 +467,14 @@ export class AppBootstrap extends Component {
     this.groupPredictionEntry =
       this.groupPredictionEntry ??
       this.playerHomeRoot?.getComponentInChildren(GroupPredictionMvpEntry) ??
+      null;
+    this.friendPkEntry =
+      this.friendPkEntry ??
+      this.playerHomeRoot?.getComponentInChildren(FriendPkMvpEntry) ??
+      null;
+    this.leaderboardEntry =
+      this.leaderboardEntry ??
+      this.playerHomeRoot?.getComponentInChildren(LeaderboardMvpEntry) ??
       null;
   }
 
@@ -545,12 +610,13 @@ export class AppBootstrap extends Component {
       return;
     }
 
+    const shareBandLayout = POST_MATCH_SHARE_BAND_LAYOUT.band;
     const shareBand = this.createChildRoot(
-      "PostMatchShareBand",
-      0,
-      -435,
-      640,
-      300,
+      shareBandLayout.name,
+      shareBandLayout.x,
+      shareBandLayout.y,
+      shareBandLayout.width,
+      shareBandLayout.height,
       this.playerHomeRoot,
     );
     createGameCard({
@@ -559,7 +625,7 @@ export class AppBootstrap extends Component {
       x: 0,
       y: 0,
       width: 628,
-      height: 292,
+      height: 498,
       fill: "card",
       stroke: "accent",
       alpha: 232,
@@ -570,7 +636,7 @@ export class AppBootstrap extends Component {
       parent: shareBand,
       text: "赛后分享",
       x: 0,
-      y: 118,
+      y: 218,
       width: 560,
       height: 32,
       fontSize: GAME_UI_TYPOGRAPHY.section,
@@ -579,21 +645,22 @@ export class AppBootstrap extends Component {
     createGameChip({
       name: "PostMatchShareBandChip",
       parent: shareBand,
-      text: "海报 · 群榜 · 双倍资源",
+      text: "海报 · 群榜 · PK · 每日榜 · 提醒",
       x: 0,
-      y: 84,
-      width: 260,
+      y: 184,
+      width: 450,
       height: 30,
       fill: "navy",
       color: "white",
     });
 
+    const posterSlot = getPostMatchShareBandSlot("PosterRoot");
     const posterRoot = this.createChildRoot(
-      "PosterRoot",
-      -155,
-      28,
-      PORTRAIT_PANEL_WIDTH,
-      160,
+      posterSlot.name,
+      posterSlot.x,
+      posterSlot.y,
+      posterSlot.width,
+      posterSlot.height,
       shareBand,
     );
     createGameCard({
@@ -655,12 +722,13 @@ export class AppBootstrap extends Component {
     }, posterMvpRoot, 126, PORTRAIT_BUTTON_HEIGHT, 13, "secondary");
     this.posterMvpEntry = posterEntry;
 
+    const groupSlot = getPostMatchShareBandSlot("GroupPredictionRoot");
     const groupRoot = this.createChildRoot(
-      "GroupPredictionRoot",
-      155,
-      28,
-      PORTRAIT_PANEL_WIDTH,
-      160,
+      groupSlot.name,
+      groupSlot.x,
+      groupSlot.y,
+      groupSlot.width,
+      groupSlot.height,
       shareBand,
     );
     createGameCard({
@@ -688,7 +756,7 @@ export class AppBootstrap extends Component {
     );
     groupEntry.rankLabel = this.createLabel(
       "GroupPredictionRankLabel",
-      "群榜 TOP3 mock",
+      "群榜今日热身中",
       0,
       0,
       GAME_UI_TYPOGRAPHY.chip,
@@ -704,12 +772,149 @@ export class AppBootstrap extends Component {
     }, groupRoot, 118, PORTRAIT_BUTTON_HEIGHT, 13, "primary");
     this.groupPredictionEntry = groupEntry;
 
-    const adRoot = this.createChildRoot(
-      "AdRewardRoot",
+    const friendPkSlot = getPostMatchShareBandSlot("FriendPkRoot");
+    const friendPkRoot = this.createChildRoot(
+      friendPkSlot.name,
+      friendPkSlot.x,
+      friendPkSlot.y,
+      friendPkSlot.width,
+      friendPkSlot.height,
+      shareBand,
+    );
+    createGameCard({
+      name: "FriendPkEntryCard",
+      parent: friendPkRoot,
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 140,
+      fill: "cardSoft",
+      stroke: "white",
+      alpha: 238,
+      shadow: true,
+    });
+    const friendPkMvpRoot = this.createChildRoot(
+      "FriendPkMvpRoot",
       0,
-      -106,
-      500,
-      96,
+      0,
+      PORTRAIT_PANEL_WIDTH,
+      150,
+      friendPkRoot,
+    );
+    const friendPkEntry = friendPkMvpRoot.addComponent(FriendPkMvpEntry);
+    friendPkEntry.summaryLabel = this.createLabel(
+      "FriendPkSummaryLabel",
+      "好友 PK 战报",
+      0,
+      30,
+      GAME_UI_TYPOGRAPHY.chip,
+      friendPkMvpRoot,
+      292,
+      62,
+    );
+    friendPkEntry.statusLabel = this.createLabel(
+      "FriendPkStatusLabel",
+      "选择对手后生成服务端战报",
+      0,
+      -18,
+      GAME_UI_TYPOGRAPHY.chip,
+      friendPkMvpRoot,
+      292,
+      28,
+    );
+    this.createButton("FriendPkRefreshButton", "换一批", -76, -58, () => {
+      void this.refreshFriendPkCandidates();
+    }, friendPkMvpRoot, 120, PORTRAIT_BUTTON_HEIGHT, 13, "secondary");
+    this.createButton("FriendPkButton", "发起 PK", 76, -58, () => {
+      void this.simulateFriendPkReport();
+    }, friendPkMvpRoot, 118, PORTRAIT_BUTTON_HEIGHT, 13, "primary");
+    this.friendPkEntry = friendPkEntry;
+
+    const leaderboardSlot = getPostMatchShareBandSlot("LeaderboardRoot");
+    const leaderboardRoot = this.createChildRoot(
+      leaderboardSlot.name,
+      leaderboardSlot.x,
+      leaderboardSlot.y,
+      leaderboardSlot.width,
+      leaderboardSlot.height,
+      shareBand,
+    );
+    createGameCard({
+      name: "LeaderboardEntryCard",
+      parent: leaderboardRoot,
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 140,
+      fill: "cardGreen",
+      stroke: "white",
+      alpha: 238,
+      shadow: true,
+    });
+    const leaderboardMvpRoot = this.createChildRoot(
+      "LeaderboardMvpRoot",
+      0,
+      0,
+      PORTRAIT_PANEL_WIDTH,
+      150,
+      leaderboardRoot,
+    );
+    const leaderboardEntry = leaderboardMvpRoot.addComponent(LeaderboardMvpEntry);
+    leaderboardEntry.titleLabel = this.createLabel(
+      "LeaderboardTitleLabel",
+      "全服段位分每日榜",
+      0,
+      48,
+      GAME_UI_TYPOGRAPHY.chip,
+      leaderboardMvpRoot,
+      292,
+      26,
+    );
+    leaderboardEntry.listLabel = this.createLabel(
+      "LeaderboardListLabel",
+      "每日榜待刷新",
+      0,
+      6,
+      GAME_UI_TYPOGRAPHY.chip,
+      leaderboardMvpRoot,
+      292,
+      54,
+    );
+    leaderboardEntry.myRankLabel = this.createLabel(
+      "LeaderboardMyRankLabel",
+      "我的名次 暂未上榜",
+      0,
+      -28,
+      GAME_UI_TYPOGRAPHY.chip,
+      leaderboardMvpRoot,
+      292,
+      22,
+    );
+    leaderboardEntry.statusLabel = this.createLabel(
+      "LeaderboardStatusLabel",
+      "服务端每日缓存",
+      0,
+      -48,
+      GAME_UI_TYPOGRAPHY.chip,
+      leaderboardMvpRoot,
+      292,
+      20,
+    );
+    this.createButton("LeaderboardButton", "段位榜", -76, -70, () => {
+      void leaderboardEntry.refreshDailyRankScore();
+    }, leaderboardMvpRoot, 120, PORTRAIT_BUTTON_HEIGHT, 13, "secondary");
+    this.createButton("LeaderboardPredictionButton", "预测榜", 76, -70, () => {
+      void leaderboardEntry.refreshDailyPredictionScore();
+    }, leaderboardMvpRoot, 118, PORTRAIT_BUTTON_HEIGHT, 13, "primary");
+    this.leaderboardEntry = leaderboardEntry;
+
+    const adSlot = getPostMatchShareBandSlot("AdRewardRoot");
+    const adRoot = this.createChildRoot(
+      adSlot.name,
+      adSlot.x,
+      adSlot.y,
+      adSlot.width,
+      adSlot.height,
       shareBand,
     );
     createGameCard({
@@ -717,7 +922,7 @@ export class AppBootstrap extends Component {
       parent: adRoot,
       x: 0,
       y: 0,
-      width: 490,
+      width: 300,
       height: 88,
       fill: "card",
       stroke: "white",
@@ -728,26 +933,73 @@ export class AppBootstrap extends Component {
       "RewardedVideoRoot",
       0,
       0,
-      490,
-      100,
+      PORTRAIT_PANEL_WIDTH,
+      96,
       adRoot,
     );
     this.adStatusLabel = this.createLabel(
       "RewardedVideoStatusLabel",
-      "广告双倍入口 mock",
+      "广告双倍入口",
       0,
-      28,
+      18,
       GAME_UI_TYPOGRAPHY.small,
       rewardedRoot,
-      470,
-      32,
+      292,
+      36,
     );
-    this.createButton("WatchVideoDoubleButton", "完整观看", -100, -24, () => {
-      this.setAdStatus("完整观看完成：翻倍奖励 mock 已发放");
-    }, rewardedRoot, 145, PORTRAIT_BUTTON_HEIGHT, 13, "accent");
-    this.createButton("DoubleRewardButton", "失败兜底", 100, -24, () => {
+    this.createButton("WatchVideoDoubleButton", "完整观看", -72, -24, () => {
+      this.setAdStatus("完整观看完成：双倍奖励已发放");
+    }, rewardedRoot, 118, PORTRAIT_BUTTON_HEIGHT, 13, "accent");
+    this.createButton("DoubleRewardButton", "失败兜底", 72, -24, () => {
       this.setAdStatus("广告失败：不分享，稍后再试");
-    }, rewardedRoot, 145, PORTRAIT_BUTTON_HEIGHT, 13, "ghost");
+    }, rewardedRoot, 118, PORTRAIT_BUTTON_HEIGHT, 13, "ghost");
+
+    const subscribeSlot = getPostMatchShareBandSlot("SubscribeReminderRoot");
+    const subscribeRoot = this.createChildRoot(
+      subscribeSlot.name,
+      subscribeSlot.x,
+      subscribeSlot.y,
+      subscribeSlot.width,
+      subscribeSlot.height,
+      shareBand,
+    );
+    createGameCard({
+      name: "SubscribeReminderEntryCard",
+      parent: subscribeRoot,
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 88,
+      fill: "cardSoft",
+      stroke: "white",
+      alpha: 238,
+      shadow: true,
+    });
+    this.subscribeReminderStatusLabel = this.createLabel(
+      "SettlementReminderStatusLabel",
+      "赛后提醒",
+      -58,
+      12,
+      GAME_UI_TYPOGRAPHY.chip,
+      subscribeRoot,
+      174,
+      50,
+    );
+    this.createButton(
+      "SettlementReminderButton",
+      "提醒我",
+      88,
+      -18,
+      () => {
+        void this.requestSettlementReminderSubscribe();
+      },
+      subscribeRoot,
+      104,
+      PORTRAIT_BUTTON_HEIGHT,
+      13,
+      "primary",
+    );
+    this.renderSettlementReminderStatus();
 
     this.mvpFeatureUiCreated = true;
     this.configureMvpFeatureEntries();
@@ -755,15 +1007,75 @@ export class AppBootstrap extends Component {
 
   private configureMvpFeatureEntries(): void {
     this.posterMvpEntry?.configure({
+      api: this.api ?? undefined,
       platform: this.platform ?? undefined,
+      getTelemetryContext: () => this.getTelemetryContext(),
     });
     this.groupPredictionEntry?.configure({
       platform: this.platform ?? undefined,
-      onOpenMatchDetail: (matchId) => {
+      socialApi: this.api?.social,
+      getTelemetryContext: () => this.getTelemetryContext(),
+      onOpenMatchDetail: (matchId, sourceGroupKey) => {
+        this.pendingGroupPredictionTarget = {
+          source: "group_prediction_card",
+          matchId,
+          sourceGroupKey,
+          openMatchDetail: true,
+          groupKeyMode: sourceGroupKey.startsWith("mock_") ? "mock" : "provided",
+        };
         this.navigate({ name: "match_center" });
         void this.matchCenterEntry?.openMatch(matchId);
       },
     });
+    this.friendPkEntry?.configure({
+      pkApi: this.api?.pk,
+      getTelemetryContext: () => this.getTelemetryContext(),
+    });
+    this.leaderboardEntry?.configure({
+      leaderboardApi: this.api?.leaderboard,
+      getTelemetryContext: () => this.getTelemetryContext(),
+    });
+  }
+
+  private async refreshFriendPkCandidates(): Promise<void> {
+    const playerId = this.store.getState().player?.id;
+
+    if (!playerId) {
+      this.platform?.showToast("创建球员后可发起 PK");
+      return;
+    }
+
+    await this.friendPkEntry?.loadOpponentCandidates(
+      playerId,
+      this.pendingGroupPredictionTarget?.sourceGroupKey,
+    );
+  }
+
+  private async simulateFriendPkReport(): Promise<void> {
+    const playerId = this.store.getState().player?.id;
+
+    if (!playerId) {
+      this.platform?.showToast("创建球员后可发起 PK");
+      return;
+    }
+
+    const report = await this.friendPkEntry?.simulateWithSelectedOpponent(
+      playerId,
+      `pk_${playerId}_${Date.now()}`,
+    );
+
+    if (!report) {
+      await this.refreshFriendPkCandidates();
+    }
+  }
+
+  private getTelemetryContext(): { userId?: string; playerId?: string } {
+    const state = this.store.getState();
+
+    return {
+      userId: state.user?.id || state.player?.userId,
+      playerId: state.player?.id,
+    };
   }
 
   private setAdStatus(message: string): void {
@@ -772,6 +1084,40 @@ export class AppBootstrap extends Component {
     }
 
     this.platform?.showToast(message);
+  }
+
+  private renderSettlementReminderStatus(): void {
+    if (!this.subscribeReminderStatusLabel) {
+      return;
+    }
+
+    const viewModel = toSettlementReminderSubscribeViewModel({
+      config: this.featureConfig,
+      authorizationStatus: this.settlementReminderAuthorizationStatus,
+    });
+
+    this.subscribeReminderStatusLabel.string = viewModel.visible
+      ? viewModel.statusText
+      : "赛后提醒未开放";
+  }
+
+  private async requestSettlementReminderSubscribe(): Promise<void> {
+    const matchId = this.store.getState().todayMatches[0]?.id;
+
+    const result = await requestSettlementReminderAuthorization({
+      config: this.featureConfig,
+      authorizationStatus: this.settlementReminderAuthorizationStatus,
+      matchId,
+      subscribeApi: this.api?.subscribe,
+      platform: this.platform ?? undefined,
+    });
+
+    if (result.status === "authorized" || result.status === "denied") {
+      this.settlementReminderAuthorizationStatus = result.status;
+    }
+
+    this.renderSettlementReminderStatus();
+    this.platform?.showToast(result.message);
   }
 
   private async loadClientFeatureConfig(): Promise<ConfigGetClientResponse> {
@@ -1065,4 +1411,12 @@ export class AppBootstrap extends Component {
 
     this.summerFieldBackgroundCreated = true;
   }
+}
+
+function getIsoDateKey(value?: string): string | undefined {
+  if (!value || value.length < 10) {
+    return undefined;
+  }
+
+  return value.slice(0, 10);
 }

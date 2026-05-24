@@ -13,6 +13,7 @@ const configPath = path.join(__dirname, "poster-templates.json");
 const outputPath = path.join(__dirname, "poster-preview.html");
 const forbiddenPattern =
   /FIFA|World Cup|世界杯|官方|球星|梅西|C罗|投注|下注|博彩|彩票/i;
+const forbiddenVisiblePlaceholderPattern = /占位|placeholder/i;
 const requiredIds = [
   "poster_promotion_static",
   "poster_magic_hit_static",
@@ -48,6 +49,16 @@ for (const template of config.templates) {
     false,
     `${template.id} contains forbidden copy`,
   );
+  assert.equal(
+    forbiddenVisiblePlaceholderPattern.test(
+      [
+        ...Object.values(template.copy),
+        ...Object.values(template.sampleData),
+      ].join("\n"),
+    ),
+    false,
+    `${template.id} should not expose placeholder copy in poster preview text`,
+  );
 }
 
 const html = renderPreviewHtml(config);
@@ -56,6 +67,7 @@ assert.equal(html.includes("poster_promotion_static"), true);
 assert.equal(html.includes("poster_magic_hit_static"), true);
 assert.equal(html.includes("poster_pk_report_static"), true);
 assert.equal(forbiddenPattern.test(html), false);
+assert.equal(forbiddenVisiblePlaceholderPattern.test(html), false);
 
 fs.writeFileSync(outputPath, html);
 

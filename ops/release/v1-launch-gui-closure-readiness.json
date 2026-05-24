@@ -1,0 +1,165 @@
+{
+  "version": "v1-launch-gui-closure-readiness-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T08:00:00.000+08:00",
+  "status": "blocked_missing_owner_results",
+  "owner": "E",
+  "policy": {
+    "redactedReadinessOnly": true,
+    "rawEvidenceCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "stillNoGoUntilEvidenceIndexesUpdated": true
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-gui-owner-checklist.json",
+    "ops/release/w1-core-flow-gui-evidence-index.json",
+    "ops/release/ux-game-feel-evidence-index.json",
+    "ops/release/w1-core-flow-review-intake-result.json",
+    "ops/release/ux-game-feel-review-intake-result.json"
+  ],
+  "sourceChecklist": {
+    "version": "v1-launch-gui-owner-checklist-20260520",
+    "status": "manual_gui_owner_capture_needed",
+    "readyRequirementIds": [
+      "wave1_gui_evidence",
+      "ux_game_feel_review"
+    ],
+    "generatedReportsAreNotEvidence": true
+  },
+  "summary": {
+    "requirementCount": 2,
+    "missingResultCount": 2,
+    "acceptedResultCount": 0,
+    "candidateEvidenceUpdateCount": 0,
+    "blockedRequirementIds": [
+      "wave1_gui_evidence",
+      "ux_game_feel_review"
+    ],
+    "candidateRequirementIds": [],
+    "canUpdateEvidenceIndexes": false,
+    "canCloseGuiEvidenceRequirements": false,
+    "stillNoGo": true
+  },
+  "requirements": [
+    {
+      "requirementId": "wave1_gui_evidence",
+      "label": "Wave 1 core-flow GUI evidence",
+      "status": "blocked_missing_intake_result",
+      "resultPath": "ops/release/w1-core-flow-review-intake-result.json",
+      "resultExists": false,
+      "resultStatus": "missing",
+      "canUpdateEvidenceIndex": false,
+      "canCloseRequirement": false,
+      "candidateEvidenceUpdateCount": 0,
+      "evidenceIndex": {
+        "path": "ops/release/w1-core-flow-gui-evidence-index.json",
+        "currentStatus": "needs_review",
+        "productionStatus": "needs_review",
+        "openItemCount": 6,
+        "openItemIds": [
+          "onboarding_first_session",
+          "match_center_scan",
+          "match_detail_prediction_states",
+          "settlement_claim_reveal",
+          "growth_upgrade_flow",
+          "post_match_share_band"
+        ]
+      },
+      "openItemIds": [
+        "onboarding_first_session",
+        "match_center_scan",
+        "match_detail_prediction_states",
+        "settlement_claim_reveal",
+        "growth_upgrade_flow",
+        "post_match_share_band"
+      ],
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing intake result: ops/release/w1-core-flow-review-intake-result.json"
+      ],
+      "nextCommand": "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "platform",
+        "viewport"
+      ],
+      "doNotRecord": [
+        "raw evidence file",
+        "raw screenshot or recording",
+        "private contact fields",
+        "credential values",
+        "database export",
+        "raw platform payload",
+        "raw device identifier",
+        "local absolute evidence path",
+        "raw SID URL",
+        "local profile cache"
+      ]
+    },
+    {
+      "requirementId": "ux_game_feel_review",
+      "label": "UX game-feel Player Home evidence",
+      "status": "blocked_missing_intake_result",
+      "resultPath": "ops/release/ux-game-feel-review-intake-result.json",
+      "resultExists": false,
+      "resultStatus": "missing",
+      "canUpdateEvidenceIndex": false,
+      "canCloseRequirement": false,
+      "candidateEvidenceUpdateCount": 0,
+      "evidenceIndex": {
+        "path": "ops/release/ux-game-feel-evidence-index.json",
+        "currentStatus": "needs_review",
+        "productionStatus": "needs_review",
+        "openItemCount": 2,
+        "openItemIds": [
+          "player_home_game_feel",
+          "client/settings/v2/packages/information.json"
+        ]
+      },
+      "openItemIds": [
+        "player_home_game_feel",
+        "client/settings/v2/packages/information.json"
+      ],
+      "candidateUpdates": [],
+      "blockingReasons": [
+        "missing intake result: ops/release/ux-game-feel-review-intake-result.json"
+      ],
+      "nextCommand": "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "platform",
+        "viewport"
+      ],
+      "doNotRecord": [
+        "raw evidence file",
+        "raw screenshot or recording",
+        "private contact fields",
+        "credential values",
+        "database export",
+        "raw platform payload",
+        "raw device identifier",
+        "local absolute evidence path",
+        "raw SID URL",
+        "local profile cache"
+      ]
+    }
+  ],
+  "updatePlan": {
+    "canApplyAutomatically": false,
+    "requiresOwnerIndexWriteback": false,
+    "updateGroups": []
+  },
+  "nextCommands": [
+    "node tools/release/v1-launch-gui-owner-checklist.mjs --print",
+    "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+    "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+    "node tools/release/v1-launch-gui-closure-readiness.mjs --print",
+    "node tools/release/v1-launch-completion-audit.mjs --print"
+  ]
+}

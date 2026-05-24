@@ -1,0 +1,480 @@
+{
+  "version": "v1-launch-gui-owner-checklist-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T07:00:00.000+08:00",
+  "status": "manual_gui_owner_capture_needed",
+  "owner": "E",
+  "policy": {
+    "redactedChecklistOnly": true,
+    "rawEvidenceCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-gui-evidence-preflight.json"
+  ],
+  "sourcePreflight": {
+    "version": "v1-launch-gui-evidence-preflight-20260520",
+    "status": "manual_gui_evidence_needed",
+    "reportAssemblyPlanStillNoGo": true,
+    "sourceCompletionAuditStatus": "not_complete",
+    "canEnterProductionRc": false
+  },
+  "readyRequirementIds": [
+    "wave1_gui_evidence",
+    "ux_game_feel_review"
+  ],
+  "summary": {
+    "captureGroupCount": 2,
+    "captureTaskCount": 8,
+    "requiredEvidenceKeyCount": 22,
+    "allGroupsHaveValidateCommands": true,
+    "allTasksHaveFallbackDecisions": true,
+    "allTasksBlockRawEvidence": true,
+    "allGroupsDeclareFreshReviewCutoff": true,
+    "allGroupsRequireReviewedAt": true,
+    "stillNoGo": true
+  },
+  "validationCommands": [
+    "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+    "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json"
+  ],
+  "minimumEvidenceOutputs": [
+    "ops/release/w1-core-flow-review-intake-result.json",
+    "ops/release/ux-game-feel-review-intake-result.json"
+  ],
+  "captureGroups": [
+    {
+      "requirementId": "wave1_gui_evidence",
+      "reportPath": "ops/release/w1-core-flow-review-intake-report.json",
+      "resultPath": "ops/release/w1-core-flow-review-intake-result.json",
+      "contractPath": "ops/release/w1-core-flow-review-intake-contract.json",
+      "validateCommand": "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+      "acceptedReviewVersion": "w1-core-flow-manual-review-report-20260519",
+      "freshReviewNotBefore": "2026-05-22T00:00:00+08:00",
+      "requiredReviewFields": [
+        "version",
+        "reviewedAt",
+        "status",
+        "orientation",
+        "viewport"
+      ],
+      "reviewFreshness": {
+        "reviewedAtField": "reviewedAt",
+        "notBefore": "2026-05-22T00:00:00+08:00",
+        "enforcedByValidateCommand": true,
+        "staleResultStatus": "blocked_unsafe_review_record"
+      },
+      "requiredOrientation": "portrait",
+      "requiredViewport": "720x1280",
+      "reportRequiredChecks": [
+        "noOverlap",
+        "tapTargetsUsable",
+        "productionCopyOnly"
+      ],
+      "captureTaskCount": 6,
+      "requiredEvidenceKeyCount": 18,
+      "rawEvidenceCommittedRequired": false,
+      "resultMustBeGeneratedByValidateCommand": true,
+      "templateSkeletonBlocked": true,
+      "captureTasks": [
+        {
+          "id": "onboarding_first_session",
+          "type": "visual_surface",
+          "status": "needs_review",
+          "evidenceIndexPath": "ops/release/w1-core-flow-gui-evidence-index.json",
+          "evidenceKeysToCollect": [
+            "fresh_cocos_720x1280_onboarding_first_session",
+            "fresh_wdt_720x1280_onboarding_first_session",
+            "owner_conclusion_onboarding_first_session"
+          ],
+          "platforms": [
+            "Cocos Preview",
+            "WDT"
+          ],
+          "ownerConclusionKey": "owner_conclusion_onboarding_first_session",
+          "itemAcceptanceChecks": [
+            "no overlap between title, player creation controls, and bottom safe area",
+            "tap target remains reachable for the primary creation action",
+            "production copy uses 夏日足球杯 wording and no debug, mock, or placeholder language"
+          ],
+          "recordOnly": [
+            "evidence id",
+            "platform",
+            "viewport",
+            "surface name",
+            "acceptance result",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw screenshot or recording",
+            "private contact fields",
+            "raw device identifier",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+          ],
+          "fallbackDecision": "If fresh onboarding evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark the first-session UI accepted."
+        },
+        {
+          "id": "match_center_scan",
+          "type": "visual_surface",
+          "status": "needs_review",
+          "evidenceIndexPath": "ops/release/w1-core-flow-gui-evidence-index.json",
+          "evidenceKeysToCollect": [
+            "fresh_cocos_720x1280_match_center_scan",
+            "fresh_wdt_720x1280_match_center_scan",
+            "owner_conclusion_match_center_scan"
+          ],
+          "platforms": [
+            "Cocos Preview",
+            "WDT"
+          ],
+          "ownerConclusionKey": "owner_conclusion_match_center_scan",
+          "itemAcceptanceChecks": [
+            "no overlap between match cards, navigation entry, and bottom controls",
+            "tap target remains reachable for match detail and player home entry",
+            "production copy avoids debug, mock, placeholder, betting, or official-event wording"
+          ],
+          "recordOnly": [
+            "evidence id",
+            "platform",
+            "viewport",
+            "surface name",
+            "acceptance result",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw screenshot or recording",
+            "private contact fields",
+            "raw device identifier",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+          ],
+          "fallbackDecision": "If fresh match center evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark match navigation accepted."
+        },
+        {
+          "id": "match_detail_prediction_states",
+          "type": "visual_surface",
+          "status": "needs_review",
+          "evidenceIndexPath": "ops/release/w1-core-flow-gui-evidence-index.json",
+          "evidenceKeysToCollect": [
+            "fresh_cocos_720x1280_match_detail_prediction_states",
+            "fresh_wdt_720x1280_match_detail_prediction_states",
+            "owner_conclusion_match_detail_prediction_states"
+          ],
+          "platforms": [
+            "Cocos Preview",
+            "WDT"
+          ],
+          "ownerConclusionKey": "owner_conclusion_match_detail_prediction_states",
+          "itemAcceptanceChecks": [
+            "no overlap between match score, level selector, prediction options, and action button",
+            "tap target remains reachable for every enabled prediction level",
+            "production copy explains lock and submitted states without betting or lottery wording"
+          ],
+          "recordOnly": [
+            "evidence id",
+            "platform",
+            "viewport",
+            "surface name",
+            "state coverage summary",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw screenshot or recording",
+            "private contact fields",
+            "raw device identifier",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+          ],
+          "fallbackDecision": "If fresh match detail evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark prediction UI accepted."
+        },
+        {
+          "id": "settlement_claim_reveal",
+          "type": "visual_surface",
+          "status": "needs_review",
+          "evidenceIndexPath": "ops/release/w1-core-flow-gui-evidence-index.json",
+          "evidenceKeysToCollect": [
+            "fresh_cocos_720x1280_settlement_claim_reveal",
+            "fresh_wdt_720x1280_settlement_claim_reveal",
+            "owner_conclusion_settlement_claim_reveal"
+          ],
+          "platforms": [
+            "Cocos Preview",
+            "WDT"
+          ],
+          "ownerConclusionKey": "owner_conclusion_settlement_claim_reveal",
+          "itemAcceptanceChecks": [
+            "no overlap between reward values, claim action, and next-step CTA",
+            "tap target remains reachable for claim and next-step action",
+            "production copy explains claimed or waiting state without debug wording"
+          ],
+          "recordOnly": [
+            "evidence id",
+            "platform",
+            "viewport",
+            "surface name",
+            "claim state summary",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw screenshot or recording",
+            "private contact fields",
+            "raw device identifier",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+          ],
+          "fallbackDecision": "If fresh settlement evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark reward reveal accepted."
+        },
+        {
+          "id": "growth_upgrade_flow",
+          "type": "visual_surface",
+          "status": "needs_review",
+          "evidenceIndexPath": "ops/release/w1-core-flow-gui-evidence-index.json",
+          "evidenceKeysToCollect": [
+            "fresh_cocos_720x1280_growth_upgrade_flow",
+            "fresh_wdt_720x1280_growth_upgrade_flow",
+            "owner_conclusion_growth_upgrade_flow"
+          ],
+          "platforms": [
+            "Cocos Preview",
+            "WDT"
+          ],
+          "ownerConclusionKey": "owner_conclusion_growth_upgrade_flow",
+          "itemAcceptanceChecks": [
+            "no overlap between player card, attributes, allocation controls, and promotion banner",
+            "tap target remains reachable for allocation plus and confirm actions",
+            "production copy explains training points, attributes, and rank without shop or payment wording"
+          ],
+          "recordOnly": [
+            "evidence id",
+            "platform",
+            "viewport",
+            "surface name",
+            "growth state summary",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw screenshot or recording",
+            "private contact fields",
+            "raw device identifier",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "ops/release/ux-game-feel-evidence-index.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+          ],
+          "fallbackDecision": "If fresh growth evidence is missing, keep Wave 1 GUI evidence in needs_review and do not mark growth flow accepted."
+        },
+        {
+          "id": "post_match_share_band",
+          "type": "visual_surface",
+          "status": "needs_review",
+          "evidenceIndexPath": "ops/release/w1-core-flow-gui-evidence-index.json",
+          "evidenceKeysToCollect": [
+            "fresh_cocos_720x1280_post_match_share_band",
+            "fresh_wdt_720x1280_post_match_share_band",
+            "owner_conclusion_post_match_share_band"
+          ],
+          "platforms": [
+            "Cocos Preview",
+            "WDT"
+          ],
+          "ownerConclusionKey": "owner_conclusion_post_match_share_band",
+          "itemAcceptanceChecks": [
+            "no overlap between poster, group, PK, leaderboard, ad, and subscribe entry slots",
+            "tap target remains reachable for every visible share-band action",
+            "production copy avoids share-for-reward, forced-share, debug, mock, and placeholder wording"
+          ],
+          "recordOnly": [
+            "evidence id",
+            "platform",
+            "viewport",
+            "surface name",
+            "visible entry summary",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw screenshot or recording",
+            "private contact fields",
+            "raw device identifier",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/w1-core-flow-gui-evidence-index.json",
+            "ops/release/w1-core-flow-review-intake-contract.json",
+            "ops/release/w1-core-flow-review-intake-result.json",
+            "ops/release/w4-02-platform-evidence-index.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+          ],
+          "fallbackDecision": "If fresh share-band evidence is missing, keep Wave 1 GUI evidence in needs_review and rely on remote switches for any unverified secondary entry."
+        }
+      ]
+    },
+    {
+      "requirementId": "ux_game_feel_review",
+      "reportPath": "ops/release/ux-game-feel-review-intake-report.json",
+      "resultPath": "ops/release/ux-game-feel-review-intake-result.json",
+      "contractPath": "ops/release/ux-game-feel-review-intake-contract.json",
+      "validateCommand": "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+      "acceptedReviewVersion": "ux-game-feel-manual-review-report-20260519",
+      "freshReviewNotBefore": "2026-05-22T00:00:00+08:00",
+      "requiredReviewFields": [
+        "version",
+        "reviewedAt",
+        "status",
+        "orientation",
+        "viewport"
+      ],
+      "reviewFreshness": {
+        "reviewedAtField": "reviewedAt",
+        "notBefore": "2026-05-22T00:00:00+08:00",
+        "enforcedByValidateCommand": true,
+        "staleResultStatus": "blocked_unsafe_review_record"
+      },
+      "requiredOrientation": "portrait",
+      "requiredViewport": "720x1280",
+      "reportRequiredChecks": [
+        "playerHomeVisible",
+        "promotionMomentVisible",
+        "attributeUpgradeFeedbackVisible",
+        "noOverlap",
+        "tapTargetsUsable",
+        "productionCopyOnly"
+      ],
+      "captureTaskCount": 2,
+      "requiredEvidenceKeyCount": 4,
+      "rawEvidenceCommittedRequired": false,
+      "resultMustBeGeneratedByValidateCommand": true,
+      "templateSkeletonBlocked": true,
+      "captureTasks": [
+        {
+          "id": "player_home_game_feel",
+          "type": "visual_surface",
+          "status": "needs_review",
+          "evidenceIndexPath": "ops/release/ux-game-feel-evidence-index.json",
+          "evidenceKeysToCollect": [
+            "fresh_cocos_720x1280_player_home_game_feel",
+            "fresh_wdt_720x1280_player_home_game_feel",
+            "ux_owner_signoff"
+          ],
+          "platforms": [
+            "Cocos Preview",
+            "WDT"
+          ],
+          "ownerConclusionKey": "ux_owner_signoff",
+          "itemAcceptanceChecks": [
+            "playerHomeVisible",
+            "promotionMomentVisible",
+            "attributeUpgradeFeedbackVisible",
+            "noOverlap",
+            "tapTargetsUsable",
+            "productionCopyOnly"
+          ],
+          "recordOnly": [
+            "evidence id",
+            "platform",
+            "viewport",
+            "surface name",
+            "review conclusion",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw screenshot or recording",
+            "private contact fields",
+            "raw device identifier",
+            "full console screenshot",
+            "local absolute evidence path"
+          ],
+          "outputRefs": [
+            "ops/release/ux-game-feel-evidence-index.json",
+            "docs/plans/mvp-test-plan.md",
+            "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+          ],
+          "fallbackDecision": "If fresh Player Home visual evidence is not captured, keep UX Game-Feel in needs_review and do not mark W1 Player Home GUI accepted."
+        },
+        {
+          "id": "client/settings/v2/packages/information.json",
+          "type": "client_settings_confirmation",
+          "status": "needs_review",
+          "evidenceIndexPath": "ops/release/ux-game-feel-evidence-index.json",
+          "evidenceKeysToCollect": [
+            "cocos_information_json_release_owner_confirmation"
+          ],
+          "platforms": [],
+          "ownerConclusionKey": "cocos_information_json_release_owner_confirmation",
+          "itemAcceptanceChecks": [],
+          "recordOnly": [
+            "evidence id",
+            "profile path",
+            "customSplash status",
+            "removeSplash status",
+            "form host",
+            "owner conclusion"
+          ],
+          "doNotRecord": [
+            "raw SID URL",
+            "raw screenshot or recording",
+            "private contact fields",
+            "credential values",
+            "local profile cache"
+          ],
+          "outputRefs": [
+            "ops/release/ux-game-feel-evidence-index.json",
+            "ops/release/w4-02-rc-checklist.json",
+            "client/settings/v2/packages/information.json"
+          ],
+          "fallbackDecision": "If release owner confirmation is missing, keep the Cocos information profile in needs_review and block production submission readiness.",
+          "cocosInformation": {
+            "path": "client/settings/v2/packages/information.json",
+            "profileVersion": "1.0.1",
+            "customSplash": {
+              "enable": true,
+              "complete": false,
+              "formHost": "creator-api.cocos.com",
+              "formSidRedacted": true
+            },
+            "removeSplash": {
+              "enable": true,
+              "complete": false,
+              "formHost": "creator-api.cocos.com",
+              "formSidRedacted": true
+            },
+            "releaseRisk": "needs_release_owner_confirmation",
+            "inspectionConclusion": "Both Cocos splash entitlement toggles are enabled but their hosted forms are incomplete; release owner must confirm whether this is acceptable for the review package before production submission."
+          }
+        }
+      ]
+    }
+  ]
+}

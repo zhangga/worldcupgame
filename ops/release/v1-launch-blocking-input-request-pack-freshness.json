@@ -1,0 +1,71 @@
+{
+  "version": "v1-launch-blocking-input-request-pack-freshness-20260523",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-23T18:45:00.000+08:00",
+  "status": "pass",
+  "policy": {
+    "redactedFreshnessOnly": true,
+    "rawEvidenceCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "stillNoGo": true
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-blocking-input-request-pack.json",
+    "ops/release/v1-launch-completion-audit.json",
+    "ops/release/w4-02-owner-handoff.json",
+    "ops/release/w4-02-review-snapshot.json"
+  ],
+  "sourceRefs": {
+    "requestPack": "ops/release/v1-launch-blocking-input-request-pack.json",
+    "completionAudit": "ops/release/v1-launch-completion-audit.json",
+    "ownerHandoff": "ops/release/w4-02-owner-handoff.json",
+    "reviewSnapshot": "ops/release/w4-02-review-snapshot.json"
+  },
+  "summary": {
+    "requestCount": 9,
+    "requestPackRequestIds": [
+      "cloudbase_live_smoke",
+      "data_source_live_sample",
+      "wave1_gui_evidence",
+      "ux_game_feel_review",
+      "required_platform_flows",
+      "telemetry_live",
+      "staging_load_test",
+      "ops_m17_mapping_review",
+      "release_decision_guard"
+    ],
+    "completionAuditBlockingRequirementIds": [
+      "cloudbase_live_smoke",
+      "data_source_live_sample",
+      "wave1_gui_evidence",
+      "ux_game_feel_review",
+      "required_platform_flows",
+      "telemetry_live",
+      "staging_load_test",
+      "ops_m17_mapping_review",
+      "release_decision_guard"
+    ],
+    "requestIdsMatchCompletionAudit": true,
+    "sourceCompletionAuditMatchesCurrent": true,
+    "ownerHandoffMatchesPack": true,
+    "reviewSnapshotMatchesPack": true,
+    "completionAuditCheckpointMatchesPack": true,
+    "releaseDecisionReviewWindowCurrentnessMatches": true,
+    "blockingInputCheckpointReviewWindowCurrentnessMatches": true,
+    "releaseOwnerDowngradeGuardMatches": true,
+    "releaseOwnerDowngradeStatus": "not_recorded",
+    "releaseOwnerDowngradeResultPresent": false,
+    "releaseOwnerDowngradeBlockingReasonCount": 1,
+    "releaseDecisionRecommendedNextReviewAt": "2026-05-24T18:00:00+08:00",
+    "noCredentialPrivateInputPolicyMatches": true,
+    "allEntryPointsUseSameSourcePath": true,
+    "allEntryPointsPreserveNoClosePolicy": true,
+    "blockingReasonCount": 0,
+    "stillNoGo": true
+  },
+  "blockingReasons": [],
+  "stillNoGo": true,
+  "doesNotCloseRequirements": true
+}

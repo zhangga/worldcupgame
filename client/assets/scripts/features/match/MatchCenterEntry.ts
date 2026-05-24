@@ -13,8 +13,6 @@ import type {
   PredictionLevel,
 } from "../../services/api/ApiTypes";
 import {
-  getPredictionLevelLabel,
-  getPredictionPickSummary,
   toMatchDetailViewModel,
   toMatchListItemViewModel,
   type MatchDetailViewModel,
@@ -41,6 +39,7 @@ import {
   GAME_UI_DIMENSIONS,
   GAME_UI_TYPOGRAPHY,
 } from "../../ui/GameUiTheme";
+import { CORE_UI_STATE_COPY } from "../../ui/GameUiState";
 import { playPressFeedback } from "../../ui/GameUiMotion";
 
 const { ccclass, property } = _decorator;
@@ -187,7 +186,7 @@ export class MatchCenterEntry extends Component {
     const match = this.state.matches[index];
 
     if (!match) {
-      this.setDetailError("比赛不存在或已下线");
+      this.setDetailError(CORE_UI_STATE_COPY.matchDetail.error);
       return;
     }
 
@@ -196,7 +195,7 @@ export class MatchCenterEntry extends Component {
 
   public async openMatch(matchId: string): Promise<void> {
     if (!this.api) {
-      this.setDetailError("启动中，请稍后再试");
+      this.setDetailError(CORE_UI_STATE_COPY.matchDetail.disabled);
       return;
     }
 
@@ -217,7 +216,7 @@ export class MatchCenterEntry extends Component {
         errorMessage:
           response.errorCode === "MATCH_NOT_FOUND"
             ? "比赛不存在或已下线"
-            : response.message || "读取比赛详情失败",
+            : response.message || CORE_UI_STATE_COPY.matchDetail.error,
       };
       this.render();
       return;
@@ -344,19 +343,19 @@ export class MatchCenterEntry extends Component {
     const detail = this.detailState.detail;
 
     if (!detail) {
-      this.setDetailError("请先选择比赛");
+      this.setDetailError(CORE_UI_STATE_COPY.matchDetail.empty);
       return;
     }
 
     const viewModel = toMatchDetailViewModel(detail);
 
     if (!viewModel.canSubmitPrediction) {
-      this.setDetailError("比赛已锁盘");
+      this.setDetailError(CORE_UI_STATE_COPY.matchDetail.disabled);
       return;
     }
 
     if (this.getSubmittedPrediction(viewModel, level)) {
-      this.setDetailError("该层预测已提交");
+      this.setDetailError(CORE_UI_STATE_COPY.predictionPanel.disabled);
       return;
     }
 
@@ -439,7 +438,7 @@ export class MatchCenterEntry extends Component {
       this.emptyLabel.node.active = !showingDetail;
       this.emptyLabel.string =
         !this.state.loading && this.state.matches.length === 0
-          ? "今天暂无可预测比赛"
+          ? CORE_UI_STATE_COPY.matchList.empty
           : "";
     }
 
@@ -468,7 +467,7 @@ export class MatchCenterEntry extends Component {
 
   private getMatchListText(): string {
     if (this.state.loading) {
-      return "赛程加载中";
+      return CORE_UI_STATE_COPY.matchList.loading;
     }
 
     if (!this.state.serverTime || this.state.matches.length === 0) {
@@ -486,7 +485,7 @@ export class MatchCenterEntry extends Component {
 
   private getDetailText(): string {
     if (this.detailState.loading) {
-      return "比赛详情加载中";
+      return CORE_UI_STATE_COPY.matchDetail.loading;
     }
 
     const detail = this.detailState.detail;
@@ -496,16 +495,10 @@ export class MatchCenterEntry extends Component {
     }
 
     const viewModel = toMatchDetailViewModel(detail);
-    const levelTexts = [
-      this.getLevelStateText("L1", viewModel.l1Prediction, viewModel.canSubmitPrediction),
-      this.getLevelStateText("L2", viewModel.l2Prediction, viewModel.canSubmitPrediction),
-      this.getLevelStateText("L3", viewModel.l3Prediction, viewModel.canSubmitPrediction),
-      this.getLevelStateText(
-        "SUPER",
-        viewModel.superPrediction,
-        viewModel.canSubmitPrediction,
-      ),
-    ];
+    const levelTexts = viewModel.predictionLevelStates.map(
+      (state) => state.summaryText,
+    );
+
     return [
       `${viewModel.title} · ${viewModel.statusLabel}`,
       `服务端 ${viewModel.serverTimeText} · 锁盘 ${viewModel.lockAtText}`,
@@ -515,28 +508,6 @@ export class MatchCenterEntry extends Component {
       levelTexts[2],
       levelTexts[3],
     ].join("\n");
-  }
-
-  private getLevelStateText(
-    level: PredictionLevel,
-    prediction: PredictionDto | undefined,
-    canSubmitPrediction: boolean,
-  ): string {
-    const levelLabel = getPredictionLevelLabel(level);
-
-    if (prediction) {
-      return `${levelLabel} 已提交：${getPredictionPickSummary(prediction)}`;
-    }
-
-    if (!canSubmitPrediction) {
-      return `${levelLabel} 已锁盘`;
-    }
-
-    if (level === "SUPER") {
-      return `${levelLabel} 可提交：高风险高奖励`;
-    }
-
-    return `${levelLabel} 可提交`;
   }
 
   private renderMatchButtons(showingDetail: boolean): void {
@@ -569,11 +540,11 @@ export class MatchCenterEntry extends Component {
     const viewModel = detail ? toMatchDetailViewModel(detail) : undefined;
 
     this.detailButtons.forEach((button) => {
+      const levelState = viewModel?.predictionLevelStates.find(
+        (state) => state.level === button.level,
+      );
       const canSubmitLevel =
-        Boolean(viewModel?.canSubmitPrediction) &&
-        Boolean(button.level) &&
-        !this.getSubmittedPrediction(viewModel, button.level) &&
-        !this.detailState.submitting;
+        Boolean(levelState?.buttonVisible) && !this.detailState.submitting;
 
       button.node.active =
         showingDetail && Boolean(button.alwaysVisible || canSubmitLevel);
@@ -584,7 +555,7 @@ export class MatchCenterEntry extends Component {
     if (this.matchListBadgeLabel) {
       this.matchListBadgeLabel.node.parent!.active = !showingDetail;
       this.matchListBadgeLabel.string = this.state.loading
-        ? "赛程加载中"
+        ? CORE_UI_STATE_COPY.matchList.loading
         : `${this.state.matches.length} 场可预测`;
     }
 

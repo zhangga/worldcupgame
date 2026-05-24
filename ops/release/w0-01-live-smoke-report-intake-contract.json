@@ -1,0 +1,163 @@
+{
+  "version": "w0-01-live-smoke-report-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W0-01",
+  "status": "awaiting_real_live_report",
+  "acceptedReportVersion": "w0-01-cloudbase-live-smoke-report-20260518",
+  "expectedReportPaths": [
+    "ops/release/w0-01-cloudbase-live-smoke-report.dev.json",
+    "ops/release/w0-01-cloudbase-live-smoke-report.staging.json"
+  ],
+  "requiredCommandIds": [
+    "W0-01:index-manifest",
+    "W0-01:m05-live-smoke",
+    "W0-01:m06-live-idempotency"
+  ],
+  "requiredLiveCommandIds": [
+    "W0-01:m05-live-smoke",
+    "W0-01:m06-live-idempotency"
+  ],
+  "flowMappings": [
+    {
+      "flowId": "index_manifest_deployment",
+      "name": "CloudBase index manifest deployment",
+      "owner": "C",
+      "currentStatus": "needs_review",
+      "requiredCommandIds": [
+        "W0-01:index-manifest"
+      ],
+      "requiredEvidence": [
+        "m05-indexes.json accepted by operator",
+        "dev indexes created or verified",
+        "staging indexes created or verified",
+        "unique index conflicts reviewed before live smoke"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "cloudbase/database/m05-indexes.json"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "request-id summary",
+        "environment alias",
+        "owner conclusion",
+        "smoke data cleanup summary"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "credential values",
+        "database export",
+        "personal identifiers",
+        "full console screenshot"
+      ]
+    },
+    {
+      "flowId": "cloudbase_core_smoke",
+      "name": "Core prediction, settlement, claim, and upgrade live smoke",
+      "owner": "C",
+      "currentStatus": "blocked",
+      "requiredCommandIds": [
+        "W0-01:m05-live-smoke"
+      ],
+      "requiredEvidence": [
+        "M05_STORE_MODE=cloudbase live command exit 0",
+        "prediction.submit request-id summary",
+        "admin.setMatchResult request-id summary",
+        "settlement.settleMatch request-id summary",
+        "settlement.claim request-id summary",
+        "player.upgrade request-id summary",
+        "sanitized W0-01 live smoke report id",
+        "smoke data cleanup summary"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "ops/release/w0-01-cloudbase-live-smoke-report.dev.json",
+        "ops/release/w0-01-cloudbase-live-smoke-report.staging.json"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "request-id summary",
+        "environment alias",
+        "owner conclusion",
+        "smoke data cleanup summary"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "credential values",
+        "database export",
+        "personal identifiers",
+        "full console screenshot"
+      ]
+    },
+    {
+      "flowId": "idempotency_transactions",
+      "name": "Live idempotency and transaction behavior",
+      "owner": "C",
+      "currentStatus": "blocked",
+      "requiredCommandIds": [
+        "W0-01:m06-live-idempotency"
+      ],
+      "requiredEvidence": [
+        "M06_LIVE_CLOUDBASE=1 live command exit 0",
+        "duplicate prediction submit does not double write",
+        "duplicate settlement trigger does not double reward",
+        "duplicate claim does not double grant",
+        "concurrent upgrade does not overspend training points",
+        "sanitized W0-01 live smoke report id"
+      ],
+      "outputRefs": [
+        "ops/release/w0-01-cloudbase-live-evidence-index.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "docs/architecture/settlement.md",
+        "ops/release/w3-04-staging-load-evidence-index.json"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "request-id summary",
+        "environment alias",
+        "owner conclusion",
+        "smoke data cleanup summary"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "credential values",
+        "database export",
+        "personal identifiers",
+        "full console screenshot"
+      ]
+    }
+  ],
+  "validationRules": [
+    "report.version must match acceptedReportVersion",
+    "redactedEnv.TCB_ENV must be present and missingEnv must be empty",
+    "verification.liveSmokeComplete must be true",
+    "required live command ids must be present and exit 0",
+    "failedCommandIds and failedCommands must be empty",
+    "report must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "report text must not contain unresolved template placeholders such as <redacted ...> values",
+    "report text must not contain raw credentials, user identifiers, private evidence paths, or banned compliance terms"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w0-01-cloudbase-live-evidence-index.json",
+    "suiteRunnerPath": "tools/seed/w0-01-cloudbase-live-smoke-suite.mjs",
+    "rawEvidenceCommitted": false,
+    "redactedReportOnly": true
+  },
+  "ownerReviewChecklist": [
+    "evidence id",
+    "request-id summary",
+    "environment alias",
+    "owner conclusion",
+    "smoke data cleanup summary"
+  ],
+  "generatedFrom": [
+    "ops/release/w0-01-cloudbase-live-evidence-index.json",
+    "tools/seed/w0-01-cloudbase-live-smoke-suite.mjs"
+  ]
+}

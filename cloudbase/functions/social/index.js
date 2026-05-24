@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const {
   fail,
   getAction,
@@ -71,7 +72,9 @@ async function resolveGroupContext(event, context) {
     );
   }
 
-  const decryptedGroupId = readDecryptedGroupId(payload);
+  const decryptedGroupId =
+    (await decryptWechatGroupId(payload, context, openid)) ||
+    readDecryptedGroupId(payload);
 
   if (decryptedGroupId) {
     return ok(
@@ -247,6 +250,91 @@ function readDecryptedGroupId(payload) {
   }
 
   return text;
+}
+
+async function decryptWechatGroupId(payload, context, openid) {
+  const encryptedData = readBase64Text(payload.encryptedData);
+  const iv = readBase64Text(payload.iv);
+  const sessionKey = await resolveWechatSessionKey(context, openid);
+
+  if (!encryptedData || !iv || !sessionKey) {
+    return "";
+  }
+
+  try {
+    const decipher = crypto.createDecipheriv(
+      "aes-128-cbc",
+      Buffer.from(sessionKey, "base64"),
+      Buffer.from(iv, "base64"),
+    );
+    const decryptedText = Buffer.concat([
+      decipher.update(Buffer.from(encryptedData, "base64")),
+      decipher.final(),
+    ]).toString("utf8");
+    const decrypted = JSON.parse(decryptedText);
+    const openGId = decrypted?.openGId || decrypted?.openGid;
+    const text = typeof openGId === "string" ? openGId.trim() : "";
+
+    return text.length >= 3 ? text : "";
+  } catch {
+    return "";
+  }
+}
+
+async function resolveWechatSessionKey(context, openid) {
+  const byOpenid = context?.__wechatSessionKeysByOpenid;
+
+  if (
+    openid &&
+    byOpenid &&
+    typeof byOpenid === "object" &&
+    typeof byOpenid[openid] === "string"
+  ) {
+    return byOpenid[openid].trim();
+  }
+
+  if (typeof context?.__wechatSessionKey === "string") {
+    return context.__wechatSessionKey.trim();
+  }
+
+  const storedSessionKey = await findStoredWechatSessionKey(context, openid);
+
+  if (storedSessionKey) {
+    return storedSessionKey;
+  }
+
+  if (typeof process.env.WECHAT_SESSION_KEY === "string") {
+    return process.env.WECHAT_SESSION_KEY.trim();
+  }
+
+  return "";
+}
+
+async function findStoredWechatSessionKey(context, openid) {
+  if (!openid || !context?.__cloudbaseDb) {
+    return "";
+  }
+
+  try {
+    const response = await context.__cloudbaseDb
+      .collection("wechatSessions")
+      .where({
+        openid,
+      })
+      .limit(1)
+      .get();
+    const sessionKey = response?.data?.[0]?.sessionKey;
+
+    return typeof sessionKey === "string" ? sessionKey.trim() : "";
+  } catch {
+    return "";
+  }
+}
+
+function readBase64Text(value) {
+  const text = typeof value === "string" ? value.trim() : "";
+
+  return /^[A-Za-z0-9+/=]+$/.test(text) ? text : "";
 }
 
 function makeWechatGroupKey(decryptedGroupId) {

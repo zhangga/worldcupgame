@@ -9,6 +9,8 @@ import type {
   ClientFeatureFlagsDto,
   ConfigGetClientRequest,
   ConfigGetClientResponse,
+  LeaderboardGetDailyRequest,
+  LeaderboardGetDailyResponse,
   MatchGetDetailRequest,
   MatchGetDetailResponse,
   MatchGetTodayRequest,
@@ -19,6 +21,14 @@ import type {
   PlayerGetMineResponse,
   PlayerUpgradeRequest,
   PlayerUpgradeResponse,
+  PkListOpponentCandidatesRequest,
+  PkListOpponentCandidatesResponse,
+  PkSimulateRequest,
+  PkSimulateResponse,
+  PosterRenderConfigRequest,
+  PosterRenderConfigResponse,
+  PosterSaveMetaRequest,
+  PosterSaveMetaResponse,
   PredictionListMineRequest,
   PredictionListMineResponse,
   PredictionSubmitRequest,
@@ -28,6 +38,14 @@ import type {
   SettlementListMineRequest,
   SettlementListMineResponse,
   SharedErrorCode,
+  SocialGetGroupRankRequest,
+  SocialGetGroupRankResponse,
+  SocialResolveGroupContextRequest,
+  SocialResolveGroupContextResponse,
+  SubscribeGetSettlementReminderConfigRequest,
+  SubscribeGetSettlementReminderConfigResponse,
+  SubscribeRecordSettlementReminderPreferenceRequest,
+  SubscribeRecordSettlementReminderPreferenceResponse,
 } from "./ApiTypes";
 
 export interface ApiClient {
@@ -77,6 +95,43 @@ export interface ApiClient {
       request: SettlementClaimRequest,
     ): Promise<ApiResponse<SettlementClaimResponse>>;
   };
+  subscribe: {
+    getSettlementReminderConfig(
+      request: SubscribeGetSettlementReminderConfigRequest,
+    ): Promise<ApiResponse<SubscribeGetSettlementReminderConfigResponse>>;
+    recordSettlementReminderPreference(
+      request: SubscribeRecordSettlementReminderPreferenceRequest,
+    ): Promise<ApiResponse<SubscribeRecordSettlementReminderPreferenceResponse>>;
+  };
+  poster: {
+    renderConfig(
+      request: PosterRenderConfigRequest,
+    ): Promise<ApiResponse<PosterRenderConfigResponse>>;
+    savePosterMeta(
+      request: PosterSaveMetaRequest,
+    ): Promise<ApiResponse<PosterSaveMetaResponse>>;
+  };
+  social: {
+    resolveGroupContext(
+      request: SocialResolveGroupContextRequest,
+    ): Promise<ApiResponse<SocialResolveGroupContextResponse>>;
+    getGroupRank(
+      request: SocialGetGroupRankRequest,
+    ): Promise<ApiResponse<SocialGetGroupRankResponse>>;
+  };
+  leaderboard: {
+    getDaily(
+      request: LeaderboardGetDailyRequest,
+    ): Promise<ApiResponse<LeaderboardGetDailyResponse>>;
+  };
+  pk: {
+    listOpponentCandidates(
+      request: PkListOpponentCandidatesRequest,
+    ): Promise<ApiResponse<PkListOpponentCandidatesResponse>>;
+    simulate(
+      request: PkSimulateRequest,
+    ): Promise<ApiResponse<PkSimulateResponse>>;
+  };
 }
 
 export const CLIENT_FEATURE_FLAG_KEYS: readonly ClientFeatureFlagKey[] = [
@@ -85,7 +140,9 @@ export const CLIENT_FEATURE_FLAG_KEYS: readonly ClientFeatureFlagKey[] = [
   "ad",
   "poster",
   "groupShare",
+  "pk",
   "leaderboard",
+  "subscribe",
 ];
 
 export const CLIENT_FEATURE_ENTRY_NODE_NAMES: Record<
@@ -120,9 +177,21 @@ export const CLIENT_FEATURE_ENTRY_NODE_NAMES: Record<
     "GroupShareButton",
     "GroupPredictionButton",
   ],
+  pk: [
+    "FriendPkRoot",
+    "FriendPkMvpRoot",
+    "FriendPkButton",
+    "FriendPkRefreshButton",
+  ],
   leaderboard: [
     "LeaderboardRoot",
+    "LeaderboardMvpRoot",
     "LeaderboardButton",
+    "LeaderboardPredictionButton",
+  ],
+  subscribe: [
+    "SubscribeReminderRoot",
+    "SettlementReminderButton",
   ],
 };
 
@@ -142,7 +211,13 @@ export const SAFE_CLIENT_FEATURE_FLAGS: ClientFeatureFlagsDto = {
   groupShare: {
     enabled: false,
   },
+  pk: {
+    enabled: false,
+  },
   leaderboard: {
+    enabled: false,
+  },
+  subscribe: {
     enabled: false,
   },
 };
@@ -164,6 +239,7 @@ export function normalizeClientFeatureConfig(
     environment,
     version,
     featureFlags: normalizeClientFeatureFlags(input?.featureFlags),
+    subscribe: normalizeClientSubscribeConfig(input?.subscribe),
     maintenance: {
       enabled: input?.maintenance?.enabled === true,
       ...(input?.maintenance?.message
@@ -171,6 +247,30 @@ export function normalizeClientFeatureConfig(
         : {}),
     },
     fetchedAt,
+  };
+}
+
+export function normalizeClientSubscribeConfig(
+  input?: Partial<ConfigGetClientResponse["subscribe"]> | null,
+): ConfigGetClientResponse["subscribe"] {
+  const reminder = input?.settlementReminder;
+  const templateId =
+    typeof reminder?.templateId === "string" && reminder.templateId.trim()
+      ? reminder.templateId.trim()
+      : undefined;
+  const rawStatus = reminder?.templateStatus;
+  const templateStatus =
+    templateId && rawStatus === "ready"
+      ? "ready"
+      : rawStatus === "pending_review"
+        ? "pending_review"
+        : "missing";
+
+  return {
+    settlementReminder: {
+      templateStatus,
+      ...(templateId && templateStatus === "ready" ? { templateId } : {}),
+    },
   };
 }
 
@@ -233,17 +333,37 @@ export function getClosedFeatureEntryNodeNames(
   config: ConfigGetClientResponse | undefined | null,
 ): string[] {
   const normalized = normalizeClientFeatureConfig(config);
-  const nodeNames: string[] = [];
+  const nodeNames = new Set<string>();
 
   CLIENT_FEATURE_FLAG_KEYS.forEach((key) => {
     if (normalized.featureFlags[key].enabled) {
       return;
     }
 
-    nodeNames.push(...CLIENT_FEATURE_ENTRY_NODE_NAMES[key]);
+    CLIENT_FEATURE_ENTRY_NODE_NAMES[key].forEach((name) => {
+      nodeNames.add(name);
+    });
   });
 
-  return nodeNames;
+  if (!isSettlementReminderTemplateReady(normalized)) {
+    CLIENT_FEATURE_ENTRY_NODE_NAMES.subscribe.forEach((name) => {
+      nodeNames.add(name);
+    });
+  }
+
+  return [...nodeNames];
+}
+
+function isSettlementReminderTemplateReady(
+  config: ConfigGetClientResponse,
+): boolean {
+  const reminder = config.subscribe.settlementReminder;
+
+  return (
+    config.featureFlags.subscribe.enabled === true &&
+    reminder.templateStatus === "ready" &&
+    Boolean(reminder.templateId)
+  );
 }
 
 let requestCounter = 0;

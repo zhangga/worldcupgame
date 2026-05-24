@@ -37,7 +37,7 @@
 | 赛程页布局 | 标题/状态在上，赛程列表在中，比赛按钮纵向排列，球员主页入口在底部 | `UX01-COCOS-002`、`UX01-WECHAT-002`，Pass |
 | 比赛详情布局 | 比赛信息在上，L1/L2/L3/SUPER 分组按钮在中下，返回赛程在底部 | `UX01-COCOS-003`、`UX01-WECHAT-003`，Pass |
 | 球员主页布局 | 资料/资源/装备、领奖、升级、社交/广告按竖向分区排列 | `UX01-COCOS-004`、`UX01-WECHAT-004`，Pass |
-| 功能开关 | review 默认隐藏广告、群分享、榜单、支付/通行证；poster 保持可见；gray/production 开关打开时群分享和广告入口可见 | `UX01-COCOS-005` 为修复前截图；`M15:gui-entrypoints` 已覆盖 review/gray/production 动态 fallback 显隐，Pass |
+| 功能开关 | review 默认隐藏广告、群分享、PK、榜单、支付/通行证；poster 保持可见；gray/production 开关打开时群分享、PK 和广告入口可见 | `UX01-COCOS-005` 为修复前截图；`M15:gui-entrypoints` 已覆盖 review/gray/production 动态 fallback 显隐，Pass |
 
 UX01C 已在微信开发者工具 portrait 模拟器完成纯人工手点主流程并补录屏。`M15-P1-003` 状态更新为 Fixed / Manual Verified；无需升级 P0，不再停止 M16。
 
@@ -93,7 +93,7 @@ UX01C 已在微信开发者工具 portrait 模拟器完成纯人工手点主流�
 | --- | --- | --- | --- | --- | --- | --- |
 | M15-P0-001 | P0 | WeChat DevTools | 首轮 CLI 初始化失败且缺少可确认导入的小游戏运行态 | 微信开发者工具主流程 GUI QA 无法开始 | `M15-WECHAT-001` 至 `M15-WECHAT-011` | Fixed：服务端口开启后 `cli islogin` 通过，构建产物已在工具中以小游戏模式加载 |
 | M15-P1-001 | P1 | Cocos Preview navigation | 新手创建后落到赛程页，首轮 GUI 没有通往球员主页的可见入口；领奖、升级只能通过调试 route 激活验证 | 主流程无法从“预测”自然走到“结算/领奖/升级” | `M15-COCOS-013`、`M15-COCOS-014`、`M15-COCOS-015`、`M15-COCOS-016` | Fixed Code-side：已补 `OpenPlayerHomeButton` 和 `OpenMatchCenterButton`，由 `M15:gui-entrypoints` 与完整 MVP 回归验证 |
-| M15-P1-002 | P1 | Social/monetization GUI | `Main.scene` 只包含 `MatchCenterRoot`、`PlayerHomeRoot`，首轮未包含 `PosterRoot`、`GroupPredictionRoot`、`AdRewardRoot` 等入口节点 | 海报、群分享、广告双倍的开关显隐与 GUI 主流程无法验收 | `M15-COCOS-021` | Fixed Code-side：`AppBootstrap` 已创建海报、群分享、广告双倍 fallback 入口；UX01C 曾另开 `UX01-P1-001` 跟踪 review runtime 动态节点显隐，本次已代码侧关闭 |
+| M15-P1-002 | P1 | Social/monetization GUI | `Main.scene` 只包含 `MatchCenterRoot`、`PlayerHomeRoot`，首轮未包含 `PosterRoot`、`GroupPredictionRoot`、`AdRewardRoot` 等入口节点 | 海报、群分享、广告双倍的开关显隐与 GUI 主流程无法验收 | `M15-COCOS-021` | Fixed Code-side：`AppBootstrap` 已创建海报、群分享、PK、榜单、广告双倍 fallback 入口；UX01C 曾另开 `UX01-P1-001` 跟踪 review runtime 动态节点显隐，本次已代码侧关闭 |
 | M15-P1-003 | P1 | WeChat GUI QA harness | 微信模拟器外部自动化点击未推进 Cocos canvas；UX01C 已在 portrait 模拟器完成纯 GUI 手点复跑，真实点击可推进 canvas | 原阻塞微信端 Full QA 的真实点击路径结论 | `UX01-WECHAT-001` 至 `UX01-WECHAT-004` | Fixed / Manual Verified：覆盖创建球员、L1/L2/L3、结算/领奖、升级、海报、群分享、广告入口；不升级 P0，不停止 M16 |
 | UX01-P1-001 | P1 | Feature flags runtime | Cocos Preview review 环境已加载 `mock-m13-review`，但动态 fallback 的 `GroupPredictionRoot`、`AdRewardRoot` 仍可见 | review 包入口显隐存在运行态回归风险；不影响 WDT canvas 手点结论 | `UX01-COCOS-005` | Fixed Code-side / Automated Verified：根因是动态 fallback 节点挂在 `PlayerHomeRoot` sibling 后，feature gate 只从 `AppBootstrap` 节点向下查找；已改为从场景根节点扫描并覆盖所有同名入口节点，`M15:gui-entrypoints` 验证 review 隐藏群分享/广告、gray/production 可见、review poster 可见 |
 | M15-P2-003 | P2 | WeChat DevTools runtime | 控制台出现 `webapi_getwxaasyncsecinfo:fail` SDK 内部错误 | 当前不阻塞场景加载和事件层主流程，但会污染错误计数 | `M15-WECHAT-011`、`M15-WECHAT-018`、`M15-WECHAT-019` | 保留观察；若真机调试仍出现，再按微信基础库兼容问题追踪 |
@@ -105,7 +105,10 @@ UX01C 已在微信开发者工具 portrait 模拟器完成纯人工手点主流�
 | 检查 | 命令/动作 | 结果 |
 | --- | --- | --- |
 | M15 GUI 入口回归 | `npm exec --yes --package=tsx -- tsx tools/client-tests/features/app/M15GuiEntrypoints.test.mjs` | Pass |
-| UX01-P1-001 feature gate 回归 | `npm exec --yes --package=tsx -- tsx tools/client-tests/features/app/M15GuiEntrypoints.test.mjs` | Pass：覆盖 review 下 `GroupPredictionRoot`/`AdRewardRoot` 隐藏、poster 保持可见，gray/production 打开时群分享和广告入口可见 |
+| UX01-P1-001 feature gate 回归 | `npm exec --yes --package=tsx -- tsx tools/client-tests/features/app/M15GuiEntrypoints.test.mjs` | Pass：覆盖 review 下 `GroupPredictionRoot`/`FriendPkRoot`/`LeaderboardRoot`/`AdRewardRoot` 隐藏、poster 保持可见，gray/production 打开时群分享、PK、榜单和广告入口可见 |
+| W1-01 runtime fallback 文案门禁 | `npm exec --yes --package=tsx -- tsx tools/client-tests/features/app/W1RuntimeFallbackCopy.test.mjs` | Pass：覆盖赛后分享区与海报兜底分支不暴露 `mock` / `占位` 玩家可见文案 |
+| W1-01 Player Home 外观/装备文案 | `npm exec --yes --package=tsx -- tsx tools/client-tests/features/player/PlayerInventoryViewModel.test.mjs` | Pass：覆盖装备展示不暴露 `placeholder_equipment_icon` 和测试阶段文案 |
+| W2-GUI 赛后分享区布局门禁 | `npm exec --yes --package=tsx -- tsx tools/client-tests/features/app/PostMatchShareBandLayout.test.mjs` | Pass：覆盖 poster、群榜、PK、每日榜和广告入口在 720x1280 fallback 布局内不越界、不重叠 |
 | client typecheck | `npm exec --yes --package=typescript@5.4.5 -- tsc -p client/tsconfig.json --noEmit` | Pass |
 | Cocos asset 边界 | `npm exec --yes --package=tsx -- tsx tools/client-tests/cocos-assets-boundary.test.mjs` | Pass |
 | MVP 完整回归 | `node tools/test/mvp-regression.mjs` | Pass：26/26 |

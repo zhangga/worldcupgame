@@ -1,0 +1,135 @@
+{
+  "version": "m17-dryrun-readiness-guard-20260519",
+  "project": "夏日足球杯",
+  "taskId": "OPS-02",
+  "sourceTaskIds": [
+    "OPS-01",
+    "M17-DryRun",
+    "M17"
+  ],
+  "reviewedAt": "2026-05-19T12:00:00.000Z",
+  "status": "blocked_awaiting_ops01_review",
+  "canInviteDryRun": false,
+  "canExpand100Plus": false,
+  "policy": {
+    "redactedGuardOnly": true,
+    "rawContactCommitted": false,
+    "rawEvidenceCommitted": false,
+    "rawFeishuUrlCommitted": false,
+    "noFullGrayFromMappingIntake": true,
+    "sourceOfTruth": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json"
+  },
+  "mappingReview": {
+    "resultPath": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+    "resultPresent": false,
+    "status": "missing",
+    "resultVersion": "missing",
+    "acceptedResultVersion": "m17-mapping-review-intake-result-20260519",
+    "reviewVersion": "missing",
+    "canCloseMappingBlocker": false,
+    "requiredAnonymousCount": 20,
+    "mappedRows": 0,
+    "missingAnonymousIds": [],
+    "duplicateAnonymousIds": [],
+    "acceptedReviewVersion": "m17-mapping-review-report-20260519",
+    "resultValidationReasons": [
+      "OPS-01 mapping review intake result is missing"
+    ]
+  },
+  "dryRunMetrics": {
+    "invited": 0,
+    "entered": 0,
+    "firstPrediction": 0,
+    "settlementClaimUpgradeClosedLoop": 0,
+    "shareActions": 0,
+    "pkActions": 0,
+    "adActions": 0,
+    "unresolvedProductP0": 0,
+    "executionBlockerP0": 1
+  },
+  "dryRunRequirements": {
+    "enteredMin": 10,
+    "enteredMax": 20,
+    "firstPredictionMin": 8,
+    "settlementClaimUpgradeClosedLoopMin": 5,
+    "entryOperationsRequired": [
+      "shareActions",
+      "pkActions",
+      "adActions"
+    ],
+    "unresolvedProductP0": 0,
+    "executionBlockerP0": 0
+  },
+  "fullGrayMetrics": {
+    "entered": 0,
+    "firstPrediction": 0,
+    "settlementClaimUpgradeClosedLoop": 0,
+    "shareActions": 0,
+    "pkActions": 0,
+    "adActions": 0
+  },
+  "fullGrayThresholds": {
+    "entered": 100,
+    "firstPrediction": 50,
+    "settlementClaimUpgradeClosedLoop": 30,
+    "shareActions": 20,
+    "pkActions": 20,
+    "adActions": 20
+  },
+  "openBlockerIds": [
+    "m17_mapping_review_result",
+    "m17_dryrun_not_executed",
+    "m17_100_plus_metrics_not_met"
+  ],
+  "openBlockers": [
+    {
+      "id": "m17_mapping_review_result",
+      "status": "blocked",
+      "owner": "A",
+      "action": "run_ops01_mapping_review_intake_before_invites",
+      "sourceRefs": [
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+        "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json"
+      ]
+    },
+    {
+      "id": "m17_dryrun_not_executed",
+      "status": "blocked",
+      "owner": "A",
+      "action": "invite_10_20_users_after_mapping_review_and_record_anonymous_metrics",
+      "sourceRefs": [
+        "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+        "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md"
+      ]
+    },
+    {
+      "id": "m17_100_plus_metrics_not_met",
+      "status": "blocked",
+      "owner": "A",
+      "action": "keep_100_plus_gray_expansion_blocked_until_m17_thresholds_are_met",
+      "sourceRefs": [
+        "ops/playtest/m17-gray-rollout/m17-gray-rollout-report.md",
+        "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md"
+      ]
+    }
+  ],
+  "blockingReasons": [
+    "OPS-01 mapping review intake result is missing; do not invite Dry Run users",
+    "10-20 person Dry Run has not produced entry, first-prediction, closed-loop, and entry-operation evidence",
+    "100+ gray expansion metrics are still below M17 thresholds"
+  ],
+  "decisions": {
+    "dryRunInvite": "no_go_to_dryrun_invite",
+    "fullGray": "no_go_to_100_plus"
+  },
+  "nextCommands": [
+    "node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json"
+  ],
+  "generatedFrom": [
+    "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+    "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json",
+    "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+    "ops/playtest/m17-gray-rollout/m17-gray-rollout-report.md",
+    "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md"
+  ]
+}

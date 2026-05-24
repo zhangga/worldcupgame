@@ -5,8 +5,10 @@ import {
 import type { ApiResponse } from "../api/ApiTypes";
 
 export const TELEMETRY_EVENT_NAMES = [
+  "app_started",
   "onboarding_start",
   "player_created",
+  "schedule_viewed",
   "match_viewed",
   "prediction_submitted",
   "prediction_error",
@@ -14,6 +16,12 @@ export const TELEMETRY_EVENT_NAMES = [
   "settlement_triggered",
   "reward_claimed",
   "attribute_upgraded",
+  "poster_generated",
+  "group_share_opened",
+  "pk_report_viewed",
+  "leaderboard_viewed",
+  "rewarded_video_completed",
+  "critical_error",
 ] as const;
 
 export type TelemetryEventName = (typeof TELEMETRY_EVENT_NAMES)[number];
@@ -32,6 +40,13 @@ export type TelemetryPayloadValue =
 export type TelemetryPayload = Record<string, TelemetryPayloadValue>;
 
 export type TelemetryEventPayloadMap = {
+  app_started: TelemetryPayload & {
+    userId?: string;
+    route?: string;
+    clientVersion?: string;
+    environment?: string;
+    channel?: string;
+  };
   onboarding_start: TelemetryPayload & {
     userId?: string;
     route?: string;
@@ -43,6 +58,13 @@ export type TelemetryEventPayloadMap = {
     playerId?: string;
     templateId?: string;
     nickname?: string;
+  };
+  schedule_viewed: TelemetryPayload & {
+    userId?: string;
+    playerId?: string;
+    matchCount?: number;
+    dateKey?: string;
+    source?: string;
   };
   match_viewed: TelemetryPayload & {
     userId?: string;
@@ -110,6 +132,54 @@ export type TelemetryEventPayloadMap = {
     promoted?: boolean;
     requestId?: string;
   };
+  poster_generated: TelemetryPayload & {
+    userId?: string;
+    playerId?: string;
+    templateId?: string;
+    posterId?: string;
+    status?: string;
+    requestId?: string;
+  };
+  group_share_opened: TelemetryPayload & {
+    userId?: string;
+    playerId?: string;
+    matchId?: string;
+    sourceGroupKey?: string;
+    source?: string;
+    requestId?: string;
+  };
+  pk_report_viewed: TelemetryPayload & {
+    userId?: string;
+    playerId?: string;
+    opponentPlayerId?: string;
+    opponentSource?: string;
+    result?: string;
+    requestId?: string;
+  };
+  leaderboard_viewed: TelemetryPayload & {
+    userId?: string;
+    playerId?: string;
+    scope?: string;
+    scoreType?: string;
+    dateKey?: string;
+    requestId?: string;
+  };
+  rewarded_video_completed: TelemetryPayload & {
+    userId?: string;
+    rewardId?: string;
+    adScene?: string;
+    watchStatus?: string;
+    requestId?: string;
+  };
+  critical_error: TelemetryPayload & {
+    userId?: string;
+    playerId?: string;
+    surface?: string;
+    errorCode?: string;
+    severity?: string;
+    recoverable?: boolean;
+    requestId?: string;
+  };
 };
 
 export interface TelemetryRecordedEvent {
@@ -137,8 +207,10 @@ export interface MockTelemetryTransportOptions {
 }
 
 const ALLOWED_PAYLOAD_FIELDS: Record<TelemetryEventName, readonly string[]> = {
+  app_started: ["userId", "route", "clientVersion", "environment", "channel"],
   onboarding_start: ["userId", "route", "source", "sessionId"],
   player_created: ["userId", "playerId", "templateId", "nickname"],
+  schedule_viewed: ["userId", "playerId", "matchCount", "dateKey", "source"],
   match_viewed: [
     "userId",
     "playerId",
@@ -203,6 +275,54 @@ const ALLOWED_PAYLOAD_FIELDS: Record<TelemetryEventName, readonly string[]> = {
     "oldRank",
     "newRank",
     "promoted",
+    "requestId",
+  ],
+  poster_generated: [
+    "userId",
+    "playerId",
+    "templateId",
+    "posterId",
+    "status",
+    "requestId",
+  ],
+  group_share_opened: [
+    "userId",
+    "playerId",
+    "matchId",
+    "sourceGroupKey",
+    "source",
+    "requestId",
+  ],
+  pk_report_viewed: [
+    "userId",
+    "playerId",
+    "opponentPlayerId",
+    "opponentSource",
+    "result",
+    "requestId",
+  ],
+  leaderboard_viewed: [
+    "userId",
+    "playerId",
+    "scope",
+    "scoreType",
+    "dateKey",
+    "requestId",
+  ],
+  rewarded_video_completed: [
+    "userId",
+    "rewardId",
+    "adScene",
+    "watchStatus",
+    "requestId",
+  ],
+  critical_error: [
+    "userId",
+    "playerId",
+    "surface",
+    "errorCode",
+    "severity",
+    "recoverable",
     "requestId",
   ],
 };

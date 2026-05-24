@@ -7,7 +7,7 @@ export interface SettlementResourceAllocationViewModel {
   trainingPoints: number;
   hasTrainingPoints: boolean;
   allocationEntryLabel: string;
-  placeholderAssetId: string;
+  iconAssetId: string;
 }
 
 export function toSettlementResourceAllocationViewModel(
@@ -25,7 +25,7 @@ export function toSettlementResourceAllocationViewModel(
       trainingPoints > 0
         ? `可分配训练点 ${trainingPoints}`
         : "暂无可分配训练点",
-    placeholderAssetId: "placeholder_training_point_badge",
+    iconAssetId: "resource_training_point_badge_v1",
   };
 }
 

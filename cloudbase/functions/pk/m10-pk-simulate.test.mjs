@@ -151,7 +151,11 @@ assert.deepEqual(
   },
 );
 assert.equal(posterData.hitResultText.length > 0, true);
-assert.equal(posterData.miniProgramCodePlaceholder, "小程序码占位");
+assert.equal(posterData.miniProgramCodePlaceholder, "扫码回到夏日足球杯");
+assert.doesNotMatch(
+  Object.values(posterData).join("\n"),
+  /占位|placeholder/i,
+);
 
 const missing = await pkFunction.main(
   {

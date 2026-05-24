@@ -1,0 +1,354 @@
+{
+  "version": "w2-03-pk-gui-evidence-index-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "updatedAt": "2026-05-19T00:00:00.000Z",
+  "status": "needs_review",
+  "localGates": [
+    "W2-03:pk-gui-evidence",
+    "W2-03:pk-gui-review-intake"
+  ],
+  "policy": {
+    "rawEvidenceCommitted": false,
+    "redactedIndexOnly": true,
+    "rawEvidenceStorage": "external private evidence directory; repository keeps only redacted index, evidence ids, viewport notes, and owner conclusions",
+    "remoteSwitch": "pk.enabled",
+    "reviewProfileEnabled": false,
+    "grayProductionDefaultEnabled": true,
+    "redactionRules": [
+      "do not store raw screenshot or recording files in repository",
+      "do not store private contact fields",
+      "do not store local absolute evidence paths",
+      "do not store raw platform payloads",
+      "use evidence ids, platform labels, viewport notes, and review conclusions in this index"
+    ],
+    "visualBaseline": {
+      "orientation": "portrait",
+      "designResolution": "720x1280",
+      "safeContentWidth": 640
+    }
+  },
+  "surfaces": [
+    {
+      "id": "pk_entry_visibility",
+      "name": "PK entry visibility and remote switch behavior",
+      "status": "needs_review",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 post-match PK entry screenshot",
+        "fresh WDT 720x1280 post-match PK entry screenshot or recording",
+        "review profile hides PK entry while gray and production-like profiles can show it",
+        "pk.enabled remote switch can hide the entry without breaking the core claim or poster path"
+      ],
+      "acceptanceChecks": [
+        "no overlap between PK entry, poster, group, leaderboard, ad, and subscribe slots",
+        "tap target remains reachable for the visible PK entry",
+        "production copy uses 好友 PK / PK 战报 wording without forced-share or reward-for-share language",
+        "server-generated battle report remains the only path for PK outcome"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M15:gui-entrypoints",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "review, gray, and production feature-gated entry visibility passes"
+        },
+        {
+          "id": "W0-03",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "client config freeze keeps pk.enabled off in review and available in gray/production"
+        },
+        {
+          "id": "W2-GUI:post-match-share-band-layout",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "share-band no-overlap layout guard includes PK slot"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_pk_entry_visibility",
+        "fresh_wdt_720x1280_pk_entry_visibility",
+        "owner_conclusion_pk_entry_visibility"
+      ],
+      "reviewConclusion": "Automated entry and layout gates pass, but fresh PK entry Cocos/WDT evidence is still missing.",
+      "collectionPlaybook": {
+        "surfaceId": "pk_entry_visibility",
+        "remoteSwitch": "pk.enabled",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait after a claimable or claimed result and confirm the PK entry state for the active profile.",
+          "Capture external evidence for PK entry visibility alongside poster, group, leaderboard, ad, and subscribe slots.",
+          "Repeat the same path in WDT at 720x1280 portrait.",
+          "Run node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json before writing owner conclusions back to this index.",
+          "Toggle or inspect pk.enabled where available and confirm the entry can be hidden without blocking the core path.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "profile",
+          "remote switch summary",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w2-03-pk-gui-evidence-index.json",
+          "ops/release/w2-03-pk-gui-review-intake-contract.json",
+          "ops/release/w2-03-pk-gui-review-intake-result.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If pk.enabled entry visibility is not proven, keep pk.enabled disabled or hidden for production-like builds."
+      }
+    },
+    {
+      "id": "opponent_candidate_selection",
+      "name": "Opponent candidate list and selection",
+      "status": "needs_review",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 opponent candidate list screenshot",
+        "fresh WDT 720x1280 opponent candidate list screenshot or recording",
+        "group, leaderboard, and AI candidate source labels are understandable",
+        "AI and leaderboard fallback candidate visible without WeChat friend graph"
+      ],
+      "acceptanceChecks": [
+        "no overlap between candidate rows, source labels, selected state, and action buttons",
+        "tap target remains reachable for every visible candidate row and the selected-state action",
+        "production copy avoids real-friend promise when candidates are group, leaderboard, or AI fallback",
+        "server-generated battle report remains the only path for PK outcome"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W2-03:pk-opponent-flow",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "client candidate view model, selection, and simulate call gate passes"
+        },
+        {
+          "id": "M18:pk-opponents",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "server candidate fallback list gate passes"
+        },
+        {
+          "id": "M10",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "server-side pk.simulate remains the battle report authority"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_opponent_candidate_selection",
+        "fresh_wdt_720x1280_opponent_candidate_selection",
+        "owner_conclusion_opponent_candidate_selection"
+      ],
+      "reviewConclusion": "Candidate model gates pass, but fresh candidate-list visual evidence is still missing.",
+      "collectionPlaybook": {
+        "surfaceId": "opponent_candidate_selection",
+        "remoteSwitch": "pk.enabled",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait with pk.enabled visible and load opponent candidates.",
+          "Capture external evidence showing at least one group, leaderboard, or AI fallback candidate source.",
+          "Select a different candidate and confirm selected state and action buttons remain legible.",
+          "Repeat candidate loading and selection in WDT at 720x1280 portrait.",
+          "Run node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json before writing owner conclusions back to this index.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "candidate source summary",
+          "selection result",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w2-03-pk-gui-evidence-index.json",
+          "ops/release/w2-03-pk-gui-review-intake-contract.json",
+          "ops/release/w2-03-pk-gui-review-intake-result.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If candidate selection is not visually accepted, keep pk.enabled disabled or use a single AI practice opponent fallback."
+      }
+    },
+    {
+      "id": "opponent_refresh_empty_failure",
+      "name": "Opponent refresh, empty state, and failure copy",
+      "status": "needs_review",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 refresh or empty-state screenshot",
+        "fresh WDT 720x1280 refresh or empty-state screenshot or recording",
+        "empty candidate state disables primary PK action",
+        "failure state hides technical function names and stack details"
+      ],
+      "acceptanceChecks": [
+        "no overlap between empty or failure text, refresh action, and disabled primary action",
+        "tap target remains reachable for refresh and back actions",
+        "production copy uses friendly retry wording without simulate, mock, stack, or debug text",
+        "server-generated battle report remains the only path for PK outcome"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "W2-03:pk-opponent-flow",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "empty, refresh, and failure copy gate passes"
+        },
+        {
+          "id": "W1-01:runtime-fallback-copy",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "runtime fallback copy avoids debug/mock/placeholder wording"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_opponent_refresh_empty_failure",
+        "fresh_wdt_720x1280_opponent_refresh_empty_failure",
+        "owner_conclusion_opponent_refresh_empty_failure"
+      ],
+      "reviewConclusion": "Copy gates pass, but fresh refresh/empty/failure visual evidence is still missing.",
+      "collectionPlaybook": {
+        "surfaceId": "opponent_refresh_empty_failure",
+        "remoteSwitch": "pk.enabled",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait and force or inspect empty candidate and refresh states.",
+          "Capture external evidence for disabled primary action, refresh action, and friendly failure copy.",
+          "Repeat the same state in WDT at 720x1280 portrait when possible.",
+          "Confirm no technical function names, stack details, mock labels, or debug wording are visible.",
+          "Run node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json before writing owner conclusions back to this index.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "state summary",
+          "copy conclusion",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w2-03-pk-gui-evidence-index.json",
+          "ops/release/w2-03-pk-gui-review-intake-contract.json",
+          "ops/release/w2-03-pk-gui-review-intake-result.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If refresh, empty, or failure state evidence is missing, keep pk.enabled disabled until owner accepts the fallback path."
+      }
+    },
+    {
+      "id": "battle_report_generation",
+      "name": "Server-generated PK battle report handoff",
+      "status": "needs_review",
+      "owner": "社交传播负责人",
+      "dueAt": "2026-05-30T18:00:00+08:00",
+      "requiredEvidence": [
+        "fresh Cocos Preview 720x1280 battle report result screenshot",
+        "fresh WDT 720x1280 battle report result screenshot or recording",
+        "selected candidate id is submitted to server-side pk.simulate",
+        "client shows returned battle report and does not decide win/loss locally"
+      ],
+      "acceptanceChecks": [
+        "no overlap between report title, score, event summary, poster/share action, and retry action",
+        "tap target remains reachable for report share or poster action",
+        "production copy describes PK 战报 as playful report without wagering, betting, or official-event wording",
+        "server-generated battle report is visible and client does not decide win/loss"
+      ],
+      "evidenceRefs": [
+        {
+          "id": "M10",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "server-side pk.simulate gate passes"
+        },
+        {
+          "id": "W2-03:pk-opponent-flow",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "client calls pk.simulate with selected candidate id and renders report view model"
+        },
+        {
+          "id": "M08",
+          "sourceType": "automated_gate",
+          "ref": "node tools/test/mvp-regression.mjs",
+          "result": "PK battle report poster template remains compliant"
+        }
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_battle_report_generation",
+        "fresh_wdt_720x1280_battle_report_generation",
+        "owner_conclusion_battle_report_generation"
+      ],
+      "reviewConclusion": "Server-authority gates pass, but fresh battle report visual evidence is still missing.",
+      "collectionPlaybook": {
+        "surfaceId": "battle_report_generation",
+        "remoteSwitch": "pk.enabled",
+        "operatorSteps": [
+          "Open Cocos Preview at 720x1280 portrait, select an opponent, and generate a PK battle report through the client path.",
+          "Capture external evidence showing returned report content and available share or poster action.",
+          "Repeat the same selected-opponent battle report generation in WDT at 720x1280 portrait.",
+          "Confirm the client only displays the server-generated report and does not expose local win/loss logic.",
+          "Run node tools/release/w2-03-pk-gui-review-intake.mjs --validate ops/release/w2-03-pk-gui-review-intake-report.json --output ops/release/w2-03-pk-gui-review-intake-result.json before writing owner conclusions back to this index.",
+          "Record evidence ids and owner conclusion in this index only."
+        ],
+        "recordOnly": [
+          "evidence id",
+          "platform",
+          "viewport",
+          "report state summary",
+          "server-handoff conclusion",
+          "owner conclusion"
+        ],
+        "doNotRecord": [
+          "raw screenshot or recording",
+          "private contact fields",
+          "raw device identifier",
+          "local absolute evidence path"
+        ],
+        "outputRefs": [
+          "ops/release/w2-03-pk-gui-evidence-index.json",
+          "ops/release/w2-03-pk-gui-review-intake-contract.json",
+          "ops/release/w2-03-pk-gui-review-intake-result.json",
+          "ops/release/w4-02-platform-evidence-index.json",
+          "docs/plans/mvp-test-plan.md"
+        ],
+        "fallbackDecision": "If battle report evidence is missing, keep pk.enabled disabled or limit PK to internal gray testing."
+      }
+    }
+  ],
+  "releaseGate": {
+    "blocksProduction": false,
+    "productionStatus": "needs_review",
+    "remoteSwitch": "pk.enabled",
+    "blockingSurfaceIds": [
+      "pk_entry_visibility",
+      "opponent_candidate_selection",
+      "opponent_refresh_empty_failure",
+      "battle_report_generation"
+    ],
+    "nextAction": "Capture fresh 720x1280 Cocos Preview and WDT evidence for PK entry, opponent selection, refresh or empty state, and server-generated battle report, then record owner conclusions before enabling pk.enabled beyond gray."
+  }
+}

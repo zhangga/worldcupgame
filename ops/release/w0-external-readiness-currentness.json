@@ -1,0 +1,81 @@
+{
+  "version": "w0-external-readiness-currentness-20260524",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-24T12:00:00.000+08:00",
+  "checkedAt": "2026-05-24T12:00:00+08:00",
+  "owner": "C/D owners",
+  "status": "external_probe_current_but_blocked",
+  "policy": {
+    "redactedProbeOnly": true,
+    "rawCredentialCommitted": false,
+    "rawProviderPayloadCommitted": false,
+    "rawCloudBasePayloadCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "sourceOfTruth": "ops/release/w0-external-readiness-snapshot.json"
+  },
+  "generatedFrom": [
+    "ops/release/w0-external-readiness-snapshot.json",
+    "ops/release/v1-launch-completion-audit.json"
+  ],
+  "sourceW0ExternalReadinessSnapshot": {
+    "version": "w0-external-readiness-snapshot-20260524",
+    "status": "blocked_missing_external_inputs",
+    "generatedAt": "2026-05-24T12:00:00.000+08:00",
+    "freshness": {
+      "checkedAt": "2026-05-24T12:00:00+08:00",
+      "persistedGeneratedAt": "2026-05-24T12:00:00.000+08:00",
+      "persistedSnapshotDate": "2026-05-24",
+      "currentReviewDate": "2026-05-24",
+      "isPersistedSnapshotStale": false,
+      "ownerProbeRequiredBeforeLiveCommands": true,
+      "ownerProbeCommand": "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+      "action": "rerun_owner_probe_if_env_changed_before_live_commands"
+    },
+    "blockedTaskIds": [
+      "W0-01",
+      "W0-02"
+    ],
+    "readyTaskIds": []
+  },
+  "sourceCompletionAudit": {
+    "version": "v1-launch-completion-audit-20260520",
+    "status": "not_complete",
+    "canMarkGoalComplete": false,
+    "canEnterProductionRc": false,
+    "canExpandFullGray": false
+  },
+  "summary": {
+    "persistedSnapshotCheckedAt": "2026-05-24T12:00:00+08:00",
+    "persistedSnapshotReviewDate": "2026-05-24",
+    "currentReviewDate": "2026-05-24",
+    "ownerProbeStaleForCurrentReviewDate": false,
+    "ownerProbeRequiredBeforeLiveCommands": true,
+    "blockedTaskIds": [
+      "W0-01",
+      "W0-02"
+    ],
+    "missingEnv": [
+      "API_FOOTBALL_KEY",
+      "FOOTBALL_DATA_TOKEN",
+      "TCB_ENV"
+    ],
+    "canRunW0LiveCommands": false,
+    "canCloseW0External": false,
+    "stillNoGo": true
+  },
+  "blockedRequirementIds": [
+    "cloudbase_live_smoke",
+    "data_source_live_sample"
+  ],
+  "nextCommands": [
+    "node tools/release/w0-external-readiness-currentness.mjs --print",
+    "node tools/release/w0-external-readiness-snapshot.mjs --checked-at 2026-05-24T12:00:00+08:00 --print",
+    "TCB_ENV=<dev-or-staging-env> node tools/seed/w0-01-cloudbase-live-smoke-preflight.mjs",
+    "TCB_ENV=<dev-or-staging-env> node tools/seed/w0-01-cloudbase-live-smoke-suite.mjs --output ops/release/w0-01-cloudbase-live-smoke-report.<env>.json",
+    "node tools/seed/w0-02-live-sample.mjs --output ops/data-source/w0-02-live-sample-report.json",
+    "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.<env>.json --output ops/release/w0-01-live-smoke-report-intake-result.<env>.json",
+    "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json"
+  ]
+}

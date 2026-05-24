@@ -5,18 +5,21 @@ const {
   VALID_LEVELS,
   VALID_OUTCOMES,
   VALID_SPECIAL_EVENTS,
+  canSubmitPredictionForMatch,
   fail,
   getAction,
   getPayload,
   getServerNow,
-  isLocked,
   makePredictionId,
   ok,
   resolveOpenId,
   toIso,
   userIdFromOpenId,
+  state,
 } = require("../match/mock-store");
 const { createStore } = require("../_shared/store");
+
+const PREDICTION_GUARD_OPERATION = "prediction_submit_guard";
 
 async function main(event = {}, context = {}) {
   const action = getAction(event);
@@ -64,7 +67,17 @@ async function submit(event, context) {
 
   const now = getServerNow(event);
 
-  if (isLocked(match, now)) {
+  if (!canSubmitPredictionForMatch(match, now)) {
+    if (match.status !== "scheduled") {
+      await recordPredictionGuard(store, {
+        context,
+        userId: userIdFromOpenId(openid),
+        match,
+        reason: "match_status_not_predictable",
+        createdAt: toIso(now),
+      });
+    }
+
     return fail("MATCH_LOCKED", "比赛已锁盘", context);
   }
 
@@ -371,6 +384,79 @@ function validationFailure(message) {
     ok: false,
     message,
   };
+}
+
+async function recordPredictionGuard(
+  store,
+  { context, userId, match, reason, createdAt },
+) {
+  const log = {
+    id: makePredictionGuardLogId({
+      requestId: context?.requestId || context?.request_id || "request",
+      userId,
+      matchId: match.id,
+      reason,
+      createdAt,
+    }),
+    operation: PREDICTION_GUARD_OPERATION,
+    requestId: context?.requestId || context?.request_id || "",
+    userId,
+    matchId: match.id,
+    matchStatus: match.status,
+    errorCode: "MATCH_LOCKED",
+    reason,
+    status: "blocked",
+    createdAt,
+    updatedAt: createdAt,
+  };
+
+  if (store.kind === "memory") {
+    const logs = ensureMemorySecurityReviewLogs();
+    const existingIndex = logs.findIndex((item) => item.id === log.id);
+
+    if (existingIndex >= 0) {
+      logs[existingIndex] = log;
+      return;
+    }
+
+    logs.push(log);
+    return;
+  }
+
+  if (typeof store._upsertById === "function") {
+    await store._upsertById("securityReviewLogs", log);
+  }
+}
+
+function ensureMemorySecurityReviewLogs() {
+  if (!Array.isArray(state.securityReviewLogs)) {
+    state.securityReviewLogs = [];
+  }
+
+  return state.securityReviewLogs;
+}
+
+function makePredictionGuardLogId({
+  requestId,
+  userId,
+  matchId,
+  reason,
+  createdAt,
+}) {
+  return [
+    "security_review",
+    safeIdPart(requestId),
+    safeIdPart(userId),
+    safeIdPart(matchId),
+    safeIdPart(reason),
+    Date.parse(createdAt) || Date.now(),
+  ].join("_");
+}
+
+function safeIdPart(value) {
+  return String(value || "")
+    .replace(/[^A-Za-z0-9_-]/g, "_")
+    .slice(0, 80);
 }
 
 exports.main = main;

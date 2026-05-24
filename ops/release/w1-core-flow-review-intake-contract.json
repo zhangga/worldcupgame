@@ -1,0 +1,217 @@
+{
+  "version": "w1-core-flow-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W1-GUI",
+  "status": "awaiting_fresh_core_flow_review",
+  "acceptedReviewVersion": "w1-core-flow-manual-review-report-20260519",
+  "freshReviewNotBefore": "2026-05-22T00:00:00+08:00",
+  "requiredOrientation": "portrait",
+  "requiredViewport": "720x1280",
+  "expectedReviewPaths": [
+    "ops/release/w1-core-flow-review-intake-report.json"
+  ],
+  "requiredSurfaceIds": [
+    "onboarding_first_session",
+    "match_center_scan",
+    "match_detail_prediction_states",
+    "settlement_claim_reveal",
+    "growth_upgrade_flow",
+    "post_match_share_band"
+  ],
+  "requiredEvidenceKeys": [
+    "fresh_cocos_720x1280_onboarding_first_session",
+    "fresh_wdt_720x1280_onboarding_first_session",
+    "owner_conclusion_onboarding_first_session",
+    "fresh_cocos_720x1280_match_center_scan",
+    "fresh_wdt_720x1280_match_center_scan",
+    "owner_conclusion_match_center_scan",
+    "fresh_cocos_720x1280_match_detail_prediction_states",
+    "fresh_wdt_720x1280_match_detail_prediction_states",
+    "owner_conclusion_match_detail_prediction_states",
+    "fresh_cocos_720x1280_settlement_claim_reveal",
+    "fresh_wdt_720x1280_settlement_claim_reveal",
+    "owner_conclusion_settlement_claim_reveal",
+    "fresh_cocos_720x1280_growth_upgrade_flow",
+    "fresh_wdt_720x1280_growth_upgrade_flow",
+    "owner_conclusion_growth_upgrade_flow",
+    "fresh_cocos_720x1280_post_match_share_band",
+    "fresh_wdt_720x1280_post_match_share_band",
+    "owner_conclusion_post_match_share_band"
+  ],
+  "requiredAcceptanceChecks": [
+    "noOverlap",
+    "tapTargetsUsable",
+    "productionCopyOnly"
+  ],
+  "indexTargets": [
+    {
+      "targetId": "onboarding_first_session",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Onboarding first session and player creation",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_onboarding_first_session",
+        "fresh_wdt_720x1280_onboarding_first_session",
+        "owner_conclusion_onboarding_first_session"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_onboarding_first_session",
+        "fresh_wdt_720x1280_onboarding_first_session",
+        "owner_conclusion_onboarding_first_session"
+      ],
+      "outputRefs": [
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/w1-core-flow-review-intake-contract.json",
+        "ops/release/w1-core-flow-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md",
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+      ]
+    },
+    {
+      "targetId": "match_center_scan",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Match center scan and navigation",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_match_center_scan",
+        "fresh_wdt_720x1280_match_center_scan",
+        "owner_conclusion_match_center_scan"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_match_center_scan",
+        "fresh_wdt_720x1280_match_center_scan",
+        "owner_conclusion_match_center_scan"
+      ],
+      "outputRefs": [
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/w1-core-flow-review-intake-contract.json",
+        "ops/release/w1-core-flow-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md",
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+      ]
+    },
+    {
+      "targetId": "match_detail_prediction_states",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Match detail and prediction state clarity",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_match_detail_prediction_states",
+        "fresh_wdt_720x1280_match_detail_prediction_states",
+        "owner_conclusion_match_detail_prediction_states"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_match_detail_prediction_states",
+        "fresh_wdt_720x1280_match_detail_prediction_states",
+        "owner_conclusion_match_detail_prediction_states"
+      ],
+      "outputRefs": [
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/w1-core-flow-review-intake-contract.json",
+        "ops/release/w1-core-flow-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md",
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+      ]
+    },
+    {
+      "targetId": "settlement_claim_reveal",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Settlement reward reveal and claim",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_settlement_claim_reveal",
+        "fresh_wdt_720x1280_settlement_claim_reveal",
+        "owner_conclusion_settlement_claim_reveal"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_settlement_claim_reveal",
+        "fresh_wdt_720x1280_settlement_claim_reveal",
+        "owner_conclusion_settlement_claim_reveal"
+      ],
+      "outputRefs": [
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/w1-core-flow-review-intake-contract.json",
+        "ops/release/w1-core-flow-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md",
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+      ]
+    },
+    {
+      "targetId": "growth_upgrade_flow",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Training allocation, attribute upgrade, and promotion moment",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_growth_upgrade_flow",
+        "fresh_wdt_720x1280_growth_upgrade_flow",
+        "owner_conclusion_growth_upgrade_flow"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_growth_upgrade_flow",
+        "fresh_wdt_720x1280_growth_upgrade_flow",
+        "owner_conclusion_growth_upgrade_flow"
+      ],
+      "outputRefs": [
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/w1-core-flow-review-intake-contract.json",
+        "ops/release/w1-core-flow-review-intake-result.json",
+        "ops/release/ux-game-feel-evidence-index.json",
+        "docs/plans/mvp-test-plan.md",
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+      ]
+    },
+    {
+      "targetId": "post_match_share_band",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Post-match share band and secondary entry layout",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_post_match_share_band",
+        "fresh_wdt_720x1280_post_match_share_band",
+        "owner_conclusion_post_match_share_band"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_post_match_share_band",
+        "fresh_wdt_720x1280_post_match_share_band",
+        "owner_conclusion_post_match_share_band"
+      ],
+      "outputRefs": [
+        "ops/release/w1-core-flow-gui-evidence-index.json",
+        "ops/release/w1-core-flow-review-intake-contract.json",
+        "ops/release/w1-core-flow-review-intake-result.json",
+        "ops/release/w4-02-platform-evidence-index.json",
+        "docs/plans/mvp-test-plan.md",
+        "ops/playtest/m15-gui-qa/m15-full-qa-report.md"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review.reviewedAt must be on or after 2026-05-22T00:00:00+08:00",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review must include every required Wave 1 GUI surface before gate closure",
+    "orientation must be portrait and viewport must be 720x1280",
+    "each surface needs fresh Cocos Preview, fresh WDT, and owner conclusion evidence before gate closure",
+    "each required evidence ref must use the expected sourceType, result=accepted, and rawMediaCommitted=false",
+    "all required acceptance checks must be true before gate closure",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values",
+    "review text must not contain raw media paths, raw SID URLs, private identifiers, credentials, or banned compliance terms"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w1-core-flow-gui-evidence-index.json",
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "evidence id",
+    "platform",
+    "viewport",
+    "surface name",
+    "acceptance result",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/w1-core-flow-gui-evidence-index.json"
+  ]
+}

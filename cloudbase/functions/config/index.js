@@ -6,6 +6,7 @@ const {
   ok,
   toIso,
 } = require("../match/mock-store");
+const CLIENT_CONFIG_PRESETS = require("./client-config-presets.json");
 
 const COLLECTION_REMOTE_CONFIGS = "remoteConfigs";
 const FEATURE_FLAG_KEYS = [
@@ -14,15 +15,20 @@ const FEATURE_FLAG_KEYS = [
   "ad",
   "poster",
   "groupShare",
+  "pk",
   "leaderboard",
+  "subscribe",
 ];
+const FORCE_DISABLED_FEATURE_FLAGS = new Set(["payment", "pass"]);
 const FEATURE_OWNERS = {
   payment: "合规/支付负责人",
   pass: "商业化负责人",
   ad: "商业化负责人",
   poster: "社交传播负责人",
   groupShare: "社交传播负责人",
+  pk: "社交传播负责人",
   leaderboard: "社交传播负责人",
+  subscribe: "召回负责人",
 };
 const DEFAULT_ENVIRONMENT_FLAGS = {
   dev: {
@@ -31,7 +37,9 @@ const DEFAULT_ENVIRONMENT_FLAGS = {
     ad: true,
     poster: true,
     groupShare: true,
+    pk: true,
     leaderboard: true,
+    subscribe: true,
   },
   staging: {
     payment: false,
@@ -39,7 +47,9 @@ const DEFAULT_ENVIRONMENT_FLAGS = {
     ad: true,
     poster: true,
     groupShare: true,
+    pk: true,
     leaderboard: true,
+    subscribe: true,
   },
   review: {
     payment: false,
@@ -47,7 +57,9 @@ const DEFAULT_ENVIRONMENT_FLAGS = {
     ad: false,
     poster: true,
     groupShare: false,
+    pk: false,
     leaderboard: false,
+    subscribe: false,
   },
   gray: {
     payment: false,
@@ -55,7 +67,9 @@ const DEFAULT_ENVIRONMENT_FLAGS = {
     ad: true,
     poster: true,
     groupShare: true,
+    pk: true,
     leaderboard: true,
+    subscribe: true,
   },
   production: {
     payment: false,
@@ -63,7 +77,9 @@ const DEFAULT_ENVIRONMENT_FLAGS = {
     ad: true,
     poster: true,
     groupShare: true,
+    pk: true,
     leaderboard: true,
+    subscribe: true,
   },
 };
 
@@ -151,6 +167,12 @@ async function getOneConfigDocument(db, query) {
 }
 
 function makeDefaultClientConfig(environment, nowIso) {
+  const presetDocument = getPresetDocument(environment);
+
+  if (presetDocument) {
+    return normalizePresetConfigDocument(presetDocument, environment, nowIso);
+  }
+
   return {
     environment,
     version: `default-${environment}-20260512`,
@@ -158,9 +180,36 @@ function makeDefaultClientConfig(environment, nowIso) {
       DEFAULT_ENVIRONMENT_FLAGS[environment] || DEFAULT_ENVIRONMENT_FLAGS.dev,
       nowIso,
     ),
+    subscribe: normalizeSubscribeConfig(null),
     maintenance: {
       enabled: false,
     },
+    fetchedAt: nowIso,
+  };
+}
+
+function getPresetDocument(environment) {
+  return (
+    CLIENT_CONFIG_PRESETS.documents?.[`client:${environment}`] ||
+    CLIENT_CONFIG_PRESETS.documents?.[environment] ||
+    null
+  );
+}
+
+function normalizePresetConfigDocument(document, environment, nowIso) {
+  return {
+    environment,
+    version:
+      typeof document.version === "string" && document.version.trim()
+        ? document.version.trim()
+        : `default-${environment}-20260517`,
+    featureFlags: makeFeatureFlagsFromDocument(
+      document.featureFlags,
+      environment,
+      nowIso,
+    ),
+    subscribe: normalizeSubscribeConfig(document.subscribe),
+    maintenance: normalizeMaintenanceConfig(document.maintenance),
     fetchedAt: nowIso,
   };
 }
@@ -183,6 +232,9 @@ function mergeClientConfig(defaultConfig, remoteDocument, nowIso) {
       remoteDocument.featureFlags,
       nowIso,
     ),
+    subscribe: normalizeSubscribeConfig(
+      remoteDocument.subscribe || defaultConfig.subscribe,
+    ),
     maintenance: normalizeMaintenanceConfig(remoteDocument.maintenance),
     fetchedAt: nowIso,
   };
@@ -193,9 +245,42 @@ function makeFeatureFlags(enabledByKey, nowIso) {
 
   for (const key of FEATURE_FLAG_KEYS) {
     flags[key] = {
-      enabled: enabledByKey[key] === true,
+      enabled:
+        !FORCE_DISABLED_FEATURE_FLAGS.has(key) && enabledByKey[key] === true,
       owner: FEATURE_OWNERS[key],
       updatedAt: nowIso,
+    };
+  }
+
+  return flags;
+}
+
+function makeFeatureFlagsFromDocument(documentFlags, environment, nowIso) {
+  const fallbackFlags =
+    DEFAULT_ENVIRONMENT_FLAGS[environment] || DEFAULT_ENVIRONMENT_FLAGS.dev;
+  const flags = {};
+
+  for (const key of FEATURE_FLAG_KEYS) {
+    const documentGate = documentFlags?.[key];
+    const forcedDisabled = FORCE_DISABLED_FEATURE_FLAGS.has(key);
+    const enabled = forcedDisabled
+      ? false
+      : typeof documentGate?.enabled === "boolean"
+        ? documentGate.enabled
+        : fallbackFlags[key] === true;
+
+    flags[key] = {
+      enabled,
+      owner:
+        typeof documentGate?.owner === "string" && documentGate.owner.trim()
+          ? documentGate.owner.trim()
+          : FEATURE_OWNERS[key],
+      ...(documentGate?.reason ? { reason: String(documentGate.reason) } : {}),
+      updatedAt:
+        typeof documentGate?.updatedAt === "string" &&
+        documentGate.updatedAt.trim()
+          ? documentGate.updatedAt.trim()
+          : CLIENT_CONFIG_PRESETS.updatedAt || nowIso,
     };
   }
 
@@ -208,8 +293,10 @@ function mergeFeatureFlags(defaultFlags, remoteFlags, nowIso) {
   for (const key of FEATURE_FLAG_KEYS) {
     const remoteGate = remoteFlags?.[key];
     const defaultGate = defaultFlags[key];
-    const enabled =
-      typeof remoteGate?.enabled === "boolean"
+    const forcedDisabled = FORCE_DISABLED_FEATURE_FLAGS.has(key);
+    const enabled = forcedDisabled
+      ? false
+      : typeof remoteGate?.enabled === "boolean"
         ? remoteGate.enabled
         : defaultGate.enabled;
 
@@ -219,7 +306,13 @@ function mergeFeatureFlags(defaultFlags, remoteFlags, nowIso) {
         typeof remoteGate?.owner === "string" && remoteGate.owner.trim()
           ? remoteGate.owner.trim()
           : defaultGate.owner || FEATURE_OWNERS[key],
-      ...(remoteGate?.reason ? { reason: String(remoteGate.reason) } : {}),
+      ...(forcedDisabled && defaultGate.reason
+        ? { reason: defaultGate.reason }
+        : remoteGate?.reason
+          ? { reason: String(remoteGate.reason) }
+          : defaultGate.reason
+            ? { reason: defaultGate.reason }
+            : {}),
       updatedAt:
         typeof remoteGate?.updatedAt === "string" && remoteGate.updatedAt.trim()
           ? remoteGate.updatedAt.trim()
@@ -240,6 +333,31 @@ function normalizeMaintenanceConfig(input) {
   return {
     enabled: input.enabled === true,
     ...(input.message ? { message: String(input.message) } : {}),
+  };
+}
+
+function normalizeSubscribeConfig(input) {
+  const reminder = input?.settlementReminder || {};
+  const templateId =
+    typeof reminder.templateId === "string" && reminder.templateId.trim()
+      ? reminder.templateId.trim()
+      : "";
+  const rawStatus =
+    typeof reminder.templateStatus === "string"
+      ? reminder.templateStatus.trim()
+      : "";
+  const templateStatus =
+    templateId && rawStatus === "ready"
+      ? "ready"
+      : rawStatus === "pending_review"
+        ? "pending_review"
+        : "missing";
+
+  return {
+    settlementReminder: {
+      templateStatus,
+      ...(templateStatus === "ready" ? { templateId } : {}),
+    },
   };
 }
 
@@ -306,9 +424,11 @@ function loadCloudBaseSdk() {
 module.exports = {
   main,
   _internals: {
+    CLIENT_CONFIG_PRESETS,
     DEFAULT_ENVIRONMENT_FLAGS,
     FEATURE_FLAG_KEYS,
     FEATURE_OWNERS,
+    FORCE_DISABLED_FEATURE_FLAGS,
     mergeClientConfig,
     normalizeEnvironment,
   },

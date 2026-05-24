@@ -1,0 +1,328 @@
+{
+  "version": "w0-02-live-sample-report-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W0-02",
+  "status": "awaiting_real_live_sample_report",
+  "acceptedReportVersion": "w0-02-live-sample-report-20260518",
+  "expectedReportPaths": [
+    "ops/data-source/w0-02-live-sample-report.json"
+  ],
+  "requiredProviders": [
+    "api_football",
+    "football_data_org"
+  ],
+  "requiredFields": [
+    "kickoffAt",
+    "lockAt",
+    "status",
+    "stage",
+    "score",
+    "clean_sheet",
+    "red_card",
+    "late_goal",
+    "needs_review"
+  ],
+  "flowMappings": [
+    {
+      "flowId": "credential_readiness",
+      "name": "provider credential readiness",
+      "owner": "D",
+      "currentStatus": "blocked",
+      "requiredProviders": [
+        "api_football",
+        "football_data_org"
+      ],
+      "requiredFields": [],
+      "requiredEvidence": [
+        "primary provider credential available to the runner",
+        "backup provider credential available to the runner",
+        "partial_sampled reports can be recorded for whichever provider credential arrives first",
+        "credentials are never written to repository files"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json"
+      ],
+      "recordOnly": [
+        "sanitized report id",
+        "provider status",
+        "field coverage summary",
+        "missing provider list",
+        "missing field summary",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL"
+      ]
+    },
+    {
+      "flowId": "api_football_fixture_sample",
+      "name": "API-Football fixture live sample",
+      "owner": "D",
+      "currentStatus": "blocked",
+      "requiredProviders": [
+        "api_football"
+      ],
+      "requiredFields": [],
+      "requiredEvidence": [
+        "3-5 sanitized fixture samples",
+        "provider status code summary",
+        "kickoff, stage, status, score, and event mapping summary",
+        "coverage flags reviewed for the target competition"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json",
+        "ops/data-source/README.md"
+      ],
+      "recordOnly": [
+        "sanitized report id",
+        "provider status",
+        "field coverage summary",
+        "missing provider list",
+        "missing field summary",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL"
+      ]
+    },
+    {
+      "flowId": "football_data_backup_sample",
+      "name": "football-data backup live sample",
+      "owner": "D",
+      "currentStatus": "blocked",
+      "requiredProviders": [
+        "football_data_org"
+      ],
+      "requiredFields": [],
+      "requiredEvidence": [
+        "3-5 sanitized backup fixture samples",
+        "provider status code summary",
+        "score and status backup mapping summary",
+        "backup source delay or plan limitations recorded"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json",
+        "ops/data-source/README.md"
+      ],
+      "recordOnly": [
+        "sanitized report id",
+        "provider status",
+        "field coverage summary",
+        "missing provider list",
+        "missing field summary",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL"
+      ]
+    },
+    {
+      "flowId": "cross_source_field_coverage",
+      "name": "cross-source required field coverage",
+      "owner": "D",
+      "currentStatus": "blocked",
+      "requiredProviders": [
+        "api_football",
+        "football_data_org"
+      ],
+      "requiredFields": [
+        "kickoffAt",
+        "lockAt",
+        "status",
+        "stage",
+        "score",
+        "clean_sheet",
+        "red_card",
+        "late_goal",
+        "needs_review"
+      ],
+      "requiredEvidence": [
+        "requiredFieldCoverage.missingFields is empty or each missing field has manual fallback",
+        "L1/L2 score and status fields are proven by live samples",
+        "clean_sheet, red_card, late_goal coverage is proven or feature-gated",
+        "target competition stage mapping is confirmed"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json",
+        "docs/product/prediction-flow.md"
+      ],
+      "recordOnly": [
+        "sanitized report id",
+        "provider status",
+        "field coverage summary",
+        "missing provider list",
+        "missing field summary",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL"
+      ]
+    },
+    {
+      "flowId": "manual_review_degradation",
+      "name": "needs_review and manual result degradation",
+      "owner": "D",
+      "currentStatus": "needs_review",
+      "requiredProviders": [],
+      "requiredFields": [
+        "needs_review"
+      ],
+      "requiredEvidence": [
+        "needs_review sample or owner sign-off fallback",
+        "source conflict routes to admin manual review",
+        "manual result entry remains available when provider data is incomplete",
+        "MVP/POTM remains outside automated settlement"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "docs/api/admin-tools.md",
+        "ops/data-source/README.md"
+      ],
+      "recordOnly": [
+        "sanitized report id",
+        "provider status",
+        "field coverage summary",
+        "missing provider list",
+        "missing field summary",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL"
+      ]
+    },
+    {
+      "flowId": "quota_and_rate_limit_plan",
+      "name": "quota and rate-limit operating plan",
+      "owner": "D",
+      "currentStatus": "needs_review",
+      "requiredProviders": [],
+      "requiredFields": [],
+      "requiredEvidence": [
+        "primary provider plan can cover match-day polling",
+        "backup provider plan and delay limits are recorded",
+        "quota exhaustion fallback is documented",
+        "retry and backoff avoids tight loops"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/README.md"
+      ],
+      "recordOnly": [
+        "sanitized report id",
+        "provider status",
+        "field coverage summary",
+        "missing provider list",
+        "missing field summary",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL"
+      ]
+    },
+    {
+      "flowId": "sanitized_report_storage",
+      "name": "sanitized report storage and redaction",
+      "owner": "D",
+      "currentStatus": "blocked",
+      "requiredProviders": [],
+      "requiredFields": [],
+      "requiredEvidence": [
+        "w0-02-live-sample-report-20260518 generated",
+        "report includes only sanitized provider summaries",
+        "partial_sampled report lists verification.missingProviders when only one provider was sampled",
+        "report verification.liveSampleComplete is true or missing fields are listed with owner fallback",
+        "raw provider payloads remain external"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json"
+      ],
+      "recordOnly": [
+        "sanitized report id",
+        "provider status",
+        "field coverage summary",
+        "missing provider list",
+        "missing field summary",
+        "owner conclusion"
+      ],
+      "doNotRecord": [
+        "raw provider payload",
+        "credential values",
+        "private account identifiers",
+        "full console screenshot",
+        "provider account URL"
+      ]
+    }
+  ],
+  "validationRules": [
+    "report.version must match acceptedReportVersion",
+    "at least one provider summary must be present before updating the evidence index",
+    "both required providers must be sampled before production gate closure",
+    "requiredFieldCoverage.missingFields must be empty before production gate closure unless owner fallback is recorded outside the report",
+    "verification.liveSampleComplete must be true before production gate closure",
+    "report must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "report text must not contain unresolved template placeholders such as <redacted ...> values",
+    "report text must not contain raw credentials, private account identifiers, private evidence paths, or banned compliance terms"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w0-02-data-source-live-evidence-index.json",
+    "samplerPath": "tools/seed/w0-02-live-sample.mjs",
+    "rawEvidenceCommitted": false,
+    "redactedReportOnly": true
+  },
+  "ownerReviewChecklist": [
+    "sanitized report id",
+    "provider status",
+    "field coverage summary",
+    "missing provider list",
+    "missing field summary",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/w0-02-data-source-live-evidence-index.json",
+    "tools/seed/w0-02-live-sample.mjs"
+  ]
+}

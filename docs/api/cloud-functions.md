@@ -62,9 +62,10 @@ type ApiResponse<T> = {
 match.lockAt = match.kickoffAt - 15 minutes
 ```
 
-`prediction.submit` 必须使用服务端当前时间判断：
+`prediction.submit` 必须使用服务端比赛状态和当前时间判断：
 
 ```text
+match.status !== "scheduled" -> MATCH_LOCKED
 now >= match.lockAt -> MATCH_LOCKED
 ```
 
@@ -124,6 +125,7 @@ M05_STORE_MODE=cloudbase TCB_ENV=<dev-or-staging-env> node cloudbase/functions/m
 | `INVENTORY_NOT_FOUND` | 当前用户库存不存在 |
 | `INSUFFICIENT_RESOURCE` | 升级资源不足 |
 | `ATTRIBUTE_INVALID` | 属性名或升级等级非法 |
+| `PLAYER_STATE_INVALID` | 服务端检测到球员状态异常 |
 | `REQUEST_INVALID` | 通用请求参数非法 |
 | `INTERNAL_ERROR` | 未预期服务端错误 |
 
@@ -137,6 +139,7 @@ M05_STORE_MODE=cloudbase TCB_ENV=<dev-or-staging-env> node cloudbase/functions/m
 
 ```ts
 type AuthLoginRequest = {
+  code?: string
   profile?: {
     nickname?: string
     avatarUrl?: string
@@ -159,6 +162,7 @@ type AuthLoginResponse = {
 写入：
 
 - `users`：不存在则创建；存在则更新 `lastLoginAt` 和可选 `profile`。
+- `wechatSessions`：当服务端通过 `code` 换到 `session_key`，或云函数上下文提供服务端 session key 时，按 `openid` 创建/刷新；响应不得返回 session key。
 
 错误：
 
@@ -331,8 +335,10 @@ type PlayerUpgradeResponse = {
 事务要求：
 
 - 校验 `playerId` 属于当前用户。
+- 校验已落库玩家属性、段位分、累计训练消耗和库存训练点处于允许范围。
 - 校验库存训练点足够。
 - 原子扣减 `inventories.balances.training_point`，更新 `players.attributes`、`rank`、`rankScore` 或相关字段。
+- 若玩家或库存状态异常，返回 `PLAYER_STATE_INVALID`，不扣资源、不改属性，并写入 `securityReviewLogs`。
 
 错误：
 
@@ -341,6 +347,7 @@ type PlayerUpgradeResponse = {
 - `INVENTORY_NOT_FOUND`
 - `ATTRIBUTE_INVALID`
 - `INSUFFICIENT_RESOURCE`
+- `PLAYER_STATE_INVALID`
 
 ## 5. match
 
@@ -545,6 +552,7 @@ type PredictionSubmitResponse = {
 - 当前用户必须已创建 Player。
 - `playerId` 必须属于当前用户。
 - `matchId` 必须存在。
+- `match.status` 必须是 `scheduled`；`live`、`finished`、`settled`、`cancelled`、`postponed` 或数据源 `needs_review` 均不可提交。
 - 服务端当前时间必须早于 `match.lockAt`。
 - `pick.level` 必须与 `level` 一致。
 - L2/L3/SUPER 的 `homeScore`、`awayScore` 必须是 0-20 的整数。
@@ -569,6 +577,8 @@ M05 限定：
 - 本地 memory store 仍只校验 `playerId` 非空，避免破坏历史 POC 脚本。
 - CloudBase store 查询真实 `players` 集合，`playerId` 不属于当前用户时返回 `PLAYER_NOT_FOUND`。
 - 只做提交合同，不做预测判定、奖励结算或事件真实性校验。
+
+W3-01 起，若比赛已进入非 `scheduled` 状态但客户端仍尝试提交，服务端返回 `MATCH_LOCKED`，不创建 prediction，并写入 `securityReviewLogs`，记录 `prediction_submit_guard`、`match_status_not_predictable`、`requestId`、`userId`、`matchId` 和 `matchStatus`。
 
 ### prediction.listMine
 
@@ -845,6 +855,7 @@ type AdGrantRewardResponse = {
 - 发放内容等于原结算奖励中的资源型 `items`，即“再得一份同等资源”，不复制道具或付费权益。
 - 中途退出、广告加载失败、广告展示失败不得调用发奖；若绕过调用但没有合法 `watchId`，返回 `REQUEST_INVALID` 且不入账。
 - 重复请求返回 `already_granted`，不得再次增加库存。
+- `ad.verifyReward` 存储异常时返回 `INTERNAL_ERROR` 和“广告奖励暂时不可用，请稍后再试”；`ad.grantReward` 发奖事务异常时返回 `INTERNAL_ERROR` 和“广告奖励暂时发放失败，请稍后重试”，响应保留 `requestId`，不暴露集合名或底层异常。
 
 错误：
 
@@ -852,8 +863,170 @@ type AdGrantRewardResponse = {
 - `SETTLEMENT_NOT_READY`
 - `INVENTORY_NOT_FOUND`
 - `REQUEST_INVALID`
+- `INTERNAL_ERROR`
 
-## 9. 客户端 mock 建议
+## 9. poster
+
+W2-01 将三类静态海报升级为运行时生成、保存和分享合同。模板字段沿用 M08，不改变 `poster_promotion_static`、`poster_magic_hit_static`、`poster_pk_report_static` 的字段约定。
+
+### poster.renderConfig
+
+用途：客户端根据模板和字段数据请求可渲染配置，并取得可分享图片路径和 `posterMeta`。
+
+请求：
+
+```ts
+type PosterRenderConfigRequest = {
+  templateId: string
+  posterData?: Record<string, string>
+  sourceScene?: "promotion" | "magic_hit" | "pk_report" | "group_prediction" | "manual_preview"
+}
+```
+
+响应：
+
+```ts
+type PosterRenderConfigResponse = {
+  template: {
+    id: string
+    name: string
+    type: string
+    package?: "art-social"
+    fields: string[]
+  }
+  renderConfig: {
+    canvas?: { width: number; height: number }
+    fields: string[]
+    layout?: Record<string, unknown>
+    palette?: Record<string, string>
+    assetIds?: Record<string, string>
+  }
+  imagePath: string
+  posterMeta: PosterMeta
+  sharePayload: {
+    title: string
+    imagePath: string
+    query: Record<string, string>
+  }
+}
+```
+
+规则：
+
+- openid 必须来自云函数上下文。
+- `posterData` 会按模板字段白名单归一化；项目名固定为“夏日足球杯”。
+- 文案不得包含官方赛事/IP/球星/博彩红线词。
+- 图片路径当前为可分享运行时路径占位，正式素材走 `art-social` 分包或平台保存能力。
+
+### poster.savePosterMeta
+
+用途：保存运行时生成的海报元数据，便于分享、复查和失败重试。
+
+请求：
+
+```ts
+type PosterSaveMetaRequest = {
+  posterMeta: PosterMeta
+}
+```
+
+响应：
+
+```ts
+type PosterSaveMetaResponse = {
+  posterMeta: PosterMeta
+  idempotent: boolean
+}
+```
+
+规则：
+
+- 只能保存当前 openid 对应用户的 `posterMeta`。
+- 重复保存同一 `posterMeta.id` 返回 `idempotent=true`，不生成重复记录。
+- 存储异常时返回“海报暂时保存失败，请稍后重试”，不暴露集合名或底层异常。
+
+错误：
+
+- `AUTH_REQUIRED`
+- `REQUEST_INVALID`
+- `INTERNAL_ERROR`
+
+## 10. subscribe
+
+W2-05 只做“赛后结算提醒”技术占位。模板未获批或没有模板 ID 时，客户端必须隐藏入口；模板就绪时仅由用户点击入口后请求平台订阅授权；用户拒绝授权后不得反复弹窗打扰。
+
+### subscribe.getSettlementReminderConfig
+
+用途：读取赛后结算提醒是否可展示。当前只允许 `settlement_result_ready` 场景。
+
+请求：
+
+```ts
+type SubscribeGetSettlementReminderConfigRequest = {
+  templateId?: string
+}
+```
+
+响应：
+
+```ts
+type SubscribeGetSettlementReminderConfigResponse = {
+  scene: "settlement_result_ready"
+  available: boolean
+  templateStatus: "missing" | "pending_review" | "ready"
+  templateId?: string
+  hiddenReason?: "template_missing" | "template_pending_review"
+  requestedAt: string
+}
+```
+
+规则：
+
+- `templateId` 为空时返回 `available=false`、`templateStatus="missing"`、`hiddenReason="template_missing"`。
+- `config.getClientConfig` 新增 `subscribe.enabled` 和 `subscribe.settlementReminder`；即使开关开启，模板缺失也必须隐藏入口。
+- 不做强制订阅、分享奖励或付费权益绑定。
+
+### subscribe.recordSettlementReminderPreference
+
+用途：记录用户对赛后结算提醒的授权结果。当前为占位合同，不发送真实订阅消息。
+
+请求：
+
+```ts
+type SubscribeRecordSettlementReminderPreferenceRequest = {
+  templateId: string
+  matchId: string
+  status: "authorized" | "denied"
+}
+```
+
+响应：
+
+```ts
+type SubscribeRecordSettlementReminderPreferenceResponse = {
+  preferenceKey: string
+  templateId: string
+  matchId: string
+  status: "authorized" | "denied"
+  shouldRequestAgain: boolean
+  message: string
+  recordedAt: string
+}
+```
+
+规则：
+
+- openid 必须来自云函数上下文。
+- `status="denied"` 时返回 `shouldRequestAgain=false` 和“已关闭赛后提醒，不再打扰”，客户端不得继续重复请求授权。
+- 模板获批前不展示入口；模板获批后仍需由 `subscribe.enabled` 远程开关控制。
+- 客户端运行态通过 `platform.requestSubscribeMessage(templateId)` 获取授权结果，再调用本接口记录 `authorized/denied` 偏好；平台失败或服务端失败只展示固定用户文案，不透出模板 ID、底层接口名或堆栈。
+
+错误：
+
+- `AUTH_REQUIRED`
+- `REQUEST_INVALID`
+
+## 11. 客户端 mock 建议
 
 T03 客户端 mock 可先实现：
 
@@ -869,10 +1042,14 @@ T03 客户端 mock 可先实现：
 - `settlement.claim`
 - `ad.verifyReward`
 - `ad.grantReward`
+- `poster.renderConfig`
+- `poster.savePosterMeta`
+- `subscribe.getSettlementReminderConfig`
+- `subscribe.recordSettlementReminderPreference`
 
 mock 必须保留相同响应 envelope 和错误码，不要直接返回裸对象。
 
-## 10. T04 本地验收
+## 12. T04 本地验收
 
 从仓库根目录运行：
 
@@ -895,7 +1072,7 @@ T04 POC passed
 - 已锁盘比赛返回 `MATCH_LOCKED`。
 - 不存在比赛返回 `MATCH_NOT_FOUND`。
 
-## 11. T06A 本地验收
+## 13. T06A 本地验收
 
 从仓库根目录运行：
 
@@ -918,7 +1095,7 @@ T06A prediction contract passed
 - 同一用户同一比赛同一层级重复提交返回 `PREDICTION_DUPLICATE`。
 - 已锁盘比赛返回 `MATCH_LOCKED`。
 
-## 12. M05 持久化 store 验收
+## 14. M05 持久化 store 验收
 
 本地 POC 回归：
 

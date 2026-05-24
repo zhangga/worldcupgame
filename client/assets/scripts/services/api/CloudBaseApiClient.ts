@@ -10,6 +10,8 @@ import type {
   AuthLoginResponse,
   ConfigGetClientRequest,
   ConfigGetClientResponse,
+  LeaderboardGetDailyRequest,
+  LeaderboardGetDailyResponse,
   MatchGetDetailRequest,
   MatchGetDetailResponse,
   MatchGetTodayRequest,
@@ -20,6 +22,14 @@ import type {
   PlayerGetMineResponse,
   PlayerUpgradeRequest,
   PlayerUpgradeResponse,
+  PkListOpponentCandidatesRequest,
+  PkListOpponentCandidatesResponse,
+  PkSimulateRequest,
+  PkSimulateResponse,
+  PosterRenderConfigRequest,
+  PosterRenderConfigResponse,
+  PosterSaveMetaRequest,
+  PosterSaveMetaResponse,
   PredictionListMineRequest,
   PredictionListMineResponse,
   PredictionSubmitRequest,
@@ -28,6 +38,14 @@ import type {
   SettlementClaimResponse,
   SettlementListMineRequest,
   SettlementListMineResponse,
+  SocialGetGroupRankRequest,
+  SocialGetGroupRankResponse,
+  SocialResolveGroupContextRequest,
+  SocialResolveGroupContextResponse,
+  SubscribeGetSettlementReminderConfigRequest,
+  SubscribeGetSettlementReminderConfigResponse,
+  SubscribeRecordSettlementReminderPreferenceRequest,
+  SubscribeRecordSettlementReminderPreferenceResponse,
 } from "./ApiTypes";
 
 type WxCloudApi = {
@@ -88,6 +106,63 @@ export class CloudBaseApiClient implements ApiClient {
       this.call<SettlementListMineResponse>("settlement", "listMine", request),
     claim: (request: SettlementClaimRequest) =>
       this.call<SettlementClaimResponse>("settlement", "claim", request),
+  };
+
+  public subscribe = {
+    getSettlementReminderConfig: (
+      request: SubscribeGetSettlementReminderConfigRequest,
+    ) =>
+      this.call<SubscribeGetSettlementReminderConfigResponse>(
+        "subscribe",
+        "getSettlementReminderConfig",
+        request,
+      ),
+    recordSettlementReminderPreference: (
+      request: SubscribeRecordSettlementReminderPreferenceRequest,
+    ) =>
+      this.call<SubscribeRecordSettlementReminderPreferenceResponse>(
+        "subscribe",
+        "recordSettlementReminderPreference",
+        request,
+      ),
+  };
+
+  public poster = {
+    renderConfig: (request: PosterRenderConfigRequest) =>
+      this.call<PosterRenderConfigResponse>("poster", "renderConfig", request),
+    savePosterMeta: (request: PosterSaveMetaRequest) =>
+      this.call<PosterSaveMetaResponse>("poster", "savePosterMeta", request),
+  };
+
+  public social = {
+    resolveGroupContext: (request: SocialResolveGroupContextRequest) =>
+      this.call<SocialResolveGroupContextResponse>(
+        "social",
+        "resolveGroupContext",
+        request,
+      ),
+    getGroupRank: (request: SocialGetGroupRankRequest) =>
+      this.call<SocialGetGroupRankResponse>("social", "getGroupRank", request),
+  };
+
+  public leaderboard = {
+    getDaily: (request: LeaderboardGetDailyRequest) =>
+      this.call<LeaderboardGetDailyResponse>(
+        "leaderboard",
+        "getDaily",
+        request,
+      ),
+  };
+
+  public pk = {
+    listOpponentCandidates: (request: PkListOpponentCandidatesRequest) =>
+      this.call<PkListOpponentCandidatesResponse>(
+        "pk",
+        "listOpponentCandidates",
+        request,
+      ),
+    simulate: (request: PkSimulateRequest) =>
+      this.call<PkSimulateResponse>("pk", "simulate", request),
   };
 
   private async call<T>(

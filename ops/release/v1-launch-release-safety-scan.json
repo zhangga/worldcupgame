@@ -1,0 +1,3326 @@
+{
+  "version": "v1-launch-release-safety-scan-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T16:00:00.000+08:00",
+  "status": "pass",
+  "policy": {
+    "redactedAuditOnly": true,
+    "scansJsonArtifactsOnly": false,
+    "scansRawEvidenceFiles": true,
+    "scansPlaytestMarkdown": true,
+    "scansReleaseMarkdownDocs": true,
+    "scansLongRunHarness": true,
+    "scansDataSourceReports": true,
+    "scansLaunchSupportJson": true,
+    "scansSourceConfigJson": true,
+    "scansCocosProfileJson": true,
+    "scansCocosAssetJson": true,
+    "scansClientRuntimeTypeScript": true,
+    "scansCloudBaseRuntimeJavaScript": true,
+    "scansSharedPackageTypeScript": true,
+    "scansToolSupportRuntimeMjs": true,
+    "scansPosterPreviewHtml": true,
+    "scansReleaseToolingRuntimeMjs": true,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "rawEvidenceCommitted": false,
+    "sourceOfTruth": "ops/release/v1-launch-completion-audit.json"
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-completion-audit.json",
+    "ops/release/*.json",
+    "ops/playtest/m17-gray-rollout/*.json",
+    "ops/playtest/**/evidence/*",
+    "ops/playtest/**/*.md",
+    "client/build-matrix/*.json",
+    "cloudbase/database/*.json",
+    "cloudbase/functions/config/*.json",
+    "tools/poster-preview/*.json",
+    "tools/seed/*.json",
+    "client/package.json",
+    "client/tsconfig.json",
+    "client/settings/v2/packages/*.json",
+    "packages/shared/package.json",
+    "packages/shared/tsconfig.json",
+    "client/.creator/*.json",
+    "client/profiles/v2/**/*.json",
+    "client/assets/**/*.meta",
+    "client/assets/**/*.scene",
+    "client/assets/**/*.prefab",
+    "client/assets/**/*.fire",
+    "client/assets/scripts/**/*.ts",
+    "cloudbase/functions/**/*.js",
+    "packages/shared/src/**/*.ts",
+    "tools/seed/*.mjs",
+    "tools/poster-preview/*.mjs",
+    "tools/loadtest/*.mjs",
+    "tools/test/mvp-regression.mjs",
+    "tools/poster-preview/*.html",
+    "tools/release/*.mjs",
+    "AGENTS.md",
+    "README.md",
+    "client/**/*.md",
+    "cloudbase/**/*.md",
+    "packages/**/*.md",
+    "tools/**/*.md",
+    "docs/**/*.md",
+    "ops/data-source/**/*.md",
+    "ops/compliance/**/*.md",
+    "ops/art/**/*.md",
+    "ops/content-calendar/**/*.md",
+    "task_list.json",
+    "progress.md",
+    "ops/data-source/**/*.json"
+  ],
+  "sourceCompletionAudit": {
+    "version": "v1-launch-completion-audit-20260520",
+    "status": "not_complete",
+    "canMarkGoalComplete": false,
+    "canEnterProductionRc": false,
+    "canExpandFullGray": false,
+    "blockingRequirementIds": [
+      "cloudbase_live_smoke",
+      "data_source_live_sample",
+      "wave1_gui_evidence",
+      "ux_game_feel_review",
+      "required_platform_flows",
+      "telemetry_live",
+      "staging_load_test",
+      "ops_m17_mapping_review",
+      "release_decision_guard"
+    ]
+  },
+  "summary": {
+    "scannedArtifactCount": 56,
+    "requiredArtifactCount": 17,
+    "missingRequiredArtifactCount": 0,
+    "violationCount": 0,
+    "rawEvidencePathMatches": 0,
+    "credentialLeakMatches": 0,
+    "privateIdentityMatches": 0,
+    "officialOrGamblingMatches": 0,
+    "rawEvidenceFileCount": 0,
+    "scannedLaunchSupportJsonArtifactCount": 6,
+    "launchSupportJsonViolationCount": 0,
+    "scannedSourceConfigJsonArtifactCount": 11,
+    "sourceConfigJsonViolationCount": 0,
+    "scannedCocosProfileJsonArtifactCount": 10,
+    "cocosProfileJsonViolationCount": 0,
+    "scannedCocosAssetJsonArtifactCount": 81,
+    "cocosAssetJsonViolationCount": 0,
+    "scannedClientRuntimeTypeScriptArtifactCount": 62,
+    "clientRuntimeTypeScriptViolationCount": 0,
+    "scannedCloudBaseRuntimeJavaScriptArtifactCount": 18,
+    "cloudBaseRuntimeJavaScriptViolationCount": 0,
+    "scannedSharedPackageTypeScriptArtifactCount": 29,
+    "sharedPackageTypeScriptViolationCount": 0,
+    "scannedToolSupportRuntimeMjsArtifactCount": 6,
+    "toolSupportRuntimeMjsViolationCount": 0,
+    "scannedPosterPreviewHtmlArtifactCount": 1,
+    "posterPreviewHtmlViolationCount": 0,
+    "scannedReleaseToolingRuntimeMjsArtifactCount": 48,
+    "releaseToolingRuntimeMjsViolationCount": 0,
+    "scannedMarkdownArtifactCount": 10,
+    "markdownViolationCount": 0,
+    "scannedReleaseMarkdownArtifactCount": 52,
+    "docMarkdownViolationCount": 0,
+    "scannedHarnessArtifactCount": 2,
+    "harnessViolationCount": 0,
+    "scannedDataSourceArtifactCount": 0,
+    "dataSourceViolationCount": 0,
+    "stillNoGo": true
+  },
+  "requiredArtifactPaths": [
+    "ops/release/w4-02-rc-checklist.json",
+    "ops/release/v1-launch-completion-audit.json",
+    "ops/release/v1-launch-local-ready-slice.json",
+    "ops/release/v1-launch-blocking-input-request-pack.json",
+    "ops/release/v1-launch-blocking-input-request-pack-freshness.json",
+    "ops/release/v1-launch-review-window-currentness.json",
+    "ops/release/w0-external-readiness-currentness.json",
+    "ops/release/v1-launch-gui-tooling-currentness.json",
+    "ops/release/v1-launch-gui-submission-integrity.json",
+    "ops/release/v1-launch-w0-external-submission-integrity.json",
+    "ops/release/v1-launch-ops-submission-integrity.json",
+    "ops/release/v1-launch-ops-decision-draft-pack.json",
+    "ops/release/v1-launch-ops-decision-submission-integrity.json",
+    "ops/release/v1-launch-submission-readiness-index.json",
+    "ops/release/v1-launch-closure-readiness-index.json",
+    "ops/playtest/m17-gray-rollout/m17-dryrun-readiness-guard.json",
+    "ops/playtest/m17-gray-rollout/m17-ops-closure-readiness.json"
+  ],
+  "missingRequiredArtifacts": [],
+  "scannedArtifacts": [
+    {
+      "path": "ops/playtest/m17-gray-rollout/m17-dryrun-readiness-guard.json",
+      "status": "pass",
+      "byteLength": 4377,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 4958,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/m17-gray-rollout/m17-ops-closure-readiness.json",
+      "status": "pass",
+      "byteLength": 3802,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/ux-game-feel-evidence-index.json",
+      "status": "pass",
+      "byteLength": 16577,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/ux-game-feel-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 3632,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-action-queue.json",
+      "status": "pass",
+      "byteLength": 101190,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-blocker-crosswalk.json",
+      "status": "pass",
+      "byteLength": 90429,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-blocking-input-request-pack-freshness.json",
+      "status": "pass",
+      "byteLength": 2489,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-blocking-input-request-pack.json",
+      "status": "pass",
+      "byteLength": 33199,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-closure-readiness-index.json",
+      "status": "pass",
+      "byteLength": 29075,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-completion-audit.json",
+      "status": "pass",
+      "byteLength": 58987,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-gui-closure-readiness.json",
+      "status": "pass",
+      "byteLength": 5795,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-gui-evidence-preflight.json",
+      "status": "pass",
+      "byteLength": 29005,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-gui-owner-checklist.json",
+      "status": "pass",
+      "byteLength": 19574,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-gui-review-draft-pack.json",
+      "status": "pass",
+      "byteLength": 30810,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-gui-submission-integrity.json",
+      "status": "pass",
+      "byteLength": 5704,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-gui-tooling-currentness.json",
+      "status": "pass",
+      "byteLength": 2699,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-gui-tooling-readiness.json",
+      "status": "pass",
+      "byteLength": 3318,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-local-ready-slice.json",
+      "status": "pass",
+      "byteLength": 52252,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-ops-closure-readiness.json",
+      "status": "pass",
+      "byteLength": 8514,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-ops-decision-draft-pack.json",
+      "status": "pass",
+      "byteLength": 49522,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-ops-decision-submission-integrity.json",
+      "status": "pass",
+      "byteLength": 10868,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-ops-review-draft-pack.json",
+      "status": "pass",
+      "byteLength": 56282,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-ops-submission-integrity.json",
+      "status": "pass",
+      "byteLength": 8534,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-owner-command-integrity.json",
+      "status": "pass",
+      "byteLength": 955012,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-owner-next-actions.json",
+      "status": "pass",
+      "byteLength": 98682,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-review-window-currentness.json",
+      "status": "pass",
+      "byteLength": 2825,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-submission-readiness-index.json",
+      "status": "pass",
+      "byteLength": 36658,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-w0-external-review-draft-pack.json",
+      "status": "pass",
+      "byteLength": 84323,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/v1-launch-w0-external-submission-integrity.json",
+      "status": "pass",
+      "byteLength": 13208,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-01-cloudbase-live-evidence-index.json",
+      "status": "pass",
+      "byteLength": 27930,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 12463,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-01-live-smoke-report-intake-contract.json",
+      "status": "pass",
+      "byteLength": 5704,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-02-data-source-live-evidence-index.json",
+      "status": "pass",
+      "byteLength": 23840,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-02-data-source-live-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 11830,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-02-live-sample-report-intake-contract.json",
+      "status": "pass",
+      "byteLength": 11135,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-external-closure-readiness.json",
+      "status": "pass",
+      "byteLength": 11178,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-external-readiness-currentness.json",
+      "status": "pass",
+      "byteLength": 3325,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w0-external-readiness-snapshot.json",
+      "status": "pass",
+      "byteLength": 9042,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w1-core-flow-gui-evidence-index.json",
+      "status": "pass",
+      "byteLength": 21736,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w1-core-flow-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 8541,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w2-03-pk-gui-evidence-index.json",
+      "status": "pass",
+      "byteLength": 16571,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w2-03-pk-gui-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 6384,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w3-02-telemetry-live-evidence-index.json",
+      "status": "pass",
+      "byteLength": 15526,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w3-02-telemetry-live-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 7755,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w3-04-staging-load-evidence-index.json",
+      "status": "pass",
+      "byteLength": 19949,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w3-04-staging-load-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 10277,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-owner-handoff.json",
+      "status": "pass",
+      "byteLength": 89770,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-owner-review-template-pack.json",
+      "status": "pass",
+      "byteLength": 170340,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-platform-evidence-index.json",
+      "status": "pass",
+      "byteLength": 22337,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-platform-evidence-review-intake-contract.json",
+      "status": "pass",
+      "byteLength": 8940,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-rc-checklist.json",
+      "status": "pass",
+      "byteLength": 51034,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-readiness-summary.json",
+      "status": "pass",
+      "byteLength": 23115,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-release-decision-guard.json",
+      "status": "pass",
+      "byteLength": 11657,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-release-owner-downgrade-intake-contract.json",
+      "status": "pass",
+      "byteLength": 10242,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/release/w4-02-review-snapshot.json",
+      "status": "pass",
+      "byteLength": 58263,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedLaunchSupportJsonArtifacts": [
+    {
+      "path": "client/build-matrix/w4-01-build-matrix.json",
+      "status": "pass",
+      "byteLength": 5498,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/database/m05-indexes.json",
+      "status": "pass",
+      "byteLength": 7102,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/config/client-config-presets.json",
+      "status": "pass",
+      "byteLength": 4645,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/poster-preview/poster-templates.json",
+      "status": "pass",
+      "byteLength": 6708,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/seed/m07-source-fixtures.json",
+      "status": "pass",
+      "byteLength": 3767,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/seed/mock-matches.json",
+      "status": "pass",
+      "byteLength": 2646,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedSourceConfigJsonArtifacts": [
+    {
+      "path": "client/package.json",
+      "status": "pass",
+      "byteLength": 116,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/tsconfig.json",
+      "status": "pass",
+      "byteLength": 302,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/settings/v2/packages/builder.json",
+      "status": "pass",
+      "byteLength": 108,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/settings/v2/packages/cocos-service.json",
+      "status": "pass",
+      "byteLength": 374,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/settings/v2/packages/device.json",
+      "status": "pass",
+      "byteLength": 29,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/settings/v2/packages/engine.json",
+      "status": "pass",
+      "byteLength": 5139,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/settings/v2/packages/information.json",
+      "status": "pass",
+      "byteLength": 588,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/settings/v2/packages/program.json",
+      "status": "pass",
+      "byteLength": 29,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/settings/v2/packages/project.json",
+      "status": "pass",
+      "byteLength": 122,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/package.json",
+      "status": "pass",
+      "byteLength": 316,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/tsconfig.json",
+      "status": "pass",
+      "byteLength": 367,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedCocosProfileJsonArtifacts": [
+    {
+      "path": "client/.creator/default-meta.json",
+      "status": "pass",
+      "byteLength": 48,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/editor/packages.json",
+      "status": "pass",
+      "byteLength": 3,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/packages/builder.json",
+      "status": "pass",
+      "byteLength": 60,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/packages/device.json",
+      "status": "pass",
+      "byteLength": 29,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/packages/engine.json",
+      "status": "pass",
+      "byteLength": 30,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/packages/program.json",
+      "status": "pass",
+      "byteLength": 29,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/packages/project.json",
+      "status": "pass",
+      "byteLength": 29,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/packages/reference-image.json",
+      "status": "pass",
+      "byteLength": 139,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/packages/scene.json",
+      "status": "pass",
+      "byteLength": 3571,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/profiles/v2/packages/server.json",
+      "status": "pass",
+      "byteLength": 52,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedCocosAssetJsonArtifacts": [
+    {
+      "path": "client/assets/scenes.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scenes/Main.scene",
+      "status": "pass",
+      "byteLength": 14727,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scenes/Main.scene.meta",
+      "status": "pass",
+      "byteLength": 181,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppBootstrap.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppFeedback.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppRouter.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppState.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppTelemetry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/FeatureGateVisibility.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/PostMatchShareBandLayout.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/match.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/match/MatchCenterEntry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/match/MatchTelemetry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/match/MatchViewModels.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization/MonetizationTelemetry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization/RewardedVideoDoubleReward.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization/WxRewardedVideoAdapter.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization/index.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingController.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingEntry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingOptions.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingPresenter.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingStateMachine.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingTelemetry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingValidation.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/PlayerHomeController.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/PlayerTelemetry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/PlayerViewModel.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/ResourceAllocationController.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/ResourceAllocationViewModel.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/prediction.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/prediction/L1PredictionController.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/prediction/MatchPredictionController.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement/SettlementClaimController.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement/SettlementClaimViewModel.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement/SettlementResourceAllocationViewModel.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement/SettlementTelemetry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/FriendPkMvpEntry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/FriendPkOpponentFlow.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/FriendPkReport.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/GroupContextRuntime.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/GroupPredictionCard.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/GroupPredictionMvpEntry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/LeaderboardMvpEntry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/LeaderboardViewModel.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/PosterMvpEntry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/PosterRuntimeFlow.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/PosterTemplateCatalog.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/SocialTelemetry.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/index.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/subscribe.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/subscribe/SettlementReminderSubscribeFlow.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/subscribe/SettlementReminderSubscribeViewModel.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/subscribe/index.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/ApiClient.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/ApiTypes.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/CloudBaseApiClient.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/MockApiClient.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/createApiClient.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/platform.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/platform/CocosPlatformAdapter.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/platform/PlatformAdapter.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/platform/createPlatformAdapter.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/telemetry.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/telemetry/TelemetryService.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/telemetry/index.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui.meta",
+      "status": "pass",
+      "byteLength": 169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui/GameUiFactory.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui/GameUiMotion.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui/GameUiState.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui/GameUiTheme.ts.meta",
+      "status": "pass",
+      "byteLength": 171,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedClientRuntimeTypeScriptArtifacts": [
+    {
+      "path": "client/assets/scripts/app/AppBootstrap.ts",
+      "status": "pass",
+      "byteLength": 36350,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppFeedback.ts",
+      "status": "pass",
+      "byteLength": 559,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppRouter.ts",
+      "status": "pass",
+      "byteLength": 1088,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppState.ts",
+      "status": "pass",
+      "byteLength": 1293,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/AppTelemetry.ts",
+      "status": "pass",
+      "byteLength": 2216,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/FeatureGateVisibility.ts",
+      "status": "pass",
+      "byteLength": 1172,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/app/PostMatchShareBandLayout.ts",
+      "status": "pass",
+      "byteLength": 2068,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/match/MatchCenterEntry.ts",
+      "status": "pass",
+      "byteLength": 23883,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/match/MatchTelemetry.ts",
+      "status": "pass",
+      "byteLength": 816,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/match/MatchViewModels.ts",
+      "status": "pass",
+      "byteLength": 8264,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization/MonetizationTelemetry.ts",
+      "status": "pass",
+      "byteLength": 1089,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization/RewardedVideoDoubleReward.ts",
+      "status": "pass",
+      "byteLength": 7417,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization/WxRewardedVideoAdapter.ts",
+      "status": "pass",
+      "byteLength": 4118,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/monetization/index.ts",
+      "status": "pass",
+      "byteLength": 900,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingController.ts",
+      "status": "pass",
+      "byteLength": 13441,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingEntry.ts",
+      "status": "pass",
+      "byteLength": 2018,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingOptions.ts",
+      "status": "pass",
+      "byteLength": 4998,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingPresenter.ts",
+      "status": "pass",
+      "byteLength": 2277,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingStateMachine.ts",
+      "status": "pass",
+      "byteLength": 2292,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingTelemetry.ts",
+      "status": "pass",
+      "byteLength": 786,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/onboarding/OnboardingValidation.ts",
+      "status": "pass",
+      "byteLength": 2446,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/PlayerHomeController.ts",
+      "status": "pass",
+      "byteLength": 24898,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/PlayerTelemetry.ts",
+      "status": "pass",
+      "byteLength": 1211,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/PlayerViewModel.ts",
+      "status": "pass",
+      "byteLength": 4684,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/ResourceAllocationController.ts",
+      "status": "pass",
+      "byteLength": 6168,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/player/ResourceAllocationViewModel.ts",
+      "status": "pass",
+      "byteLength": 5251,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/prediction/L1PredictionController.ts",
+      "status": "pass",
+      "byteLength": 1576,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/prediction/MatchPredictionController.ts",
+      "status": "pass",
+      "byteLength": 9016,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement/SettlementClaimController.ts",
+      "status": "pass",
+      "byteLength": 7559,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement/SettlementClaimViewModel.ts",
+      "status": "pass",
+      "byteLength": 5036,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement/SettlementResourceAllocationViewModel.ts",
+      "status": "pass",
+      "byteLength": 1041,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/settlement/SettlementTelemetry.ts",
+      "status": "pass",
+      "byteLength": 1159,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/FriendPkMvpEntry.ts",
+      "status": "pass",
+      "byteLength": 6738,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/FriendPkOpponentFlow.ts",
+      "status": "pass",
+      "byteLength": 7541,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/FriendPkReport.ts",
+      "status": "pass",
+      "byteLength": 2980,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/GroupContextRuntime.ts",
+      "status": "pass",
+      "byteLength": 3962,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/GroupPredictionCard.ts",
+      "status": "pass",
+      "byteLength": 4565,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/GroupPredictionMvpEntry.ts",
+      "status": "pass",
+      "byteLength": 5071,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/LeaderboardMvpEntry.ts",
+      "status": "pass",
+      "byteLength": 3978,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/LeaderboardViewModel.ts",
+      "status": "pass",
+      "byteLength": 5214,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/PosterMvpEntry.ts",
+      "status": "pass",
+      "byteLength": 5738,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/PosterRuntimeFlow.ts",
+      "status": "pass",
+      "byteLength": 4358,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/PosterTemplateCatalog.ts",
+      "status": "pass",
+      "byteLength": 9100,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/SocialTelemetry.ts",
+      "status": "pass",
+      "byteLength": 2951,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/social/index.ts",
+      "status": "pass",
+      "byteLength": 3182,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/subscribe/SettlementReminderSubscribeFlow.ts",
+      "status": "pass",
+      "byteLength": 3471,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/subscribe/SettlementReminderSubscribeViewModel.ts",
+      "status": "pass",
+      "byteLength": 2516,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/features/subscribe/index.ts",
+      "status": "pass",
+      "byteLength": 107,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/ApiClient.ts",
+      "status": "pass",
+      "byteLength": 9928,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/ApiTypes.ts",
+      "status": "pass",
+      "byteLength": 15543,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/CloudBaseApiClient.ts",
+      "status": "pass",
+      "byteLength": 5830,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/MockApiClient.ts",
+      "status": "pass",
+      "byteLength": 34998,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/api/createApiClient.ts",
+      "status": "pass",
+      "byteLength": 385,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/platform/CocosPlatformAdapter.ts",
+      "status": "pass",
+      "byteLength": 6176,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/platform/PlatformAdapter.ts",
+      "status": "pass",
+      "byteLength": 2085,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/platform/createPlatformAdapter.ts",
+      "status": "pass",
+      "byteLength": 220,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/telemetry/TelemetryService.ts",
+      "status": "pass",
+      "byteLength": 10431,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/services/telemetry/index.ts",
+      "status": "pass",
+      "byteLength": 347,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui/GameUiFactory.ts",
+      "status": "pass",
+      "byteLength": 20256,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui/GameUiMotion.ts",
+      "status": "pass",
+      "byteLength": 931,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui/GameUiState.ts",
+      "status": "pass",
+      "byteLength": 1934,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/assets/scripts/ui/GameUiTheme.ts",
+      "status": "pass",
+      "byteLength": 2216,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedCloudBaseRuntimeJavaScriptArtifacts": [
+    {
+      "path": "cloudbase/functions/_shared/inventory.js",
+      "status": "pass",
+      "byteLength": 1765,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/_shared/store.js",
+      "status": "pass",
+      "byteLength": 21078,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/ad/index.js",
+      "status": "pass",
+      "byteLength": 12258,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/admin/index.js",
+      "status": "pass",
+      "byteLength": 21880,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/auth/index.js",
+      "status": "pass",
+      "byteLength": 7897,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/config/index.js",
+      "status": "pass",
+      "byteLength": 10432,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/leaderboard/index.js",
+      "status": "pass",
+      "byteLength": 20403,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/match/fixture-adapter.js",
+      "status": "pass",
+      "byteLength": 11068,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/match/index.js",
+      "status": "pass",
+      "byteLength": 3991,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/match/mock-store.js",
+      "status": "pass",
+      "byteLength": 5620,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/pk/index.js",
+      "status": "pass",
+      "byteLength": 13415,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/player/index.js",
+      "status": "pass",
+      "byteLength": 9936,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/poster/index.js",
+      "status": "pass",
+      "byteLength": 8194,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/prediction/index.js",
+      "status": "pass",
+      "byteLength": 10263,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/settlement/index.js",
+      "status": "pass",
+      "byteLength": 8203,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/social/index.js",
+      "status": "pass",
+      "byteLength": 11186,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/subscribe/index.js",
+      "status": "pass",
+      "byteLength": 3398,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/telemetry/index.js",
+      "status": "pass",
+      "byteLength": 7378,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedSharedPackageTypeScriptArtifacts": [
+    {
+      "path": "packages/shared/src/constants/attributes.ts",
+      "status": "pass",
+      "byteLength": 567,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/constants/errors.ts",
+      "status": "pass",
+      "byteLength": 1839,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/constants/index.ts",
+      "status": "pass",
+      "byteLength": 186,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/constants/matches.ts",
+      "status": "pass",
+      "byteLength": 696,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/constants/predictions.ts",
+      "status": "pass",
+      "byteLength": 1115,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/constants/ranks.ts",
+      "status": "pass",
+      "byteLength": 1097,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/constants/resources.ts",
+      "status": "pass",
+      "byteLength": 350,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "status": "pass",
+      "byteLength": 142,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/rules/index.ts",
+      "status": "pass",
+      "byteLength": 176,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/rules/player-templates.ts",
+      "status": "pass",
+      "byteLength": 2784,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/rules/prediction-settlement.ts",
+      "status": "pass",
+      "byteLength": 3097,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/rules/ranks.ts",
+      "status": "pass",
+      "byteLength": 1781,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/rules/rewards.ts",
+      "status": "pass",
+      "byteLength": 1727,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/rules/upgrade-cost.ts",
+      "status": "pass",
+      "byteLength": 1665,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/schemas/common.ts",
+      "status": "pass",
+      "byteLength": 1450,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/schemas/create-player.ts",
+      "status": "pass",
+      "byteLength": 2507,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/schemas/index.ts",
+      "status": "pass",
+      "byteLength": 145,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/schemas/submit-prediction.ts",
+      "status": "pass",
+      "byteLength": 5428,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/schemas/upgrade-attribute.ts",
+      "status": "pass",
+      "byteLength": 1561,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/common.ts",
+      "status": "pass",
+      "byteLength": 546,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/index.ts",
+      "status": "pass",
+      "byteLength": 267,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/inventory.ts",
+      "status": "pass",
+      "byteLength": 535,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/match.ts",
+      "status": "pass",
+      "byteLength": 925,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/player.ts",
+      "status": "pass",
+      "byteLength": 886,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/prediction.ts",
+      "status": "pass",
+      "byteLength": 1367,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/reward.ts",
+      "status": "pass",
+      "byteLength": 892,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/settlement.ts",
+      "status": "pass",
+      "byteLength": 746,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/team.ts",
+      "status": "pass",
+      "byteLength": 458,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/src/types/user.ts",
+      "status": "pass",
+      "byteLength": 531,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedToolSupportRuntimeMjsArtifacts": [
+    {
+      "path": "tools/loadtest/m16-settlement-loadtest.mjs",
+      "status": "pass",
+      "byteLength": 17664,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/poster-preview/poster-preview.mjs",
+      "status": "pass",
+      "byteLength": 10374,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/seed/w0-01-cloudbase-live-smoke-preflight.mjs",
+      "status": "pass",
+      "byteLength": 7257,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/seed/w0-01-cloudbase-live-smoke-suite.mjs",
+      "status": "pass",
+      "byteLength": 9746,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/seed/w0-02-live-sample.mjs",
+      "status": "pass",
+      "byteLength": 21571,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/test/mvp-regression.mjs",
+      "status": "pass",
+      "byteLength": 50035,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedPosterPreviewHtmlArtifacts": [
+    {
+      "path": "tools/poster-preview/poster-preview.html",
+      "status": "pass",
+      "byteLength": 9285,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedReleaseToolingRuntimeMjsArtifacts": [
+    {
+      "path": "tools/release/m17-dryrun-readiness-guard.mjs",
+      "status": "pass",
+      "byteLength": 13572,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/m17-mapping-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 18342,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/m17-ops-closure-readiness.mjs",
+      "status": "pass",
+      "byteLength": 11861,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/ux-game-feel-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 15311,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-action-queue.mjs",
+      "status": "pass",
+      "byteLength": 21170,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-blocker-crosswalk.mjs",
+      "status": "pass",
+      "byteLength": 18411,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-blocking-input-request-pack-freshness.mjs",
+      "status": "pass",
+      "byteLength": 13131,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-blocking-input-request-pack.mjs",
+      "status": "pass",
+      "byteLength": 14956,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-closure-readiness-index.mjs",
+      "status": "pass",
+      "byteLength": 18604,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-completion-audit.mjs",
+      "status": "pass",
+      "byteLength": 63729,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-gui-closure-readiness.mjs",
+      "status": "pass",
+      "byteLength": 11362,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-gui-evidence-preflight.mjs",
+      "status": "pass",
+      "byteLength": 18320,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-gui-owner-checklist.mjs",
+      "status": "pass",
+      "byteLength": 7037,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-gui-review-draft-pack.mjs",
+      "status": "pass",
+      "byteLength": 9130,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-gui-submission-integrity.mjs",
+      "status": "pass",
+      "byteLength": 12463,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-gui-tooling-currentness.mjs",
+      "status": "pass",
+      "byteLength": 7473,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-gui-tooling-readiness.mjs",
+      "status": "pass",
+      "byteLength": 11523,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-local-ready-slice.mjs",
+      "status": "pass",
+      "byteLength": 22255,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-ops-closure-readiness.mjs",
+      "status": "pass",
+      "byteLength": 14396,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-ops-decision-draft-pack.mjs",
+      "status": "pass",
+      "byteLength": 14313,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-ops-decision-submission-integrity.mjs",
+      "status": "pass",
+      "byteLength": 15581,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-ops-review-draft-pack.mjs",
+      "status": "pass",
+      "byteLength": 9455,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-ops-submission-integrity.mjs",
+      "status": "pass",
+      "byteLength": 14074,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-owner-command-integrity.mjs",
+      "status": "pass",
+      "byteLength": 12030,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-owner-next-actions.mjs",
+      "status": "pass",
+      "byteLength": 15671,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-release-safety-scan.mjs",
+      "status": "pass",
+      "byteLength": 40867,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-review-window-currentness.mjs",
+      "status": "pass",
+      "byteLength": 6541,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-submission-readiness-index.mjs",
+      "status": "pass",
+      "byteLength": 13469,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-w0-external-review-draft-pack.mjs",
+      "status": "pass",
+      "byteLength": 12807,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/v1-launch-w0-external-submission-integrity.mjs",
+      "status": "pass",
+      "byteLength": 15573,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w0-01-cloudbase-live-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 14149,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w0-01-live-smoke-report-intake.mjs",
+      "status": "pass",
+      "byteLength": 10359,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w0-02-data-source-live-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 16694,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w0-02-live-sample-report-intake.mjs",
+      "status": "pass",
+      "byteLength": 12570,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w0-external-closure-readiness.mjs",
+      "status": "pass",
+      "byteLength": 17227,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w0-external-readiness-currentness.mjs",
+      "status": "pass",
+      "byteLength": 7673,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w0-external-readiness-snapshot.mjs",
+      "status": "pass",
+      "byteLength": 11799,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w1-core-flow-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 16291,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w2-03-pk-gui-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 14897,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w3-02-telemetry-live-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 15326,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w3-04-staging-load-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 14958,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w4-02-owner-handoff.mjs",
+      "status": "pass",
+      "byteLength": 33458,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w4-02-owner-review-template-pack.mjs",
+      "status": "pass",
+      "byteLength": 28704,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w4-02-platform-evidence-review-intake.mjs",
+      "status": "pass",
+      "byteLength": 14300,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w4-02-readiness-summary.mjs",
+      "status": "pass",
+      "byteLength": 9453,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w4-02-release-decision-guard.mjs",
+      "status": "pass",
+      "byteLength": 29884,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w4-02-release-owner-downgrade-intake.mjs",
+      "status": "pass",
+      "byteLength": 15428,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/release/w4-02-review-snapshot.mjs",
+      "status": "pass",
+      "byteLength": 21047,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedMarkdownArtifacts": [
+    {
+      "path": "ops/playtest/interview-guide.md",
+      "status": "pass",
+      "byteLength": 5379,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/m15-gui-qa/m15-full-qa-report.md",
+      "status": "pass",
+      "byteLength": 23125,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/m15-gui-qa/ux01-portrait-evidence-index.md",
+      "status": "pass",
+      "byteLength": 8081,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/m17-gray-rollout/m17-dryrun-report.md",
+      "status": "pass",
+      "byteLength": 13327,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/m17-gray-rollout/m17-gray-rollout-command-center.md",
+      "status": "pass",
+      "byteLength": 15005,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/m17-gray-rollout/m17-gray-rollout-report.md",
+      "status": "pass",
+      "byteLength": 6654,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/seed-user-pool.md",
+      "status": "pass",
+      "byteLength": 11775,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/stage-1-feedback-log.md",
+      "status": "pass",
+      "byteLength": 9400,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/stage-1-playtest-sop.md",
+      "status": "pass",
+      "byteLength": 7148,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/playtest/stage-1-test-script.md",
+      "status": "pass",
+      "byteLength": 8836,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedReleaseMarkdownArtifacts": [
+    {
+      "path": "AGENTS.md",
+      "status": "pass",
+      "byteLength": 11523,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "README.md",
+      "status": "pass",
+      "byteLength": 3982,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "client/README.md",
+      "status": "pass",
+      "byteLength": 1023,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/README.md",
+      "status": "pass",
+      "byteLength": 1043,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/database/collections.md",
+      "status": "pass",
+      "byteLength": 10689,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/README.md",
+      "status": "pass",
+      "byteLength": 1050,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/admin/README.md",
+      "status": "pass",
+      "byteLength": 558,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/auth/README.md",
+      "status": "pass",
+      "byteLength": 652,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/match/README.md",
+      "status": "pass",
+      "byteLength": 1920,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/player/README.md",
+      "status": "pass",
+      "byteLength": 449,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/prediction/README.md",
+      "status": "pass",
+      "byteLength": 1441,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "cloudbase/functions/settlement/README.md",
+      "status": "pass",
+      "byteLength": 758,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/2026-football-mini-game-dual-track-plan.md",
+      "status": "pass",
+      "byteLength": 22370,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/api/README.md",
+      "status": "pass",
+      "byteLength": 821,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/api/admin-tools.md",
+      "status": "pass",
+      "byteLength": 9492,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/api/cloud-functions.md",
+      "status": "pass",
+      "byteLength": 26837,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "status": "pass",
+      "byteLength": 760,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/architecture/client-app.md",
+      "status": "pass",
+      "byteLength": 8169,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/architecture/database.md",
+      "status": "pass",
+      "byteLength": 13471,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/architecture/domain-model.md",
+      "status": "pass",
+      "byteLength": 4875,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/architecture/settlement.md",
+      "status": "pass",
+      "byteLength": 15843,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/architecture/telemetry.md",
+      "status": "pass",
+      "byteLength": 11710,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/decisions/0001-project-structure.md",
+      "status": "pass",
+      "byteLength": 2847,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/decisions/0002-cloud-function-routing.md",
+      "status": "pass",
+      "byteLength": 1656,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/decisions/0003-prediction-duplicate-submit.md",
+      "status": "pass",
+      "byteLength": 1635,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/decisions/0004-client-route-integration.md",
+      "status": "pass",
+      "byteLength": 2426,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/decisions/0005-payment-pass-disabled-by-default.md",
+      "status": "pass",
+      "byteLength": 2225,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/decisions/0006-official-project-name.md",
+      "status": "pass",
+      "byteLength": 1028,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/decisions/0007-data-source-and-settlement-policy.md",
+      "status": "pass",
+      "byteLength": 2742,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/plans/mvp-completion-plan.md",
+      "status": "pass",
+      "byteLength": 15856,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/plans/mvp-test-plan.md",
+      "status": "pass",
+      "byteLength": 111466,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/plans/stage-1-acceptance.md",
+      "status": "pass",
+      "byteLength": 8405,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/plans/v1-launch-product-plan.md",
+      "status": "pass",
+      "byteLength": 153258,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/product/README.md",
+      "status": "pass",
+      "byteLength": 725,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/product/art-scope.md",
+      "status": "pass",
+      "byteLength": 5887,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/product/onboarding-flow.md",
+      "status": "pass",
+      "byteLength": 3927,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/product/player-growth.md",
+      "status": "pass",
+      "byteLength": 10043,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/product/prediction-flow.md",
+      "status": "pass",
+      "byteLength": 5708,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/product/prediction-rules.md",
+      "status": "pass",
+      "byteLength": 2586,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/product/social-v1.md",
+      "status": "pass",
+      "byteLength": 22727,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/project-progress-board.md",
+      "status": "pass",
+      "byteLength": 90537,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "docs/subagent-dispatch-quickstart.md",
+      "status": "pass",
+      "byteLength": 77182,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/art/asset-list-v1.md",
+      "status": "pass",
+      "byteLength": 9349,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/art/outsourcing-quote-sheet.md",
+      "status": "pass",
+      "byteLength": 4083,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/art/style-brief.md",
+      "status": "pass",
+      "byteLength": 4944,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/compliance/README.md",
+      "status": "pass",
+      "byteLength": 26076,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/content-calendar/2026-05-02-to-2026-05-13.md",
+      "status": "pass",
+      "byteLength": 6696,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/content-calendar/2026-05-14-to-2026-05-31-m17-gray.md",
+      "status": "pass",
+      "byteLength": 8422,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "ops/data-source/README.md",
+      "status": "pass",
+      "byteLength": 23440,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "packages/shared/README.md",
+      "status": "pass",
+      "byteLength": 883,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/loadtest/README.md",
+      "status": "pass",
+      "byteLength": 4179,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "tools/seed/README.md",
+      "status": "pass",
+      "byteLength": 4057,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedHarnessArtifacts": [
+    {
+      "path": "task_list.json",
+      "status": "pass",
+      "byteLength": 567423,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    },
+    {
+      "path": "progress.md",
+      "status": "pass",
+      "byteLength": 2283,
+      "violationCount": 0,
+      "violationTypes": [],
+      "violations": []
+    }
+  ],
+  "scannedDataSourceArtifacts": [],
+  "rawEvidenceFiles": [],
+  "violations": [],
+  "nextCommands": [
+    "node tools/release/v1-launch-release-safety-scan.mjs --print",
+    "node tools/release/v1-launch-release-safety-scan.test.mjs",
+    "node tools/test/mvp-regression.mjs"
+  ]
+}

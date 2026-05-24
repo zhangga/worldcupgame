@@ -1,0 +1,120 @@
+{
+  "version": "v1-launch-gui-tooling-readiness-20260523",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-23T11:35:00.000+08:00",
+  "checkedAt": "2026-05-23T11:35:00+08:00",
+  "status": "ready_for_manual_gui_capture",
+  "owner": "E",
+  "policy": {
+    "redactedLocalProbeOnly": true,
+    "rawEvidenceCommitted": false,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "recordsApplicationNamesOnly": true
+  },
+  "generatedFrom": [
+    "client/settings/v2/packages/project.json",
+    "client/settings/v2/packages/builder.json",
+    "client/settings/v2/packages/information.json",
+    "client/assets/scenes/Main.scene",
+    "local application name scan"
+  ],
+  "guiEvidenceRequirements": [
+    "wave1_gui_evidence",
+    "ux_game_feel_review"
+  ],
+  "requiredViewport": {
+    "orientation": "portrait",
+    "width": 720,
+    "height": 1280
+  },
+  "summary": {
+    "projectConfigReady": true,
+    "cocosAppAvailable": true,
+    "wechatDevToolsAvailable": true,
+    "optionalCliReady": false,
+    "readyForManualGuiCapture": true,
+    "blockingProjectIds": [],
+    "blockingToolIds": [],
+    "canCloseGuiEvidence": false,
+    "stillNoGo": true
+  },
+  "projectChecks": [
+    {
+      "id": "cocos_project_design_resolution",
+      "status": "pass",
+      "expected": "720x1280",
+      "actual": "720x1280",
+      "requiredForManualCapture": true
+    },
+    {
+      "id": "wechatgame_orientation",
+      "status": "pass",
+      "expected": "portrait",
+      "actual": "portrait",
+      "requiredForManualCapture": true
+    },
+    {
+      "id": "main_scene_present",
+      "status": "pass",
+      "expected": "client/assets/scenes/Main.scene",
+      "actual": "present",
+      "requiredForManualCapture": true
+    }
+  ],
+  "toolingChecks": [
+    {
+      "id": "cocos_desktop_app",
+      "status": "pass",
+      "requiredForManualCapture": true,
+      "detectedApplicationNames": [
+        "Cocos",
+        "CocosDashboard.app"
+      ]
+    },
+    {
+      "id": "wechat_devtools_app",
+      "status": "pass",
+      "requiredForManualCapture": true,
+      "detectedApplicationNames": [
+        "wechatwebdevtools.app"
+      ]
+    },
+    {
+      "id": "cocos_cli",
+      "status": "optional_missing",
+      "requiredForManualCapture": false,
+      "detectedApplicationNames": []
+    },
+    {
+      "id": "wechat_devtools_cli",
+      "status": "pass",
+      "requiredForManualCapture": false,
+      "detectedApplicationNames": []
+    }
+  ],
+  "cocosInformation": {
+    "profileVersion": "1.0.1",
+    "customSplash": {
+      "enable": true,
+      "complete": false,
+      "formHost": "creator-api.cocos.com",
+      "formSidRedacted": true
+    },
+    "removeSplash": {
+      "enable": true,
+      "complete": false,
+      "formHost": "creator-api.cocos.com",
+      "formSidRedacted": true
+    },
+    "releaseRisk": "needs_release_owner_confirmation"
+  },
+  "nextCommands": [
+    "node tools/release/v1-launch-gui-tooling-readiness.mjs --checked-at 2026-05-23T11:35:00+08:00 --print",
+    "node tools/release/v1-launch-gui-evidence-preflight.mjs --print",
+    "manual: open Cocos Creator or Cocos Dashboard and capture 720x1280 Cocos Preview evidence ids",
+    "manual: open WeChat DevTools and capture 720x1280 WDT evidence ids"
+  ],
+  "stillNoGo": true
+}

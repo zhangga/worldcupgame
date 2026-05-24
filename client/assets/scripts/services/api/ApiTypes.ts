@@ -14,7 +14,9 @@ export type ClientFeatureFlagKey =
   | "ad"
   | "poster"
   | "groupShare"
-  | "leaderboard";
+  | "pk"
+  | "leaderboard"
+  | "subscribe";
 
 export interface ClientFeatureGateDto {
   enabled: boolean;
@@ -33,12 +35,24 @@ export interface ClientMaintenanceConfigDto {
   message?: string;
 }
 
+export type SubscribeTemplateStatus = "missing" | "pending_review" | "ready";
+
+export interface ClientSettlementReminderSubscribeConfigDto {
+  templateStatus: SubscribeTemplateStatus;
+  templateId?: string;
+}
+
+export interface ClientSubscribeConfigDto {
+  settlementReminder: ClientSettlementReminderSubscribeConfigDto;
+}
+
 export type SharedErrorCode =
   | "AUTH_REQUIRED"
   | "USER_NOT_FOUND"
   | "PLAYER_NOT_FOUND"
   | "PLAYER_ALREADY_EXISTS"
   | "PLAYER_NAME_INVALID"
+  | "PLAYER_STATE_INVALID"
   | "PLAYER_TEMPLATE_INVALID"
   | "MATCH_NOT_FOUND"
   | "MATCH_LOCKED"
@@ -284,6 +298,7 @@ export interface RewardDto {
 }
 
 export interface AuthLoginRequest {
+  code?: string;
   profile?: UserProfileDto;
 }
 
@@ -401,6 +416,277 @@ export interface SettlementClaimResponse {
   inventory: InventoryDto;
 }
 
+export type SubscribeReminderPreferenceStatus = "authorized" | "denied";
+
+export interface SubscribeGetSettlementReminderConfigRequest {
+  templateId?: string;
+}
+
+export interface SubscribeGetSettlementReminderConfigResponse {
+  scene: "settlement_result_ready";
+  available: boolean;
+  templateStatus: SubscribeTemplateStatus;
+  templateId?: string;
+  hiddenReason?: "template_missing" | "template_pending_review";
+  requestedAt: IsoDateTimeString;
+}
+
+export interface SubscribeRecordSettlementReminderPreferenceRequest {
+  templateId: string;
+  matchId: EntityId;
+  status: SubscribeReminderPreferenceStatus;
+}
+
+export interface SubscribeRecordSettlementReminderPreferenceResponse {
+  preferenceKey: string;
+  templateId: string;
+  matchId: EntityId;
+  status: SubscribeReminderPreferenceStatus;
+  shouldRequestAgain: boolean;
+  message: string;
+  recordedAt: IsoDateTimeString;
+}
+
+export type PosterMetaStatus = "rendered" | "saved";
+
+export interface PosterMetaDto {
+  id: EntityId;
+  userId: EntityId;
+  templateId: string;
+  templateType: string;
+  sourceScene: string;
+  status: PosterMetaStatus;
+  imagePath: string;
+  posterData: Record<string, string>;
+  renderVersion: string;
+  createdAt: IsoDateTimeString;
+  updatedAt: IsoDateTimeString;
+  savedAt?: IsoDateTimeString;
+}
+
+export interface PosterRenderConfigRequest {
+  templateId: string;
+  posterData?: Record<string, string>;
+  sourceScene?: string;
+}
+
+export interface PosterRuntimeTemplateDto {
+  id: string;
+  name: string;
+  type: string;
+  package?: string;
+  fields: readonly string[];
+  copy?: Record<string, string>;
+}
+
+export interface PosterRenderConfigResponse {
+  template: PosterRuntimeTemplateDto;
+  renderConfig: {
+    canvas?: {
+      width: number;
+      height: number;
+    };
+    fields: readonly string[];
+    layout?: Record<string, unknown>;
+    palette?: Record<string, string>;
+    assetIds?: Record<string, string>;
+  };
+  imagePath: string;
+  posterMeta: PosterMetaDto;
+  sharePayload: {
+    title: string;
+    imagePath: string;
+    query: Record<string, string>;
+  };
+}
+
+export interface PosterSaveMetaRequest {
+  posterMeta: PosterMetaDto;
+}
+
+export interface PosterSaveMetaResponse {
+  posterMeta: PosterMetaDto;
+  idempotent: boolean;
+}
+
+export type SocialGroupKeyMode = "mock" | "provided" | "wechat_group";
+
+export interface SocialResolveGroupContextRequest {
+  shareTicket?: string;
+  sourceGroupKey?: string;
+  encryptedData?: string;
+  iv?: string;
+  decryptedGroupId?: string;
+}
+
+export interface SocialResolveGroupContextResponse {
+  sourceGroupKey: EntityId;
+  groupKeyMode: SocialGroupKeyMode;
+  resolved: boolean;
+  fallbackReason?:
+    | "share_ticket_missing"
+    | "group_decrypt_unavailable"
+    | "resolve_failed";
+  resolvedAt: IsoDateTimeString;
+}
+
+export interface SocialGroupRankEntryDto {
+  rank: number;
+  userId: EntityId;
+  playerId: EntityId;
+  playerName: string;
+  score: number;
+  predictionCount: number;
+  bestLevel: PredictionLevel | string;
+  hitText?: string;
+}
+
+export interface SocialGetGroupRankRequest {
+  matchId: EntityId;
+  sourceGroupKey: EntityId;
+}
+
+export interface SocialGetGroupRankResponse {
+  matchId: EntityId;
+  sourceGroupKey: EntityId;
+  groupKeyMode?: "mock" | "provided";
+  rankSource?: "prediction_store" | "mock_fallback";
+  entries: readonly SocialGroupRankEntryDto[];
+  updatedAt?: IsoDateTimeString;
+}
+
+export type LeaderboardScope = "world" | "friends" | "team";
+export type LeaderboardScoreType = "rankScore" | "predictionScore";
+export type LeaderboardProfileMode = "authorized" | "fallback";
+
+export interface LeaderboardEntryDto {
+  rank: number;
+  userId: EntityId;
+  playerId: EntityId;
+  displayName: string;
+  playerName?: string;
+  score: number;
+  rankKey?: string;
+  rankLabel?: string;
+  predictionCount?: number;
+  bestLevel?: string;
+  avatarUrl?: string;
+  avatarFallback?: string;
+  profileMode?: LeaderboardProfileMode;
+  updatedAt?: IsoDateTimeString;
+}
+
+export interface LeaderboardReviewItemDto {
+  userId: EntityId;
+  playerId: EntityId;
+  scoreType: LeaderboardScoreType;
+  score: number;
+  reason: string;
+}
+
+export interface LeaderboardGetDailyRequest {
+  scope?: LeaderboardScope;
+  scoreType?: LeaderboardScoreType;
+  dateKey?: string;
+}
+
+export interface LeaderboardGetDailyResponse {
+  boardId?: string;
+  scope: LeaderboardScope;
+  scoreType: LeaderboardScoreType;
+  dateKey: string;
+  timezone?: string;
+  entries: readonly LeaderboardEntryDto[];
+  myEntry?: LeaderboardEntryDto;
+  totalCount?: number;
+  filteredCount?: number;
+  reviewItems?: readonly LeaderboardReviewItemDto[];
+  rankSource?: string;
+  degraded?: boolean;
+  degradedReason?: string;
+  emptyText?: string;
+  updatedAt?: IsoDateTimeString;
+}
+
+export type PkOpponentCandidateSource =
+  | "group"
+  | "leaderboard"
+  | "recent"
+  | "ai";
+
+export interface PkOpponentCandidateDto {
+  playerId: EntityId;
+  userId?: EntityId;
+  playerName: string;
+  rank?: PlayerRank | string;
+  rankLabel?: string;
+  rankScore?: number;
+  overallPower?: number;
+  source: PkOpponentCandidateSource;
+  reason?: string;
+}
+
+export interface PkListOpponentCandidatesRequest {
+  playerId: EntityId;
+  sourceGroupKey?: EntityId;
+  limit?: number;
+}
+
+export interface PkListOpponentCandidatesResponse {
+  playerId: EntityId;
+  sourceGroupKey?: EntityId;
+  candidates: readonly PkOpponentCandidateDto[];
+  fallbackText?: string;
+  updatedAt?: IsoDateTimeString;
+}
+
+export type PkWinner = "left" | "right" | "draw";
+export type PkEventSide = "left" | "right";
+
+export interface PkPlayerSummaryDto {
+  id: EntityId;
+  userId?: EntityId;
+  name: string;
+  rank?: PlayerRank | string;
+  rankLabel?: string;
+  rankScore?: number;
+  overallPower?: number;
+}
+
+export interface PkReportEventDto {
+  minute: number;
+  type: string;
+  side: PkEventSide;
+  playerId: EntityId;
+  playerName: string;
+  text: string;
+}
+
+export interface PkSimulationReportDto {
+  reportId?: EntityId;
+  seed: string;
+  simulatedAt?: IsoDateTimeString;
+  leftPlayer: PkPlayerSummaryDto;
+  rightPlayer: PkPlayerSummaryDto;
+  score: {
+    left: number;
+    right: number;
+  };
+  scoreText: string;
+  winner: PkWinner;
+  winnerPlayerId?: EntityId;
+  events: readonly PkReportEventDto[];
+  posterTemplateId?: "poster_pk_report_static";
+}
+
+export interface PkSimulateRequest {
+  leftPlayerId: EntityId;
+  rightPlayerId: EntityId;
+  seed?: string;
+}
+
+export type PkSimulateResponse = PkSimulationReportDto;
+
 export interface ConfigGetClientRequest {
   environment?: string;
   clientVersion?: string;
@@ -411,6 +697,7 @@ export interface ConfigGetClientResponse {
   environment: ClientConfigEnvironment;
   version: string;
   featureFlags: ClientFeatureFlagsDto;
+  subscribe: ClientSubscribeConfigDto;
   maintenance: ClientMaintenanceConfigDto;
   fetchedAt: IsoDateTimeString;
 }

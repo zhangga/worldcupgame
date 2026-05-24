@@ -1,0 +1,163 @@
+{
+  "version": "w2-03-pk-gui-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W2-03",
+  "status": "awaiting_fresh_pk_gui_review",
+  "acceptedReviewVersion": "w2-03-pk-gui-manual-review-report-20260519",
+  "requiredOrientation": "portrait",
+  "requiredViewport": "720x1280",
+  "remoteSwitch": "pk.enabled",
+  "expectedReviewPaths": [
+    "ops/release/w2-03-pk-gui-review-intake-report.json"
+  ],
+  "requiredSurfaceIds": [
+    "pk_entry_visibility",
+    "opponent_candidate_selection",
+    "opponent_refresh_empty_failure",
+    "battle_report_generation"
+  ],
+  "requiredEvidenceKeys": [
+    "fresh_cocos_720x1280_pk_entry_visibility",
+    "fresh_wdt_720x1280_pk_entry_visibility",
+    "owner_conclusion_pk_entry_visibility",
+    "fresh_cocos_720x1280_opponent_candidate_selection",
+    "fresh_wdt_720x1280_opponent_candidate_selection",
+    "owner_conclusion_opponent_candidate_selection",
+    "fresh_cocos_720x1280_opponent_refresh_empty_failure",
+    "fresh_wdt_720x1280_opponent_refresh_empty_failure",
+    "owner_conclusion_opponent_refresh_empty_failure",
+    "fresh_cocos_720x1280_battle_report_generation",
+    "fresh_wdt_720x1280_battle_report_generation",
+    "owner_conclusion_battle_report_generation"
+  ],
+  "requiredAcceptanceChecks": [
+    "noOverlap",
+    "tapTargetsUsable",
+    "productionCopyOnly",
+    "serverGeneratedBattleReport"
+  ],
+  "indexTargets": [
+    {
+      "targetId": "pk_entry_visibility",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "PK entry visibility and remote switch behavior",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_pk_entry_visibility",
+        "fresh_wdt_720x1280_pk_entry_visibility",
+        "owner_conclusion_pk_entry_visibility"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_pk_entry_visibility",
+        "fresh_wdt_720x1280_pk_entry_visibility",
+        "owner_conclusion_pk_entry_visibility"
+      ],
+      "outputRefs": [
+        "ops/release/w2-03-pk-gui-evidence-index.json",
+        "ops/release/w2-03-pk-gui-review-intake-contract.json",
+        "ops/release/w2-03-pk-gui-review-intake-result.json",
+        "ops/release/w4-02-platform-evidence-index.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    },
+    {
+      "targetId": "opponent_candidate_selection",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Opponent candidate list and selection",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_opponent_candidate_selection",
+        "fresh_wdt_720x1280_opponent_candidate_selection",
+        "owner_conclusion_opponent_candidate_selection"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_opponent_candidate_selection",
+        "fresh_wdt_720x1280_opponent_candidate_selection",
+        "owner_conclusion_opponent_candidate_selection"
+      ],
+      "outputRefs": [
+        "ops/release/w2-03-pk-gui-evidence-index.json",
+        "ops/release/w2-03-pk-gui-review-intake-contract.json",
+        "ops/release/w2-03-pk-gui-review-intake-result.json",
+        "ops/release/w4-02-platform-evidence-index.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    },
+    {
+      "targetId": "opponent_refresh_empty_failure",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Opponent refresh, empty state, and failure copy",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_opponent_refresh_empty_failure",
+        "fresh_wdt_720x1280_opponent_refresh_empty_failure",
+        "owner_conclusion_opponent_refresh_empty_failure"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_opponent_refresh_empty_failure",
+        "fresh_wdt_720x1280_opponent_refresh_empty_failure",
+        "owner_conclusion_opponent_refresh_empty_failure"
+      ],
+      "outputRefs": [
+        "ops/release/w2-03-pk-gui-evidence-index.json",
+        "ops/release/w2-03-pk-gui-review-intake-contract.json",
+        "ops/release/w2-03-pk-gui-review-intake-result.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    },
+    {
+      "targetId": "battle_report_generation",
+      "type": "surface",
+      "currentStatus": "needs_review",
+      "surfaceName": "Server-generated PK battle report handoff",
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_battle_report_generation",
+        "fresh_wdt_720x1280_battle_report_generation",
+        "owner_conclusion_battle_report_generation"
+      ],
+      "missingEvidence": [
+        "fresh_cocos_720x1280_battle_report_generation",
+        "fresh_wdt_720x1280_battle_report_generation",
+        "owner_conclusion_battle_report_generation"
+      ],
+      "outputRefs": [
+        "ops/release/w2-03-pk-gui-evidence-index.json",
+        "ops/release/w2-03-pk-gui-review-intake-contract.json",
+        "ops/release/w2-03-pk-gui-review-intake-result.json",
+        "ops/release/w4-02-platform-evidence-index.json",
+        "docs/plans/mvp-test-plan.md"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review must include every required PK GUI surface before gate closure",
+    "orientation must be portrait and viewport must be 720x1280",
+    "each surface needs fresh Cocos Preview, fresh WDT, and owner conclusion evidence before gate closure",
+    "all required acceptance checks must be true before gate closure",
+    "pk.enabled remote fallback must be verified before enabling PK beyond gray testing",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values",
+    "review text must not contain raw media paths, raw SID URLs, private identifiers, credentials, or banned compliance terms"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w2-03-pk-gui-evidence-index.json",
+    "platformEvidenceIndexPath": "ops/release/w4-02-platform-evidence-index.json",
+    "remoteSwitch": "pk.enabled",
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "evidence id",
+    "platform",
+    "viewport",
+    "surface name",
+    "remote switch summary",
+    "acceptance result",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/w2-03-pk-gui-evidence-index.json"
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "version": "w0-03-client-config-freeze-20260517",
+  "updatedAt": "2026-05-17T00:00:00.000Z",
+  "documents": {
+    "client:review": {
+      "id": "client:review",
+      "environment": "review",
+      "version": "review-20260517-frozen",
+      "featureFlags": {
+        "payment": {
+          "enabled": false,
+          "owner": "合规/支付负责人",
+          "reason": "v1_payment_disabled"
+        },
+        "pass": {
+          "enabled": false,
+          "owner": "商业化负责人",
+          "reason": "v1_pass_disabled"
+        },
+        "ad": {
+          "enabled": false,
+          "owner": "商业化负责人",
+          "reason": "review_package_closed"
+        },
+        "poster": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "review_core_path"
+        },
+        "groupShare": {
+          "enabled": false,
+          "owner": "社交传播负责人",
+          "reason": "review_package_closed"
+        },
+        "pk": {
+          "enabled": false,
+          "owner": "社交传播负责人",
+          "reason": "review_package_closed"
+        },
+        "leaderboard": {
+          "enabled": false,
+          "owner": "社交传播负责人",
+          "reason": "review_package_closed"
+        },
+        "subscribe": {
+          "enabled": false,
+          "owner": "召回负责人",
+          "reason": "template_not_approved"
+        }
+      },
+      "subscribe": {
+        "settlementReminder": {
+          "templateStatus": "missing"
+        }
+      },
+      "maintenance": {
+        "enabled": false
+      }
+    },
+    "client:gray": {
+      "id": "client:gray",
+      "environment": "gray",
+      "version": "gray-20260517-frozen",
+      "featureFlags": {
+        "payment": {
+          "enabled": false,
+          "owner": "合规/支付负责人",
+          "reason": "v1_payment_disabled"
+        },
+        "pass": {
+          "enabled": false,
+          "owner": "商业化负责人",
+          "reason": "v1_pass_disabled"
+        },
+        "ad": {
+          "enabled": true,
+          "owner": "商业化负责人",
+          "reason": "gray_can_close_remotely"
+        },
+        "poster": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "gray_can_close_remotely"
+        },
+        "groupShare": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "gray_can_close_remotely"
+        },
+        "pk": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "gray_can_close_remotely"
+        },
+        "leaderboard": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "gray_can_close_remotely"
+        },
+        "subscribe": {
+          "enabled": true,
+          "owner": "召回负责人",
+          "reason": "gray_can_close_remotely"
+        }
+      },
+      "subscribe": {
+        "settlementReminder": {
+          "templateStatus": "missing"
+        }
+      },
+      "maintenance": {
+        "enabled": false
+      }
+    },
+    "client:production": {
+      "id": "client:production",
+      "environment": "production",
+      "version": "production-20260517-frozen",
+      "featureFlags": {
+        "payment": {
+          "enabled": false,
+          "owner": "合规/支付负责人",
+          "reason": "v1_payment_disabled"
+        },
+        "pass": {
+          "enabled": false,
+          "owner": "商业化负责人",
+          "reason": "v1_pass_disabled"
+        },
+        "ad": {
+          "enabled": true,
+          "owner": "商业化负责人",
+          "reason": "production_can_close_remotely"
+        },
+        "poster": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "production_can_close_remotely"
+        },
+        "groupShare": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "production_can_close_remotely"
+        },
+        "pk": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "production_can_close_remotely"
+        },
+        "leaderboard": {
+          "enabled": true,
+          "owner": "社交传播负责人",
+          "reason": "production_can_close_remotely"
+        },
+        "subscribe": {
+          "enabled": true,
+          "owner": "召回负责人",
+          "reason": "production_can_close_remotely"
+        }
+      },
+      "subscribe": {
+        "settlementReminder": {
+          "templateStatus": "missing"
+        }
+      },
+      "maintenance": {
+        "enabled": false
+      }
+    }
+  }
+}

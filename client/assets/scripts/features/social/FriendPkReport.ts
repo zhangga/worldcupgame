@@ -1,4 +1,7 @@
-import type { PosterFieldData } from "./PosterTemplateCatalog";
+import {
+  POSTER_MINI_PROGRAM_CODE_PROMPT,
+  type PosterFieldData,
+} from "./PosterTemplateCatalog";
 
 export type FriendPkWinner = "left" | "right" | "draw";
 export type FriendPkEventSide = "left" | "right";
@@ -39,7 +42,7 @@ export interface FriendPkSimulationReport {
   posterTemplateId?: "poster_pk_report_static";
 }
 
-const DEFAULT_MINI_PROGRAM_CODE_PLACEHOLDER = "小程序码占位";
+const DEFAULT_MINI_PROGRAM_CODE_PLACEHOLDER = POSTER_MINI_PROGRAM_CODE_PROMPT;
 
 export function formatFriendPkSummary(report: FriendPkSimulationReport): string {
   const winnerText = getWinnerText(report);

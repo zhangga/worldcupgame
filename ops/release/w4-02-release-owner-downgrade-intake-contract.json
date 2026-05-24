@@ -1,0 +1,198 @@
+{
+  "version": "w4-02-release-owner-downgrade-intake-contract-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W4-02",
+  "status": "awaiting_release_owner_downgrade_review",
+  "acceptedReviewVersion": "w4-02-release-owner-downgrade-report-20260520",
+  "expectedReviewPaths": [
+    "ops/release/w4-02-release-owner-downgrade-intake-report.json"
+  ],
+  "requiredTargetIds": [
+    "cloudbase_live_smoke",
+    "data_source_live_sample",
+    "cocos_wdt_manual",
+    "ux_game_feel_review",
+    "telemetry_live",
+    "staging_load_test",
+    "poster_share",
+    "cocos_wdt_rc_flow",
+    "poster_save_share",
+    "group_code2session_decrypt",
+    "ops/release/w0-01-cloudbase-live-evidence-index.json",
+    "ops/release/w0-02-data-source-live-evidence-index.json",
+    "ops/release/w1-core-flow-gui-evidence-index.json",
+    "ops/release/ux-game-feel-evidence-index.json",
+    "ops/release/w3-02-telemetry-live-evidence-index.json",
+    "ops/release/w3-04-staging-load-evidence-index.json",
+    "ops/release/w4-02-platform-evidence-index.json"
+  ],
+  "downgradeTargets": [
+    {
+      "targetId": "cloudbase_live_smoke",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "cloudbase_live_smoke remains blocked; update ops/release/w0-01-cloudbase-live-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "data_source_live_sample",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "data_source_live_sample remains blocked; update ops/release/w0-02-data-source-live-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "cocos_wdt_manual",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "cocos_wdt_manual remains needs_review; update ops/release/w1-core-flow-gui-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "ux_game_feel_review",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "ux_game_feel_review remains needs_review; update ops/release/ux-game-feel-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "telemetry_live",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "telemetry_live remains blocked; update ops/release/w3-02-telemetry-live-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "staging_load_test",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "staging_load_test remains blocked; update ops/release/w3-04-staging-load-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "poster_share",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "poster_share remains pass_local; update ops/release/w4-02-platform-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "cocos_wdt_rc_flow",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "cocos_wdt_rc_flow remains needs_review via buildMatrix.profile; update ops/release/w4-02-platform-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "poster_save_share",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "poster_save_share remains pass_local via poster.enabled; update ops/release/w4-02-platform-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "group_code2session_decrypt",
+      "targetType": "production_required_item",
+      "currentStatus": "open",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-review-snapshot.json",
+      "blockingReason": "group_code2session_decrypt remains blocked via groupShare.enabled; update ops/release/w4-02-platform-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "ops/release/w0-01-cloudbase-live-evidence-index.json",
+      "targetType": "production_evidence_index",
+      "currentStatus": "fail",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-readiness-summary.json",
+      "blockingReason": "production evidence index ops/release/w0-01-cloudbase-live-evidence-index.json remains blocked with 8 open items; update ops/release/w0-01-cloudbase-live-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "ops/release/w0-02-data-source-live-evidence-index.json",
+      "targetType": "production_evidence_index",
+      "currentStatus": "fail",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-readiness-summary.json",
+      "blockingReason": "production evidence index ops/release/w0-02-data-source-live-evidence-index.json remains blocked with 7 open items; update ops/release/w0-02-data-source-live-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "ops/release/w1-core-flow-gui-evidence-index.json",
+      "targetType": "production_evidence_index",
+      "currentStatus": "fail",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-readiness-summary.json",
+      "blockingReason": "production evidence index ops/release/w1-core-flow-gui-evidence-index.json remains needs_review with 6 open items; update ops/release/w1-core-flow-gui-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "ops/release/ux-game-feel-evidence-index.json",
+      "targetType": "production_evidence_index",
+      "currentStatus": "fail",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-readiness-summary.json",
+      "blockingReason": "production evidence index ops/release/ux-game-feel-evidence-index.json remains needs_review with 2 open items; update ops/release/ux-game-feel-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "ops/release/w3-02-telemetry-live-evidence-index.json",
+      "targetType": "production_evidence_index",
+      "currentStatus": "fail",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-readiness-summary.json",
+      "blockingReason": "production evidence index ops/release/w3-02-telemetry-live-evidence-index.json remains blocked with 5 open items; update ops/release/w3-02-telemetry-live-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "ops/release/w3-04-staging-load-evidence-index.json",
+      "targetType": "production_evidence_index",
+      "currentStatus": "fail",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-readiness-summary.json",
+      "blockingReason": "production evidence index ops/release/w3-04-staging-load-evidence-index.json remains blocked with 7 open items; update ops/release/w3-04-staging-load-evidence-index.json or record release-owner downgrade before go"
+    },
+    {
+      "targetId": "ops/release/w4-02-platform-evidence-index.json",
+      "targetType": "production_evidence_index",
+      "currentStatus": "fail",
+      "requiredForProduction": true,
+      "sourceRef": "ops/release/w4-02-readiness-summary.json",
+      "blockingReason": "production evidence index ops/release/w4-02-platform-evidence-index.json remains blocked with 6 open items; update ops/release/w4-02-platform-evidence-index.json or record release-owner downgrade before go"
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review must include every currently blocking production item and production evidence index before downgrade path can satisfy release guard",
+    "each downgrade target must use decision=downgrade_accepted before it can satisfy release guard",
+    "each downgrade target must include rationale, compensating controls, rollback plan, expiry, user impact acceptance, and rawEvidenceCommitted=false",
+    "each downgrade target expiry must be after the redacted review reviewedAt timestamp",
+    "review.templateOnly must not be true and review.status must not be draft_template_not_evidence",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values",
+    "review text must not contain raw screenshots, local evidence paths, raw platform payloads, private identifiers, credentials, raw login credential values, private mapping data, or banned compliance terms"
+  ],
+  "releaseGateRefs": {
+    "releaseDecisionGuardPath": "ops/release/w4-02-release-decision-guard.json",
+    "reviewSnapshotPath": "ops/release/w4-02-review-snapshot.json",
+    "readinessSummaryPath": "ops/release/w4-02-readiness-summary.json",
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "target id",
+    "target type",
+    "release owner decision",
+    "rationale",
+    "compensating controls",
+    "rollback plan",
+    "expiry",
+    "user impact acceptance"
+  ],
+  "generatedFrom": [
+    "ops/release/w4-02-release-decision-guard.json"
+  ]
+}

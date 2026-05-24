@@ -1,0 +1,1980 @@
+{
+  "version": "v1-launch-w0-external-review-draft-pack-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T14:00:00.000+08:00",
+  "status": "drafts_need_real_w0_external_owner_evidence",
+  "owner": "C/D",
+  "policy": {
+    "redactedDraftsOnly": true,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "rawEvidenceCommitted": false,
+    "rawPayloadCommitted": false,
+    "materializedReportFiles": false
+  },
+  "generatedFrom": [
+    "ops/release/w4-02-owner-review-template-pack.json",
+    "ops/release/w0-external-closure-readiness.json"
+  ],
+  "sourceTemplatePack": {
+    "version": "w4-02-owner-review-template-pack-20260520",
+    "status": "awaiting_redacted_owner_review_reports",
+    "templateOnly": true,
+    "skeletonsMustFailIntakeValidation": true
+  },
+  "sourceClosureReadiness": {
+    "version": "w0-external-closure-readiness-20260520",
+    "status": "blocked_missing_external_results",
+    "blockedRequirementIds": [
+      "cloudbase_live_smoke",
+      "data_source_live_sample"
+    ],
+    "stillNoGo": true
+  },
+  "summary": {
+    "draftCount": 5,
+    "requirementCount": 2,
+    "requiredTargetIdCount": 15,
+    "requiredEvidenceKeyCount": 129,
+    "requiredFlowIdCount": 13,
+    "allDraftsHaveValidateCommands": true,
+    "allDraftSkeletonsBlocked": true,
+    "allDraftsHaveCoverageTargets": true,
+    "allDraftsPreserveRecordBoundaries": true,
+    "canUpdateEvidenceIndexes": false,
+    "canCloseExternalLiveRequirements": false,
+    "stillNoGo": true
+  },
+  "nextCommands": [
+    "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.dev.json --output ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+    "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.staging.json --output ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+    "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json",
+    "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+    "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json"
+  ],
+  "drafts": [
+    {
+      "draftId": "cloudbase_live_smoke_report_dev",
+      "requirementId": "cloudbase_live_smoke",
+      "owner": [
+        "C"
+      ],
+      "environmentAlias": "dev",
+      "reportPath": "ops/release/w0-01-cloudbase-live-smoke-report.dev.json",
+      "resultPath": "ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+      "contractPath": "ops/release/w0-01-live-smoke-report-intake-contract.json",
+      "validateCommand": "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.dev.json --output ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+      "sourceReadinessStatus": "blocked_missing_intake_results",
+      "sourceResultStatus": "missing",
+      "requiredTargetIds": [],
+      "requiredFlowIds": [
+        "index_manifest_deployment",
+        "cloudbase_core_smoke",
+        "idempotency_transactions"
+      ],
+      "requiredEvidenceKeys": [
+        "m05-indexes.json accepted by operator",
+        "dev indexes created or verified",
+        "staging indexes created or verified",
+        "unique index conflicts reviewed before live smoke",
+        "M05_STORE_MODE=cloudbase live command exit 0",
+        "prediction.submit request-id summary",
+        "admin.setMatchResult request-id summary",
+        "settlement.settleMatch request-id summary",
+        "settlement.claim request-id summary",
+        "player.upgrade request-id summary",
+        "sanitized W0-01 live smoke report id",
+        "smoke data cleanup summary",
+        "M06_LIVE_CLOUDBASE=1 live command exit 0",
+        "duplicate prediction submit does not double write",
+        "duplicate settlement trigger does not double reward",
+        "duplicate claim does not double grant",
+        "concurrent upgrade does not overspend training points"
+      ],
+      "requiredProviders": [],
+      "requiredFields": [],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "environment alias",
+        "request-id summary",
+        "smoke data cleanup summary"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "raw provider payload",
+        "raw platform payload",
+        "raw screenshot or recording",
+        "local absolute evidence path",
+        "credential values",
+        "private identifiers",
+        "database export",
+        "full console screenshot",
+        "provider account URL",
+        "personal identifiers"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "w0-01-cloudbase-live-smoke-report-20260518",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "ok": "<true|false>",
+        "redactedEnv": {
+          "TCB_ENV": "<redacted TCB_ENV for dev>"
+        },
+        "missingEnv": [],
+        "indexManifest": {
+          "status": "<ready|blocked>"
+        },
+        "commandPlan": [
+          {
+            "id": "W0-01:index-manifest",
+            "category": "index_manifest"
+          },
+          {
+            "id": "W0-01:m05-live-smoke",
+            "category": "live_smoke"
+          },
+          {
+            "id": "W0-01:m06-live-idempotency",
+            "category": "live_idempotency"
+          }
+        ],
+        "commandResults": [
+          {
+            "id": "W0-01:index-manifest",
+            "category": "index_manifest",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          },
+          {
+            "id": "W0-01:m05-live-smoke",
+            "category": "live_smoke",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          },
+          {
+            "id": "W0-01:m06-live-idempotency",
+            "category": "live_idempotency",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          }
+        ],
+        "failedCommands": [],
+        "verification": {
+          "requiredEnvironments": [
+            "TCB_ENV"
+          ],
+          "commandIds": [
+            "W0-01:index-manifest",
+            "W0-01:m05-live-smoke",
+            "W0-01:m06-live-idempotency"
+          ],
+          "liveCommandIds": [
+            "W0-01:m05-live-smoke",
+            "W0-01:m06-live-idempotency"
+          ],
+          "failedCommandIds": [],
+          "liveSmokeComplete": "<true|false>"
+        }
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-01-live-smoke-report-intake-contract.json",
+        "expectedStatus": "blocked_missing_live_smoke_report",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/release/w0-01-cloudbase-live-smoke-report.dev.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_owner_review",
+        "runValidateCommand": "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.dev.json --output ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+        "resultPath": "ops/release/w0-01-live-smoke-report-intake-result.dev.json",
+        "doNotCommitRawEvidence": true,
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, sanitized summaries, owner conclusions, and required environment/provider checks before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_missing_live_smoke_report",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "report.ok is not true",
+          "report.status is draft_template_not_evidence",
+          "verification.liveSmokeComplete is not true",
+          "live command did not exit 0: W0-01:m05-live-smoke",
+          "live command did not exit 0: W0-01:m06-live-idempotency",
+          "report is a template skeleton, not CloudBase live evidence",
+          "report contains unresolved template placeholders"
+        ]
+      }
+    },
+    {
+      "draftId": "cloudbase_live_smoke_report_staging",
+      "requirementId": "cloudbase_live_smoke",
+      "owner": [
+        "C"
+      ],
+      "environmentAlias": "staging",
+      "reportPath": "ops/release/w0-01-cloudbase-live-smoke-report.staging.json",
+      "resultPath": "ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+      "contractPath": "ops/release/w0-01-live-smoke-report-intake-contract.json",
+      "validateCommand": "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.staging.json --output ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+      "sourceReadinessStatus": "blocked_missing_intake_results",
+      "sourceResultStatus": "missing",
+      "requiredTargetIds": [],
+      "requiredFlowIds": [
+        "index_manifest_deployment",
+        "cloudbase_core_smoke",
+        "idempotency_transactions"
+      ],
+      "requiredEvidenceKeys": [
+        "m05-indexes.json accepted by operator",
+        "dev indexes created or verified",
+        "staging indexes created or verified",
+        "unique index conflicts reviewed before live smoke",
+        "M05_STORE_MODE=cloudbase live command exit 0",
+        "prediction.submit request-id summary",
+        "admin.setMatchResult request-id summary",
+        "settlement.settleMatch request-id summary",
+        "settlement.claim request-id summary",
+        "player.upgrade request-id summary",
+        "sanitized W0-01 live smoke report id",
+        "smoke data cleanup summary",
+        "M06_LIVE_CLOUDBASE=1 live command exit 0",
+        "duplicate prediction submit does not double write",
+        "duplicate settlement trigger does not double reward",
+        "duplicate claim does not double grant",
+        "concurrent upgrade does not overspend training points"
+      ],
+      "requiredProviders": [],
+      "requiredFields": [],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "environment alias",
+        "request-id summary",
+        "smoke data cleanup summary"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "raw provider payload",
+        "raw platform payload",
+        "raw screenshot or recording",
+        "local absolute evidence path",
+        "credential values",
+        "private identifiers",
+        "database export",
+        "full console screenshot",
+        "provider account URL",
+        "personal identifiers"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "w0-01-cloudbase-live-smoke-report-20260518",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "ok": "<true|false>",
+        "redactedEnv": {
+          "TCB_ENV": "<redacted TCB_ENV for staging>"
+        },
+        "missingEnv": [],
+        "indexManifest": {
+          "status": "<ready|blocked>"
+        },
+        "commandPlan": [
+          {
+            "id": "W0-01:index-manifest",
+            "category": "index_manifest"
+          },
+          {
+            "id": "W0-01:m05-live-smoke",
+            "category": "live_smoke"
+          },
+          {
+            "id": "W0-01:m06-live-idempotency",
+            "category": "live_idempotency"
+          }
+        ],
+        "commandResults": [
+          {
+            "id": "W0-01:index-manifest",
+            "category": "index_manifest",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          },
+          {
+            "id": "W0-01:m05-live-smoke",
+            "category": "live_smoke",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          },
+          {
+            "id": "W0-01:m06-live-idempotency",
+            "category": "live_idempotency",
+            "exitCode": "<0|non-zero>",
+            "stdoutTail": "<redacted stdout tail>",
+            "stderrTail": "<redacted stderr tail>"
+          }
+        ],
+        "failedCommands": [],
+        "verification": {
+          "requiredEnvironments": [
+            "TCB_ENV"
+          ],
+          "commandIds": [
+            "W0-01:index-manifest",
+            "W0-01:m05-live-smoke",
+            "W0-01:m06-live-idempotency"
+          ],
+          "liveCommandIds": [
+            "W0-01:m05-live-smoke",
+            "W0-01:m06-live-idempotency"
+          ],
+          "failedCommandIds": [],
+          "liveSmokeComplete": "<true|false>"
+        }
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-01-live-smoke-report-intake-contract.json",
+        "expectedStatus": "blocked_missing_live_smoke_report",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/release/w0-01-cloudbase-live-smoke-report.staging.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_owner_review",
+        "runValidateCommand": "node tools/release/w0-01-live-smoke-report-intake.mjs --validate ops/release/w0-01-cloudbase-live-smoke-report.staging.json --output ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+        "resultPath": "ops/release/w0-01-live-smoke-report-intake-result.staging.json",
+        "doNotCommitRawEvidence": true,
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, sanitized summaries, owner conclusions, and required environment/provider checks before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_missing_live_smoke_report",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "report.ok is not true",
+          "report.status is draft_template_not_evidence",
+          "verification.liveSmokeComplete is not true",
+          "live command did not exit 0: W0-01:m05-live-smoke",
+          "live command did not exit 0: W0-01:m06-live-idempotency",
+          "report is a template skeleton, not CloudBase live evidence",
+          "report contains unresolved template placeholders"
+        ]
+      }
+    },
+    {
+      "draftId": "cloudbase_live_review",
+      "requirementId": "cloudbase_live_smoke",
+      "owner": [
+        "C"
+      ],
+      "environmentAlias": null,
+      "reportPath": "ops/release/w0-01-cloudbase-live-review-intake-report.json",
+      "resultPath": "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+      "contractPath": "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+      "validateCommand": "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json",
+      "sourceReadinessStatus": "blocked_missing_intake_results",
+      "sourceResultStatus": "missing",
+      "requiredTargetIds": [
+        "index_manifest_deployment",
+        "cloudbase_core_smoke",
+        "idempotency_transactions",
+        "remote_configs_live",
+        "admin_settlement_ops_live",
+        "auth_group_session_live",
+        "poster_ad_leaderboard_live",
+        "rollback_and_cleanup"
+      ],
+      "requiredFlowIds": [],
+      "requiredEvidenceKeys": [
+        "dev_index_deployment_confirmation",
+        "staging_index_deployment_confirmation",
+        "unique_index_conflict_review",
+        "owner_conclusion_index_manifest_deployment",
+        "dev_m05_live_request_ids",
+        "staging_m05_live_request_ids",
+        "cloudbase_collection_permission_confirmation",
+        "smoke_data_cleanup_confirmation",
+        "owner_conclusion_cloudbase_core_smoke",
+        "dev_m06_live_result",
+        "staging_m06_live_result",
+        "staging_duplicate_trigger_idempotency",
+        "transaction_retry_observation",
+        "owner_conclusion_idempotency_transactions",
+        "remoteConfigs_live_read_request_ids",
+        "remoteConfigs_live_write_or_import_confirmation",
+        "payment_pass_shop_forced_off_live",
+        "remote_disable_switch_smoke",
+        "owner_conclusion_remote_configs_live",
+        "adminAuditLogs_live_request_id",
+        "needs_review_live_match_id",
+        "retrySettlement_live_request_id",
+        "adminCompensationRecords_live_request_id",
+        "owner_conclusion_admin_settlement_ops_live",
+        "auth_login_live_request_id",
+        "wechatSessions_live_write_confirmation",
+        "group_decrypt_live_request_id",
+        "wdt_or_real_device_group_reentry",
+        "owner_conclusion_auth_group_session_live",
+        "posterMetas_live_write_request_id",
+        "adRewardGrants_live_request_id_or_disabled_signoff",
+        "leaderboard_live_recalculate_request_id",
+        "remote_disable_switch_result",
+        "owner_conclusion_poster_ad_leaderboard_live",
+        "rollback_owner_signoff",
+        "failed_command_triage_template_if_needed",
+        "release_owner_no_go_confirmation",
+        "owner_conclusion_rollback_and_cleanup"
+      ],
+      "requiredProviders": [],
+      "requiredFields": [],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "environment alias",
+        "request-id summary",
+        "collection or feature summary",
+        "cleanup or rollback conclusion"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "raw provider payload",
+        "raw platform payload",
+        "raw screenshot or recording",
+        "local absolute evidence path",
+        "credential values",
+        "private identifiers",
+        "database export",
+        "full console screenshot",
+        "provider account URL",
+        "personal identifiers"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "w0-01-cloudbase-live-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "rawPayloadCommitted": false,
+        "flows": [
+          {
+            "flowId": "index_manifest_deployment",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "dev_index_deployment_confirmation",
+                "evidenceId": "<redacted evidence id for dev_index_deployment_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_index_deployment_confirmation",
+                "evidenceId": "<redacted evidence id for staging_index_deployment_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "unique_index_conflict_review",
+                "evidenceId": "<redacted evidence id for unique_index_conflict_review>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_index_manifest_deployment",
+                "evidenceId": "<redacted evidence id for owner_conclusion_index_manifest_deployment>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "cloudbase_core_smoke",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "dev_m05_live_request_ids",
+                "evidenceId": "<redacted evidence id for dev_m05_live_request_ids>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_m05_live_request_ids",
+                "evidenceId": "<redacted evidence id for staging_m05_live_request_ids>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "cloudbase_collection_permission_confirmation",
+                "evidenceId": "<redacted evidence id for cloudbase_collection_permission_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "smoke_data_cleanup_confirmation",
+                "evidenceId": "<redacted evidence id for smoke_data_cleanup_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_cloudbase_core_smoke",
+                "evidenceId": "<redacted evidence id for owner_conclusion_cloudbase_core_smoke>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "idempotency_transactions",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "dev_m06_live_result",
+                "evidenceId": "<redacted evidence id for dev_m06_live_result>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_m06_live_result",
+                "evidenceId": "<redacted evidence id for staging_m06_live_result>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "staging_duplicate_trigger_idempotency",
+                "evidenceId": "<redacted evidence id for staging_duplicate_trigger_idempotency>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "transaction_retry_observation",
+                "evidenceId": "<redacted evidence id for transaction_retry_observation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_idempotency_transactions",
+                "evidenceId": "<redacted evidence id for owner_conclusion_idempotency_transactions>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "remote_configs_live",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "remoteConfigs_live_read_request_ids",
+                "evidenceId": "<redacted evidence id for remoteConfigs_live_read_request_ids>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "remoteConfigs_live_write_or_import_confirmation",
+                "evidenceId": "<redacted evidence id for remoteConfigs_live_write_or_import_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "payment_pass_shop_forced_off_live",
+                "evidenceId": "<redacted evidence id for payment_pass_shop_forced_off_live>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "remote_disable_switch_smoke",
+                "evidenceId": "<redacted evidence id for remote_disable_switch_smoke>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_remote_configs_live",
+                "evidenceId": "<redacted evidence id for owner_conclusion_remote_configs_live>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "admin_settlement_ops_live",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "adminAuditLogs_live_request_id",
+                "evidenceId": "<redacted evidence id for adminAuditLogs_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "needs_review_live_match_id",
+                "evidenceId": "<redacted evidence id for needs_review_live_match_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "retrySettlement_live_request_id",
+                "evidenceId": "<redacted evidence id for retrySettlement_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "adminCompensationRecords_live_request_id",
+                "evidenceId": "<redacted evidence id for adminCompensationRecords_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_admin_settlement_ops_live",
+                "evidenceId": "<redacted evidence id for owner_conclusion_admin_settlement_ops_live>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "auth_group_session_live",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "auth_login_live_request_id",
+                "evidenceId": "<redacted evidence id for auth_login_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wechatSessions_live_write_confirmation",
+                "evidenceId": "<redacted evidence id for wechatSessions_live_write_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "group_decrypt_live_request_id",
+                "evidenceId": "<redacted evidence id for group_decrypt_live_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "wdt_or_real_device_group_reentry",
+                "evidenceId": "<redacted evidence id for wdt_or_real_device_group_reentry>",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_auth_group_session_live",
+                "evidenceId": "<redacted evidence id for owner_conclusion_auth_group_session_live>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "poster_ad_leaderboard_live",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "posterMetas_live_write_request_id",
+                "evidenceId": "<redacted evidence id for posterMetas_live_write_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "adRewardGrants_live_request_id_or_disabled_signoff",
+                "evidenceId": "<redacted evidence id for adRewardGrants_live_request_id_or_disabled_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "leaderboard_live_recalculate_request_id",
+                "evidenceId": "<redacted evidence id for leaderboard_live_recalculate_request_id>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "remote_disable_switch_result",
+                "evidenceId": "<redacted evidence id for remote_disable_switch_result>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_poster_ad_leaderboard_live",
+                "evidenceId": "<redacted evidence id for owner_conclusion_poster_ad_leaderboard_live>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "rollback_and_cleanup",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "rollback_owner_signoff",
+                "evidenceId": "<redacted evidence id for rollback_owner_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "smoke_data_cleanup_confirmation",
+                "evidenceId": "<redacted evidence id for smoke_data_cleanup_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "failed_command_triage_template_if_needed",
+                "evidenceId": "<redacted evidence id for failed_command_triage_template_if_needed>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "release_owner_no_go_confirmation",
+                "evidenceId": "<redacted evidence id for release_owner_no_go_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_rollback_and_cleanup",
+                "evidenceId": "<redacted evidence id for owner_conclusion_rollback_and_cleanup>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "environmentCoverageAccepted": "<true|false>",
+            "cleanupVerified": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-01-cloudbase-live-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/release/w0-01-cloudbase-live-review-intake-report.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_owner_review",
+        "runValidateCommand": "node tools/release/w0-01-cloudbase-live-review-intake.mjs --validate ops/release/w0-01-cloudbase-live-review-intake-report.json --output ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "resultPath": "ops/release/w0-01-cloudbase-live-review-intake-result.json",
+        "doNotCommitRawEvidence": true,
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, sanitized summaries, owner conclusions, and required environment/provider checks before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_unsafe_review_record",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "review is a template skeleton, not CloudBase live evidence",
+          "review contains unresolved template placeholders",
+          "flow index_manifest_deployment redaction verification is missing",
+          "flow index_manifest_deployment environment coverage is not accepted",
+          "flow index_manifest_deployment cleanup verification is missing",
+          "flow index_manifest_deployment owner conclusion is not accepted",
+          "flow cloudbase_core_smoke redaction verification is missing",
+          "flow cloudbase_core_smoke environment coverage is not accepted",
+          "flow cloudbase_core_smoke cleanup verification is missing",
+          "flow cloudbase_core_smoke owner conclusion is not accepted",
+          "flow idempotency_transactions redaction verification is missing",
+          "flow idempotency_transactions environment coverage is not accepted",
+          "flow idempotency_transactions cleanup verification is missing",
+          "flow idempotency_transactions owner conclusion is not accepted",
+          "flow remote_configs_live redaction verification is missing",
+          "flow remote_configs_live environment coverage is not accepted",
+          "flow remote_configs_live cleanup verification is missing",
+          "flow remote_configs_live owner conclusion is not accepted",
+          "flow admin_settlement_ops_live redaction verification is missing",
+          "flow admin_settlement_ops_live environment coverage is not accepted",
+          "flow admin_settlement_ops_live cleanup verification is missing",
+          "flow admin_settlement_ops_live owner conclusion is not accepted",
+          "flow auth_group_session_live redaction verification is missing",
+          "flow auth_group_session_live environment coverage is not accepted",
+          "flow auth_group_session_live cleanup verification is missing",
+          "flow auth_group_session_live owner conclusion is not accepted",
+          "flow poster_ad_leaderboard_live redaction verification is missing",
+          "flow poster_ad_leaderboard_live environment coverage is not accepted",
+          "flow poster_ad_leaderboard_live cleanup verification is missing",
+          "flow poster_ad_leaderboard_live owner conclusion is not accepted",
+          "flow rollback_and_cleanup redaction verification is missing",
+          "flow rollback_and_cleanup environment coverage is not accepted",
+          "flow rollback_and_cleanup cleanup verification is missing",
+          "flow rollback_and_cleanup owner conclusion is not accepted"
+        ]
+      }
+    },
+    {
+      "draftId": "data_source_live_sample_report",
+      "requirementId": "data_source_live_sample",
+      "owner": [
+        "D"
+      ],
+      "environmentAlias": null,
+      "reportPath": "ops/data-source/w0-02-live-sample-report.json",
+      "resultPath": "ops/data-source/w0-02-live-sample-report-intake-result.json",
+      "contractPath": "ops/release/w0-02-live-sample-report-intake-contract.json",
+      "validateCommand": "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+      "sourceReadinessStatus": "blocked_missing_intake_results",
+      "sourceResultStatus": "missing",
+      "requiredTargetIds": [],
+      "requiredFlowIds": [
+        "credential_readiness",
+        "api_football_fixture_sample",
+        "football_data_backup_sample",
+        "cross_source_field_coverage",
+        "manual_review_degradation",
+        "quota_and_rate_limit_plan",
+        "sanitized_report_storage"
+      ],
+      "requiredEvidenceKeys": [
+        "primary provider credential available to the runner",
+        "backup provider credential available to the runner",
+        "partial_sampled reports can be recorded for whichever provider credential arrives first",
+        "credentials are never written to repository files",
+        "3-5 sanitized fixture samples",
+        "provider status code summary",
+        "kickoff, stage, status, score, and event mapping summary",
+        "coverage flags reviewed for the target competition",
+        "3-5 sanitized backup fixture samples",
+        "score and status backup mapping summary",
+        "backup source delay or plan limitations recorded",
+        "requiredFieldCoverage.missingFields is empty or each missing field has manual fallback",
+        "L1/L2 score and status fields are proven by live samples",
+        "clean_sheet, red_card, late_goal coverage is proven or feature-gated",
+        "target competition stage mapping is confirmed",
+        "needs_review sample or owner sign-off fallback",
+        "source conflict routes to admin manual review",
+        "manual result entry remains available when provider data is incomplete",
+        "MVP/POTM remains outside automated settlement",
+        "primary provider plan can cover match-day polling",
+        "backup provider plan and delay limits are recorded",
+        "quota exhaustion fallback is documented",
+        "retry and backoff avoids tight loops",
+        "w0-02-live-sample-report-20260518 generated",
+        "report includes only sanitized provider summaries",
+        "partial_sampled report lists verification.missingProviders when only one provider was sampled",
+        "report verification.liveSampleComplete is true or missing fields are listed with owner fallback",
+        "raw provider payloads remain external"
+      ],
+      "requiredProviders": [
+        "api_football",
+        "football_data_org"
+      ],
+      "requiredFields": [
+        "kickoffAt",
+        "lockAt",
+        "status",
+        "stage",
+        "score",
+        "clean_sheet",
+        "red_card",
+        "late_goal",
+        "needs_review"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "sanitized report id",
+        "field coverage summary",
+        "provider status",
+        "missing provider list",
+        "missing field summary"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "raw provider payload",
+        "raw platform payload",
+        "raw screenshot or recording",
+        "local absolute evidence path",
+        "credential values",
+        "private identifiers",
+        "database export",
+        "full console screenshot",
+        "provider account URL",
+        "private account identifiers"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "w0-02-live-sample-report-20260518",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "ok": "<true|false>",
+        "missingEnv": [],
+        "availableProviders": [],
+        "missingProviders": [
+          "api_football",
+          "football_data_org"
+        ],
+        "requiredFieldCoverage": {
+          "requiredFields": [
+            "kickoffAt",
+            "lockAt",
+            "status",
+            "stage",
+            "score",
+            "clean_sheet",
+            "red_card",
+            "late_goal",
+            "needs_review"
+          ],
+          "fields": {
+            "kickoffAt": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "lockAt": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "status": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "stage": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "score": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "clean_sheet": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "red_card": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "late_goal": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            },
+            "needs_review": {
+              "covered": "<true|false>",
+              "sampleCount": "<number>",
+              "sampleIds": []
+            }
+          },
+          "missingFields": [
+            "kickoffAt",
+            "lockAt",
+            "status",
+            "stage",
+            "score",
+            "clean_sheet",
+            "red_card",
+            "late_goal",
+            "needs_review"
+          ]
+        },
+        "providers": [
+          {
+            "ok": "<true|false>",
+            "provider": "api_football",
+            "statusCode": "<redacted status code>",
+            "request": {
+              "url": "<redacted provider request url>",
+              "headers": "<redacted provider request headers>"
+            },
+            "sampleCount": "<number>",
+            "mappedCount": "<number>",
+            "failedCount": "<number>",
+            "needsReviewCount": "<number>",
+            "fieldCoverage": {
+              "requiredFields": [
+                "kickoffAt",
+                "lockAt",
+                "status",
+                "stage",
+                "score",
+                "clean_sheet",
+                "red_card",
+                "late_goal",
+                "needs_review"
+              ],
+              "fields": {
+                "kickoffAt": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "lockAt": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "status": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "stage": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "score": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "clean_sheet": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "red_card": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "late_goal": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "needs_review": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                }
+              },
+              "missingFields": [
+                "kickoffAt",
+                "lockAt",
+                "status",
+                "stage",
+                "score",
+                "clean_sheet",
+                "red_card",
+                "late_goal",
+                "needs_review"
+              ]
+            },
+            "manualReviewReasons": [],
+            "samples": [
+              {
+                "id": "<redacted api_football sample id>",
+                "status": "<mapped status>",
+                "stage": "<redacted stage>",
+                "kickoffAt": "<ISO-8601 kickoff>",
+                "lockAt": "<ISO-8601 lock>",
+                "hasScore": "<true|false>",
+                "score": "<redacted score summary>",
+                "specialEventTypes": [],
+                "needsManualReview": "<true|false>",
+                "manualReviewReason": "<redacted manual review reason>",
+                "source": {
+                  "provider": "api_football",
+                  "sourceName": "api_football",
+                  "sourceMatchId": "<redacted source match id>",
+                  "rawStatus": "<redacted raw status>",
+                  "hasEvents": "<true|false>"
+                }
+              }
+            ]
+          },
+          {
+            "ok": "<true|false>",
+            "provider": "football_data_org",
+            "statusCode": "<redacted status code>",
+            "request": {
+              "url": "<redacted provider request url>",
+              "headers": "<redacted provider request headers>"
+            },
+            "sampleCount": "<number>",
+            "mappedCount": "<number>",
+            "failedCount": "<number>",
+            "needsReviewCount": "<number>",
+            "fieldCoverage": {
+              "requiredFields": [
+                "kickoffAt",
+                "lockAt",
+                "status",
+                "stage",
+                "score",
+                "clean_sheet",
+                "red_card",
+                "late_goal",
+                "needs_review"
+              ],
+              "fields": {
+                "kickoffAt": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "lockAt": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "status": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "stage": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "score": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "clean_sheet": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "red_card": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "late_goal": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                },
+                "needs_review": {
+                  "covered": "<true|false>",
+                  "sampleCount": "<number>",
+                  "sampleIds": []
+                }
+              },
+              "missingFields": [
+                "kickoffAt",
+                "lockAt",
+                "status",
+                "stage",
+                "score",
+                "clean_sheet",
+                "red_card",
+                "late_goal",
+                "needs_review"
+              ]
+            },
+            "manualReviewReasons": [],
+            "samples": [
+              {
+                "id": "<redacted football_data_org sample id>",
+                "status": "<mapped status>",
+                "stage": "<redacted stage>",
+                "kickoffAt": "<ISO-8601 kickoff>",
+                "lockAt": "<ISO-8601 lock>",
+                "hasScore": "<true|false>",
+                "score": "<redacted score summary>",
+                "specialEventTypes": [],
+                "needsManualReview": "<true|false>",
+                "manualReviewReason": "<redacted manual review reason>",
+                "source": {
+                  "provider": "football_data_org",
+                  "sourceName": "football_data_org",
+                  "sourceMatchId": "<redacted source match id>",
+                  "rawStatus": "<redacted raw status>",
+                  "hasEvents": "<true|false>"
+                }
+              }
+            ]
+          }
+        ],
+        "verification": {
+          "requiredProviders": [
+            "api_football",
+            "football_data_org"
+          ],
+          "sampledProviders": [],
+          "missingProviders": [
+            "api_football",
+            "football_data_org"
+          ],
+          "requiredFields": [
+            "kickoffAt",
+            "lockAt",
+            "status",
+            "stage",
+            "score",
+            "clean_sheet",
+            "red_card",
+            "late_goal",
+            "needs_review"
+          ],
+          "missingFields": [
+            "kickoffAt",
+            "lockAt",
+            "status",
+            "stage",
+            "score",
+            "clean_sheet",
+            "red_card",
+            "late_goal",
+            "needs_review"
+          ],
+          "liveSampleComplete": "<true|false>"
+        }
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-02-live-sample-report-intake-contract.json",
+        "expectedStatus": "blocked_missing_live_sample_report",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/data-source/w0-02-live-sample-report.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_owner_review",
+        "runValidateCommand": "node tools/release/w0-02-live-sample-report-intake.mjs --validate ops/data-source/w0-02-live-sample-report.json --output ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "resultPath": "ops/data-source/w0-02-live-sample-report-intake-result.json",
+        "doNotCommitRawEvidence": true,
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, sanitized summaries, owner conclusions, and required environment/provider checks before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_missing_live_sample_report",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "no provider samples available",
+          "missing provider: api_football",
+          "missing provider: football_data_org",
+          "missing required field: kickoffAt",
+          "missing required field: lockAt",
+          "missing required field: status",
+          "missing required field: stage",
+          "missing required field: score",
+          "missing required field: clean_sheet",
+          "missing required field: red_card",
+          "missing required field: late_goal",
+          "missing required field: needs_review",
+          "verification.liveSampleComplete is not true",
+          "report is a template skeleton, not data-source live evidence",
+          "report contains unresolved template placeholders"
+        ]
+      }
+    },
+    {
+      "draftId": "data_source_live_review",
+      "requirementId": "data_source_live_sample",
+      "owner": [
+        "D"
+      ],
+      "environmentAlias": null,
+      "reportPath": "ops/release/w0-02-data-source-live-review-intake-report.json",
+      "resultPath": "ops/release/w0-02-data-source-live-review-intake-result.json",
+      "contractPath": "ops/release/w0-02-data-source-live-review-intake-contract.json",
+      "validateCommand": "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json",
+      "sourceReadinessStatus": "blocked_missing_intake_results",
+      "sourceResultStatus": "missing",
+      "requiredTargetIds": [
+        "credential_readiness",
+        "api_football_fixture_sample",
+        "football_data_backup_sample",
+        "cross_source_field_coverage",
+        "manual_review_degradation",
+        "quota_and_rate_limit_plan",
+        "sanitized_report_storage"
+      ],
+      "requiredFlowIds": [],
+      "requiredEvidenceKeys": [
+        "primary_provider_credential_available",
+        "backup_provider_credential_available",
+        "runner_account_owner_signoff",
+        "owner_conclusion_credential_readiness",
+        "api_football_live_sample_report",
+        "api_football_provider_status_summary",
+        "api_football_coverage_flag_confirmation",
+        "owner_conclusion_api_football_fixture_sample",
+        "football_data_live_sample_report",
+        "football_data_provider_status_summary",
+        "football_data_delay_or_plan_confirmation",
+        "owner_conclusion_football_data_backup_sample",
+        "required_field_coverage_live_summary",
+        "score_status_live_coverage",
+        "special_event_live_coverage_or_feature_flag",
+        "stage_mapping_live_confirmation",
+        "owner_conclusion_cross_source_field_coverage",
+        "needs_review_live_sample_or_signoff",
+        "source_conflict_live_or_fixture_replay_evidence",
+        "manual_result_owner_confirmation",
+        "owner_conclusion_manual_review_degradation",
+        "current_provider_plan_owner_confirmation",
+        "quota_header_live_summary",
+        "rate_limit_backoff_owner_confirmation",
+        "owner_conclusion_quota_and_rate_limit_plan",
+        "sanitized_report_output_path",
+        "verification_live_sample_complete_or_owner_fallback",
+        "raw_payload_external_storage_confirmation",
+        "owner_conclusion_sanitized_report_storage"
+      ],
+      "requiredProviders": [],
+      "requiredFields": [],
+      "recordOnly": [
+        "evidence id",
+        "owner conclusion",
+        "gate status",
+        "sanitized report id",
+        "field coverage summary",
+        "provider status",
+        "missing provider list",
+        "missing field summary",
+        "fallback decision"
+      ],
+      "doNotRecord": [
+        "raw CloudBase payload",
+        "raw provider payload",
+        "raw platform payload",
+        "raw screenshot or recording",
+        "local absolute evidence path",
+        "credential values",
+        "private identifiers",
+        "database export",
+        "full console screenshot",
+        "provider account URL",
+        "private account identifiers"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "w0-02-data-source-live-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "rawPayloadCommitted": false,
+        "sampledProviders": [],
+        "missingProviders": [
+          "api_football",
+          "football_data_org"
+        ],
+        "requiredFields": [],
+        "missingFields": [
+          "kickoffAt",
+          "lockAt",
+          "status",
+          "stage",
+          "score",
+          "clean_sheet",
+          "red_card",
+          "late_goal",
+          "needs_review"
+        ],
+        "flows": [
+          {
+            "flowId": "credential_readiness",
+            "requiredProviders": [
+              "api_football",
+              "football_data_org"
+            ],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "primary_provider_credential_available",
+                "evidenceId": "<redacted evidence id for primary_provider_credential_available>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "backup_provider_credential_available",
+                "evidenceId": "<redacted evidence id for backup_provider_credential_available>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "runner_account_owner_signoff",
+                "evidenceId": "<redacted evidence id for runner_account_owner_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_credential_readiness",
+                "evidenceId": "<redacted evidence id for owner_conclusion_credential_readiness>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "api_football_fixture_sample",
+            "requiredProviders": [
+              "api_football"
+            ],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "api_football_live_sample_report",
+                "evidenceId": "<redacted evidence id for api_football_live_sample_report>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "api_football_provider_status_summary",
+                "evidenceId": "<redacted evidence id for api_football_provider_status_summary>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "api_football_coverage_flag_confirmation",
+                "evidenceId": "<redacted evidence id for api_football_coverage_flag_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_api_football_fixture_sample",
+                "evidenceId": "<redacted evidence id for owner_conclusion_api_football_fixture_sample>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "football_data_backup_sample",
+            "requiredProviders": [
+              "football_data_org"
+            ],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "football_data_live_sample_report",
+                "evidenceId": "<redacted evidence id for football_data_live_sample_report>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "football_data_provider_status_summary",
+                "evidenceId": "<redacted evidence id for football_data_provider_status_summary>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "football_data_delay_or_plan_confirmation",
+                "evidenceId": "<redacted evidence id for football_data_delay_or_plan_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_football_data_backup_sample",
+                "evidenceId": "<redacted evidence id for owner_conclusion_football_data_backup_sample>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "cross_source_field_coverage",
+            "requiredProviders": [
+              "api_football",
+              "football_data_org"
+            ],
+            "requiredFields": [
+              "kickoffAt",
+              "lockAt",
+              "status",
+              "stage",
+              "score",
+              "clean_sheet",
+              "red_card",
+              "late_goal",
+              "needs_review"
+            ],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "required_field_coverage_live_summary",
+                "evidenceId": "<redacted evidence id for required_field_coverage_live_summary>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "score_status_live_coverage",
+                "evidenceId": "<redacted evidence id for score_status_live_coverage>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "special_event_live_coverage_or_feature_flag",
+                "evidenceId": "<redacted evidence id for special_event_live_coverage_or_feature_flag>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "stage_mapping_live_confirmation",
+                "evidenceId": "<redacted evidence id for stage_mapping_live_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_cross_source_field_coverage",
+                "evidenceId": "<redacted evidence id for owner_conclusion_cross_source_field_coverage>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "manual_review_degradation",
+            "requiredProviders": [],
+            "requiredFields": [
+              "needs_review"
+            ],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "needs_review_live_sample_or_signoff",
+                "evidenceId": "<redacted evidence id for needs_review_live_sample_or_signoff>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "source_conflict_live_or_fixture_replay_evidence",
+                "evidenceId": "<redacted evidence id for source_conflict_live_or_fixture_replay_evidence>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "manual_result_owner_confirmation",
+                "evidenceId": "<redacted evidence id for manual_result_owner_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_manual_review_degradation",
+                "evidenceId": "<redacted evidence id for owner_conclusion_manual_review_degradation>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "quota_and_rate_limit_plan",
+            "requiredProviders": [],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "current_provider_plan_owner_confirmation",
+                "evidenceId": "<redacted evidence id for current_provider_plan_owner_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "quota_header_live_summary",
+                "evidenceId": "<redacted evidence id for quota_header_live_summary>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "rate_limit_backoff_owner_confirmation",
+                "evidenceId": "<redacted evidence id for rate_limit_backoff_owner_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_quota_and_rate_limit_plan",
+                "evidenceId": "<redacted evidence id for owner_conclusion_quota_and_rate_limit_plan>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          },
+          {
+            "flowId": "sanitized_report_storage",
+            "requiredProviders": [],
+            "requiredFields": [],
+            "evidenceRefs": [
+              {
+                "evidenceKey": "sanitized_report_output_path",
+                "evidenceId": "<redacted evidence id for sanitized_report_output_path>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "verification_live_sample_complete_or_owner_fallback",
+                "evidenceId": "<redacted evidence id for verification_live_sample_complete_or_owner_fallback>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "raw_payload_external_storage_confirmation",
+                "evidenceId": "<redacted evidence id for raw_payload_external_storage_confirmation>",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_sanitized_report_storage",
+                "evidenceId": "<redacted evidence id for owner_conclusion_sanitized_report_storage>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "redactionVerified": "<true|false>",
+            "providerCoverageAccepted": "<true|false>",
+            "fieldCoverageAccepted": "<true|false>",
+            "fallbackDecisionAccepted": "<true|false>",
+            "quotaPlanAccepted": "<true|false>",
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawPayloadCommitted": false,
+            "rawEvidenceCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/release/w0-02-data-source-live-review-intake-report.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_owner_review",
+        "runValidateCommand": "node tools/release/w0-02-data-source-live-review-intake.mjs --validate ops/release/w0-02-data-source-live-review-intake-report.json --output ops/release/w0-02-data-source-live-review-intake-result.json",
+        "resultPath": "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "doNotCommitRawEvidence": true,
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, sanitized summaries, owner conclusions, and required environment/provider checks before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_unsafe_review_record",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "review is a template skeleton, not data-source live evidence",
+          "review contains unresolved template placeholders",
+          "missing provider: api_football",
+          "missing provider: football_data_org",
+          "missing field: kickoffAt",
+          "missing field: lockAt",
+          "missing field: status",
+          "missing field: stage",
+          "missing field: score",
+          "missing field: clean_sheet",
+          "missing field: red_card",
+          "missing field: late_goal",
+          "missing field: needs_review",
+          "flow credential_readiness redaction verification is missing",
+          "flow credential_readiness provider coverage is not accepted",
+          "flow credential_readiness field coverage is not accepted",
+          "flow credential_readiness fallback decision is not accepted",
+          "flow credential_readiness quota plan is not accepted",
+          "flow credential_readiness owner conclusion is not accepted",
+          "flow api_football_fixture_sample redaction verification is missing",
+          "flow api_football_fixture_sample provider coverage is not accepted",
+          "flow api_football_fixture_sample field coverage is not accepted",
+          "flow api_football_fixture_sample fallback decision is not accepted",
+          "flow api_football_fixture_sample quota plan is not accepted",
+          "flow api_football_fixture_sample owner conclusion is not accepted",
+          "flow football_data_backup_sample redaction verification is missing",
+          "flow football_data_backup_sample provider coverage is not accepted",
+          "flow football_data_backup_sample field coverage is not accepted",
+          "flow football_data_backup_sample fallback decision is not accepted",
+          "flow football_data_backup_sample quota plan is not accepted",
+          "flow football_data_backup_sample owner conclusion is not accepted",
+          "flow cross_source_field_coverage redaction verification is missing",
+          "flow cross_source_field_coverage provider coverage is not accepted",
+          "flow cross_source_field_coverage field coverage is not accepted",
+          "flow cross_source_field_coverage fallback decision is not accepted",
+          "flow cross_source_field_coverage quota plan is not accepted",
+          "flow cross_source_field_coverage owner conclusion is not accepted",
+          "flow manual_review_degradation redaction verification is missing",
+          "flow manual_review_degradation provider coverage is not accepted",
+          "flow manual_review_degradation field coverage is not accepted",
+          "flow manual_review_degradation fallback decision is not accepted",
+          "flow manual_review_degradation quota plan is not accepted",
+          "flow manual_review_degradation owner conclusion is not accepted",
+          "flow quota_and_rate_limit_plan redaction verification is missing",
+          "flow quota_and_rate_limit_plan provider coverage is not accepted",
+          "flow quota_and_rate_limit_plan field coverage is not accepted",
+          "flow quota_and_rate_limit_plan fallback decision is not accepted",
+          "flow quota_and_rate_limit_plan quota plan is not accepted",
+          "flow quota_and_rate_limit_plan owner conclusion is not accepted",
+          "flow sanitized_report_storage redaction verification is missing",
+          "flow sanitized_report_storage provider coverage is not accepted",
+          "flow sanitized_report_storage field coverage is not accepted",
+          "flow sanitized_report_storage fallback decision is not accepted",
+          "flow sanitized_report_storage quota plan is not accepted",
+          "flow sanitized_report_storage owner conclusion is not accepted"
+        ]
+      }
+    }
+  ]
+}

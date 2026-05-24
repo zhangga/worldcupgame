@@ -33,8 +33,13 @@ const EQUIPMENT_SLOT_LABELS: Record<string, string> = {
   gloves: "手套",
 };
 
-export const PLAYER_INVENTORY_PLACEHOLDER_ASSET_ID =
-  "placeholder_equipment_icon";
+export const DEFAULT_EQUIPMENT_ICON_ASSET_ID = "equipment_general_icon_v1";
+
+const EQUIPMENT_ICON_ASSET_IDS: Record<string, string> = {
+  boots_basic: "equipment_boots_basic_icon_v1",
+  guard_basic: "equipment_guard_basic_icon_v1",
+  gloves_basic: "equipment_gloves_basic_icon_v1",
+};
 
 export interface PlayerAttributeViewModel {
   key: PlayerAttributeName;
@@ -56,7 +61,7 @@ export interface PlayerEquipmentItemViewModel {
   id: string;
   label: string;
   slotLabel: string;
-  placeholderAssetId: string;
+  iconAssetId: string;
 }
 
 export interface PlayerInventoryViewModel {
@@ -121,9 +126,9 @@ export function toPlayerInventoryViewModel(
 
   return {
     hasPlayer: true,
-    hairLabel: getHairOption(hairId)?.label ?? (hairId || "默认发型占位"),
+    hairLabel: getHairOption(hairId)?.label ?? "默认发型",
     uniformColorLabel:
-      uniformColor?.label ?? (uniformColorId || "默认队服色占位"),
+      uniformColor?.label ?? "默认队服色",
     uniformColorHex: uniformColor?.hex ?? "#64748b",
     equipmentItems: toEquipmentItems(inventory?.itemIds ?? []),
     equipmentTokenText:
@@ -144,10 +149,10 @@ export function formatPlayerInventoryDisplay(
       ? viewModel.equipmentItems
           .map(
             (item) =>
-              `${item.slotLabel}：${item.label} [${item.placeholderAssetId}]`,
+              `${item.slotLabel}：${item.label}`,
           )
           .join(" / ")
-      : `暂无装备图标，使用统一占位 [${PLAYER_INVENTORY_PLACEHOLDER_ASSET_ID}]`;
+      : "暂无已装装备";
 
   return [
     `外观 ${viewModel.hairLabel} / ${viewModel.uniformColorLabel} ${viewModel.uniformColorHex}`,
@@ -166,7 +171,8 @@ function toEquipmentItems(
       id: itemId,
       label: option?.label ?? itemId,
       slotLabel: option ? EQUIPMENT_SLOT_LABELS[option.slot] : "装备",
-      placeholderAssetId: PLAYER_INVENTORY_PLACEHOLDER_ASSET_ID,
+      iconAssetId:
+        EQUIPMENT_ICON_ASSET_IDS[itemId] ?? DEFAULT_EQUIPMENT_ICON_ASSET_ID,
     };
   });
 }

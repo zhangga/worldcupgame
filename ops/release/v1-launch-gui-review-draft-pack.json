@@ -1,0 +1,667 @@
+{
+  "version": "v1-launch-gui-review-draft-pack-20260520",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "generatedAt": "2026-05-20T10:00:00.000+08:00",
+  "status": "drafts_need_real_owner_evidence",
+  "owner": "E",
+  "policy": {
+    "redactedDraftsOnly": true,
+    "generatedReportsAreNotEvidence": true,
+    "doesNotCloseRequirements": true,
+    "rawEvidenceCommitted": false,
+    "materializedReportFiles": false
+  },
+  "generatedFrom": [
+    "ops/release/v1-launch-gui-owner-checklist.json",
+    "ops/release/w4-02-owner-review-template-pack.json"
+  ],
+  "sourceChecklist": {
+    "version": "v1-launch-gui-owner-checklist-20260520",
+    "status": "manual_gui_owner_capture_needed",
+    "captureTaskCount": 8,
+    "stillNoGo": true
+  },
+  "sourceTemplatePack": {
+    "version": "w4-02-owner-review-template-pack-20260520",
+    "status": "awaiting_redacted_owner_review_reports",
+    "templateOnly": true,
+    "skeletonsMustFailIntakeValidation": true
+  },
+  "readyRequirementIds": [
+    "wave1_gui_evidence",
+    "ux_game_feel_review"
+  ],
+  "summary": {
+    "draftCount": 2,
+    "captureGroupCount": 2,
+    "captureTaskCount": 8,
+    "requiredEvidenceKeyCount": 22,
+    "allDraftsHaveValidateCommands": true,
+    "allDraftSkeletonsBlocked": true,
+    "allDraftsHaveRequiredEvidenceKeys": true,
+    "allDraftsPreserveRecordBoundaries": true,
+    "allDraftsDeclareFreshReviewCutoff": true,
+    "allDraftsRequireReviewedAt": true,
+    "canUpdateEvidenceIndexes": false,
+    "stillNoGo": true
+  },
+  "nextCommands": [
+    "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+    "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json"
+  ],
+  "drafts": [
+    {
+      "requirementId": "wave1_gui_evidence",
+      "owner": "E",
+      "reportPath": "ops/release/w1-core-flow-review-intake-report.json",
+      "resultPath": "ops/release/w1-core-flow-review-intake-result.json",
+      "contractPath": "ops/release/w1-core-flow-review-intake-contract.json",
+      "validateCommand": "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+      "freshReviewNotBefore": "2026-05-22T00:00:00+08:00",
+      "requiredReviewFields": [
+        "version",
+        "reviewedAt",
+        "status",
+        "orientation",
+        "viewport"
+      ],
+      "reviewFreshness": {
+        "reviewedAtField": "reviewedAt",
+        "notBefore": "2026-05-22T00:00:00+08:00",
+        "enforcedByValidateCommand": true,
+        "staleResultStatus": "blocked_unsafe_review_record"
+      },
+      "captureTaskCount": 6,
+      "requiredTargetIds": [
+        "onboarding_first_session",
+        "match_center_scan",
+        "match_detail_prediction_states",
+        "settlement_claim_reveal",
+        "growth_upgrade_flow",
+        "post_match_share_band"
+      ],
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_onboarding_first_session",
+        "fresh_wdt_720x1280_onboarding_first_session",
+        "owner_conclusion_onboarding_first_session",
+        "fresh_cocos_720x1280_match_center_scan",
+        "fresh_wdt_720x1280_match_center_scan",
+        "owner_conclusion_match_center_scan",
+        "fresh_cocos_720x1280_match_detail_prediction_states",
+        "fresh_wdt_720x1280_match_detail_prediction_states",
+        "owner_conclusion_match_detail_prediction_states",
+        "fresh_cocos_720x1280_settlement_claim_reveal",
+        "fresh_wdt_720x1280_settlement_claim_reveal",
+        "owner_conclusion_settlement_claim_reveal",
+        "fresh_cocos_720x1280_growth_upgrade_flow",
+        "fresh_wdt_720x1280_growth_upgrade_flow",
+        "owner_conclusion_growth_upgrade_flow",
+        "fresh_cocos_720x1280_post_match_share_band",
+        "fresh_wdt_720x1280_post_match_share_band",
+        "owner_conclusion_post_match_share_band"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "platform",
+        "viewport",
+        "surface name",
+        "acceptance result",
+        "owner conclusion",
+        "state coverage summary",
+        "claim state summary",
+        "growth state summary",
+        "visible entry summary"
+      ],
+      "doNotRecord": [
+        "raw screenshot or recording",
+        "raw SID URL",
+        "local absolute evidence path",
+        "credential values",
+        "private identity data",
+        "raw platform payload",
+        "private contact fields",
+        "raw device identifier"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "w1-core-flow-manual-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "orientation": "portrait",
+        "viewport": "720x1280",
+        "rawMediaCommitted": false,
+        "surfaces": [
+          {
+            "surfaceId": "onboarding_first_session",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_onboarding_first_session",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_onboarding_first_session>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_onboarding_first_session",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_onboarding_first_session>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_onboarding_first_session",
+                "evidenceId": "<redacted evidence id for owner_conclusion_onboarding_first_session>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "match_center_scan",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_match_center_scan",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_match_center_scan>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_match_center_scan",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_match_center_scan>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_match_center_scan",
+                "evidenceId": "<redacted evidence id for owner_conclusion_match_center_scan>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "match_detail_prediction_states",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_match_detail_prediction_states",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_match_detail_prediction_states>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_match_detail_prediction_states",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_match_detail_prediction_states>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_match_detail_prediction_states",
+                "evidenceId": "<redacted evidence id for owner_conclusion_match_detail_prediction_states>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "settlement_claim_reveal",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_settlement_claim_reveal",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_settlement_claim_reveal>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_settlement_claim_reveal",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_settlement_claim_reveal>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_settlement_claim_reveal",
+                "evidenceId": "<redacted evidence id for owner_conclusion_settlement_claim_reveal>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "growth_upgrade_flow",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_growth_upgrade_flow",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_growth_upgrade_flow>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_growth_upgrade_flow",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_growth_upgrade_flow>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_growth_upgrade_flow",
+                "evidenceId": "<redacted evidence id for owner_conclusion_growth_upgrade_flow>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          },
+          {
+            "surfaceId": "post_match_share_band",
+            "evidenceRefs": [
+              {
+                "evidenceKey": "fresh_cocos_720x1280_post_match_share_band",
+                "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_post_match_share_band>",
+                "sourceType": "cocos_preview",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "fresh_wdt_720x1280_post_match_share_band",
+                "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_post_match_share_band>",
+                "sourceType": "wdt",
+                "summary": "<redacted summary>",
+                "viewport": "<720x1280>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              },
+              {
+                "evidenceKey": "owner_conclusion_post_match_share_band",
+                "evidenceId": "<redacted evidence id for owner_conclusion_post_match_share_band>",
+                "sourceType": "owner_signoff",
+                "summary": "<redacted summary>",
+                "result": "<accepted>",
+                "rawEvidenceCommitted": false,
+                "rawMediaCommitted": false
+              }
+            ],
+            "acceptanceChecks": {
+              "noOverlap": "<true|false>",
+              "tapTargetsUsable": "<true|false>",
+              "productionCopyOnly": "<true|false>"
+            },
+            "ownerConclusion": "<accepted|needs_followup>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false
+          }
+        ]
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/w1-core-flow-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/release/w1-core-flow-review-intake-report.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_owner_review",
+        "runValidateCommand": "node tools/release/w1-core-flow-review-intake.mjs --validate ops/release/w1-core-flow-review-intake-report.json --output ops/release/w1-core-flow-review-intake-result.json",
+        "resultPath": "ops/release/w1-core-flow-review-intake-result.json",
+        "doNotCommitRawEvidence": true,
+        "reviewFreshness": {
+          "reviewedAtField": "reviewedAt",
+          "notBefore": "2026-05-22T00:00:00+08:00",
+          "staleResultStatus": "blocked_unsafe_review_record"
+        },
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, owner conclusions, viewport values, and boolean checks before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_unsafe_review_record",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "reviewedAt is invalid",
+          "review is a template skeleton, not Wave 1 GUI evidence",
+          "review contains unresolved template placeholders",
+          "evidence fresh_cocos_720x1280_onboarding_first_session result is not accepted",
+          "evidence fresh_wdt_720x1280_onboarding_first_session result is not accepted",
+          "evidence owner_conclusion_onboarding_first_session result is not accepted",
+          "evidence fresh_cocos_720x1280_onboarding_first_session viewport is not 720x1280",
+          "evidence fresh_wdt_720x1280_onboarding_first_session viewport is not 720x1280",
+          "surface onboarding_first_session acceptance check is not true: noOverlap",
+          "surface onboarding_first_session acceptance check is not true: tapTargetsUsable",
+          "surface onboarding_first_session acceptance check is not true: productionCopyOnly",
+          "surface onboarding_first_session owner conclusion is not accepted",
+          "evidence fresh_cocos_720x1280_match_center_scan result is not accepted",
+          "evidence fresh_wdt_720x1280_match_center_scan result is not accepted",
+          "evidence owner_conclusion_match_center_scan result is not accepted",
+          "evidence fresh_cocos_720x1280_match_center_scan viewport is not 720x1280",
+          "evidence fresh_wdt_720x1280_match_center_scan viewport is not 720x1280",
+          "surface match_center_scan acceptance check is not true: noOverlap",
+          "surface match_center_scan acceptance check is not true: tapTargetsUsable",
+          "surface match_center_scan acceptance check is not true: productionCopyOnly",
+          "surface match_center_scan owner conclusion is not accepted",
+          "evidence fresh_cocos_720x1280_match_detail_prediction_states result is not accepted",
+          "evidence fresh_wdt_720x1280_match_detail_prediction_states result is not accepted",
+          "evidence owner_conclusion_match_detail_prediction_states result is not accepted",
+          "evidence fresh_cocos_720x1280_match_detail_prediction_states viewport is not 720x1280",
+          "evidence fresh_wdt_720x1280_match_detail_prediction_states viewport is not 720x1280",
+          "surface match_detail_prediction_states acceptance check is not true: noOverlap",
+          "surface match_detail_prediction_states acceptance check is not true: tapTargetsUsable",
+          "surface match_detail_prediction_states acceptance check is not true: productionCopyOnly",
+          "surface match_detail_prediction_states owner conclusion is not accepted",
+          "evidence fresh_cocos_720x1280_settlement_claim_reveal result is not accepted",
+          "evidence fresh_wdt_720x1280_settlement_claim_reveal result is not accepted",
+          "evidence owner_conclusion_settlement_claim_reveal result is not accepted",
+          "evidence fresh_cocos_720x1280_settlement_claim_reveal viewport is not 720x1280",
+          "evidence fresh_wdt_720x1280_settlement_claim_reveal viewport is not 720x1280",
+          "surface settlement_claim_reveal acceptance check is not true: noOverlap",
+          "surface settlement_claim_reveal acceptance check is not true: tapTargetsUsable",
+          "surface settlement_claim_reveal acceptance check is not true: productionCopyOnly",
+          "surface settlement_claim_reveal owner conclusion is not accepted",
+          "evidence fresh_cocos_720x1280_growth_upgrade_flow result is not accepted",
+          "evidence fresh_wdt_720x1280_growth_upgrade_flow result is not accepted",
+          "evidence owner_conclusion_growth_upgrade_flow result is not accepted",
+          "evidence fresh_cocos_720x1280_growth_upgrade_flow viewport is not 720x1280",
+          "evidence fresh_wdt_720x1280_growth_upgrade_flow viewport is not 720x1280",
+          "surface growth_upgrade_flow acceptance check is not true: noOverlap",
+          "surface growth_upgrade_flow acceptance check is not true: tapTargetsUsable",
+          "surface growth_upgrade_flow acceptance check is not true: productionCopyOnly",
+          "surface growth_upgrade_flow owner conclusion is not accepted",
+          "evidence fresh_cocos_720x1280_post_match_share_band result is not accepted",
+          "evidence fresh_wdt_720x1280_post_match_share_band result is not accepted",
+          "evidence owner_conclusion_post_match_share_band result is not accepted",
+          "evidence fresh_cocos_720x1280_post_match_share_band viewport is not 720x1280",
+          "evidence fresh_wdt_720x1280_post_match_share_band viewport is not 720x1280",
+          "surface post_match_share_band acceptance check is not true: noOverlap",
+          "surface post_match_share_band acceptance check is not true: tapTargetsUsable",
+          "surface post_match_share_band acceptance check is not true: productionCopyOnly",
+          "surface post_match_share_band owner conclusion is not accepted"
+        ]
+      }
+    },
+    {
+      "requirementId": "ux_game_feel_review",
+      "owner": "E",
+      "reportPath": "ops/release/ux-game-feel-review-intake-report.json",
+      "resultPath": "ops/release/ux-game-feel-review-intake-result.json",
+      "contractPath": "ops/release/ux-game-feel-review-intake-contract.json",
+      "validateCommand": "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+      "freshReviewNotBefore": "2026-05-22T00:00:00+08:00",
+      "requiredReviewFields": [
+        "version",
+        "reviewedAt",
+        "status",
+        "orientation",
+        "viewport"
+      ],
+      "reviewFreshness": {
+        "reviewedAtField": "reviewedAt",
+        "notBefore": "2026-05-22T00:00:00+08:00",
+        "enforcedByValidateCommand": true,
+        "staleResultStatus": "blocked_unsafe_review_record"
+      },
+      "captureTaskCount": 2,
+      "requiredTargetIds": [
+        "player_home_game_feel",
+        "client/settings/v2/packages/information.json"
+      ],
+      "requiredEvidenceKeys": [
+        "fresh_cocos_720x1280_player_home_game_feel",
+        "fresh_wdt_720x1280_player_home_game_feel",
+        "ux_owner_signoff",
+        "cocos_information_json_release_owner_confirmation"
+      ],
+      "recordOnly": [
+        "evidence id",
+        "platform",
+        "viewport",
+        "surface name",
+        "review conclusion",
+        "owner conclusion",
+        "profile path",
+        "customSplash status",
+        "removeSplash status",
+        "form host"
+      ],
+      "doNotRecord": [
+        "raw screenshot or recording",
+        "raw SID URL",
+        "local absolute evidence path",
+        "credential values",
+        "private identity data",
+        "raw platform payload",
+        "private contact fields",
+        "raw device identifier",
+        "full console screenshot",
+        "local profile cache"
+      ],
+      "templateOnly": true,
+      "isEvidence": false,
+      "canUpdateTarget": false,
+      "skeleton": {
+        "version": "ux-game-feel-manual-review-report-20260519",
+        "status": "draft_template_not_evidence",
+        "templateOnly": true,
+        "reviewedAt": "<ISO-8601 timestamp>",
+        "reviewer": "<redacted owner>",
+        "rawEvidenceCommitted": false,
+        "surfaceId": "player_home_game_feel",
+        "orientation": "portrait",
+        "viewport": "720x1280",
+        "evidenceRefs": [
+          {
+            "evidenceKey": "fresh_cocos_720x1280_player_home_game_feel",
+            "evidenceId": "<redacted evidence id for fresh_cocos_720x1280_player_home_game_feel>",
+            "sourceType": "cocos_preview",
+            "summary": "<redacted summary>",
+            "viewport": "<720x1280>",
+            "result": "<accepted>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false,
+            "ref": "<external-private evidence id or redacted index ref>"
+          },
+          {
+            "evidenceKey": "fresh_wdt_720x1280_player_home_game_feel",
+            "evidenceId": "<redacted evidence id for fresh_wdt_720x1280_player_home_game_feel>",
+            "sourceType": "wdt",
+            "summary": "<redacted summary>",
+            "viewport": "<720x1280>",
+            "result": "<accepted>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false,
+            "ref": "<external-private evidence id or redacted index ref>"
+          },
+          {
+            "evidenceKey": "ux_owner_signoff",
+            "evidenceId": "<redacted evidence id for ux_owner_signoff>",
+            "sourceType": "owner_signoff",
+            "summary": "<redacted summary>",
+            "result": "<accepted>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false,
+            "ref": "<external-private evidence id or redacted index ref>"
+          },
+          {
+            "evidenceKey": "cocos_information_json_release_owner_confirmation",
+            "evidenceId": "<redacted evidence id for cocos_information_json_release_owner_confirmation>",
+            "sourceType": "owner_signoff",
+            "summary": "<redacted summary>",
+            "viewport": "<720x1280>",
+            "result": "<accepted>",
+            "rawEvidenceCommitted": false,
+            "rawMediaCommitted": false,
+            "ref": "<external-private evidence id or redacted index ref>"
+          }
+        ],
+        "visualChecks": {
+          "playerHomeVisible": "<true|false>",
+          "promotionMomentVisible": "<true|false>",
+          "attributeUpgradeFeedbackVisible": "<true|false>",
+          "noOverlap": "<true|false>",
+          "tapTargetsUsable": "<true|false>",
+          "productionCopyOnly": "<true|false>"
+        },
+        "cocosInformationProfile": {
+          "path": "client/settings/v2/packages/information.json",
+          "releaseOwnerConfirmed": "<true|false>",
+          "customSplash": {
+            "enable": "<true|false>",
+            "complete": "<true|false>",
+            "formHost": "<redacted host>",
+            "formSidRedacted": "<true|false>"
+          },
+          "removeSplash": {
+            "enable": "<true|false>",
+            "complete": "<true|false>",
+            "formHost": "<redacted host>",
+            "formSidRedacted": "<true|false>"
+          }
+        },
+        "rawMediaCommitted": false
+      },
+      "skeletonValidation": {
+        "isEvidence": false,
+        "canUpdateTarget": false,
+        "validatorContractPath": "ops/release/ux-game-feel-review-intake-contract.json",
+        "expectedStatus": "blocked_unsafe_review_record",
+        "reason": "owner review template skeletons are draft scaffolds and must fail intake validation until replaced with real redacted owner evidence"
+      },
+      "materializeInstructions": {
+        "targetReportPath": "ops/release/ux-game-feel-review-intake-report.json",
+        "replaceTemplateOnly": true,
+        "requiredStatusAfterReplacement": "redacted_owner_review",
+        "runValidateCommand": "node tools/release/ux-game-feel-review-intake.mjs --validate ops/release/ux-game-feel-review-intake-report.json --output ops/release/ux-game-feel-review-intake-result.json",
+        "resultPath": "ops/release/ux-game-feel-review-intake-result.json",
+        "doNotCommitRawEvidence": true,
+        "reviewFreshness": {
+          "reviewedAtField": "reviewedAt",
+          "notBefore": "2026-05-22T00:00:00+08:00",
+          "staleResultStatus": "blocked_unsafe_review_record"
+        },
+        "ownerAction": "Replace every placeholder with real redacted evidence ids, owner conclusions, viewport values, and boolean checks before running intake validation."
+      },
+      "intakeSimulation": {
+        "status": "blocked_unsafe_review_record",
+        "canUpdateEvidenceIndex": false,
+        "canCloseRequirement": false,
+        "blockingReasons": [
+          "review is a template skeleton, not UX game-feel evidence",
+          "review contains unresolved template placeholders",
+          "reviewedAt is invalid",
+          "evidence fresh_cocos_720x1280_player_home_game_feel result is not accepted",
+          "evidence fresh_wdt_720x1280_player_home_game_feel result is not accepted",
+          "evidence ux_owner_signoff result is not accepted",
+          "evidence cocos_information_json_release_owner_confirmation result is not accepted",
+          "evidence fresh_cocos_720x1280_player_home_game_feel viewport is not 720x1280",
+          "evidence fresh_wdt_720x1280_player_home_game_feel viewport is not 720x1280",
+          "visual check is not true: playerHomeVisible",
+          "visual check is not true: promotionMomentVisible",
+          "visual check is not true: attributeUpgradeFeedbackVisible",
+          "visual check is not true: noOverlap",
+          "visual check is not true: tapTargetsUsable",
+          "visual check is not true: productionCopyOnly",
+          "release owner confirmation is missing",
+          "Cocos information profile SID redaction is missing"
+        ]
+      }
+    }
+  ]
+}

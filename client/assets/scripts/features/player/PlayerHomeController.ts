@@ -19,7 +19,8 @@ import {
   toPlayerInventoryViewModel,
 } from "./PlayerViewModel";
 import {
-  PLAYER_PROMOTION_PLACEHOLDER_EVENT,
+  PLAYER_PROMOTION_EVENT,
+  toPromotionMomentViewModel,
   ResourceAllocationController,
   type PlayerUpgradeResultViewModel,
 } from "./ResourceAllocationController";
@@ -47,6 +48,7 @@ import {
   gameColor,
   type GameUiColorName,
 } from "../../ui/GameUiTheme";
+import { CORE_UI_STATE_COPY } from "../../ui/GameUiState";
 import { playPressFeedback, playRewardHighlight } from "../../ui/GameUiMotion";
 
 const { ccclass, property } = _decorator;
@@ -100,6 +102,8 @@ export class PlayerHomeController extends Component {
   private rankBadgeLabel: Label | null = null;
 
   private rankScoreBadgeLabel: Label | null = null;
+
+  private promotionMomentLabel: Label | null = null;
 
   private readonly equipmentChipLabels: Label[] = [];
 
@@ -156,7 +160,7 @@ export class PlayerHomeController extends Component {
     if (this.profileLabel) {
       this.profileLabel.string = this.state.player
         ? this.state.player.name
-        : "等待创建";
+        : CORE_UI_STATE_COPY.playerHome.empty;
     }
 
     if (this.resourceLabel) {
@@ -271,7 +275,20 @@ export class PlayerHomeController extends Component {
   private emitPromotionPlaceholder(
     payload: PlayerUpgradeResultViewModel,
   ): void {
-    this.node.emit(PLAYER_PROMOTION_PLACEHOLDER_EVENT, payload);
+    this.showPromotionMoment(payload);
+    this.node.emit(PLAYER_PROMOTION_EVENT, payload);
+  }
+
+  private showPromotionMoment(payload: PlayerUpgradeResultViewModel): void {
+    const moment = toPromotionMomentViewModel(payload);
+
+    if (!this.promotionMomentLabel || !moment.visible) {
+      return;
+    }
+
+    this.promotionMomentLabel.string = `${moment.headline}  ${moment.bodyText}\n${moment.detailText}`;
+    this.promotionMomentLabel.node.active = true;
+    playRewardHighlight(this.promotionMomentLabel.node);
   }
 
   private showResourceAllocationEntry(): void {
@@ -414,6 +431,18 @@ export class PlayerHomeController extends Component {
       color: "cyan",
       fontSize: GAME_UI_TYPOGRAPHY.chip,
     });
+    this.promotionMomentLabel = createGameLabel({
+      name: "PromotionMomentBannerLabel",
+      parent: heroCard,
+      text: "",
+      x: 0,
+      y: -118,
+      width: 360,
+      height: 42,
+      fontSize: GAME_UI_TYPOGRAPHY.chip,
+      color: "highlightGold",
+    });
+    this.promotionMomentLabel.node.active = false;
 
     const allocationRoot = this.createChildRoot(
       "ResourceAllocationRoot",

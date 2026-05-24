@@ -1,0 +1,325 @@
+{
+  "version": "w0-02-data-source-live-review-intake-contract-20260519",
+  "project": "夏日足球杯",
+  "releaseDate": "2026-06-11",
+  "taskId": "W0-02",
+  "status": "awaiting_data_source_live_review",
+  "acceptedReviewVersion": "w0-02-data-source-live-review-report-20260519",
+  "expectedReviewPaths": [
+    "ops/release/w0-02-data-source-live-review-intake-report.json"
+  ],
+  "requiredProviders": [
+    "api_football",
+    "football_data_org"
+  ],
+  "requiredFields": [
+    "kickoffAt",
+    "lockAt",
+    "status",
+    "stage",
+    "score",
+    "clean_sheet",
+    "red_card",
+    "late_goal",
+    "needs_review"
+  ],
+  "requiredFlowIds": [
+    "credential_readiness",
+    "api_football_fixture_sample",
+    "football_data_backup_sample",
+    "cross_source_field_coverage",
+    "manual_review_degradation",
+    "quota_and_rate_limit_plan",
+    "sanitized_report_storage"
+  ],
+  "requiredProductionFlowIds": [
+    "credential_readiness",
+    "api_football_fixture_sample",
+    "football_data_backup_sample",
+    "cross_source_field_coverage",
+    "manual_review_degradation",
+    "quota_and_rate_limit_plan",
+    "sanitized_report_storage"
+  ],
+  "requiredEvidenceKeys": [
+    "primary_provider_credential_available",
+    "backup_provider_credential_available",
+    "runner_account_owner_signoff",
+    "owner_conclusion_credential_readiness",
+    "api_football_live_sample_report",
+    "api_football_provider_status_summary",
+    "api_football_coverage_flag_confirmation",
+    "owner_conclusion_api_football_fixture_sample",
+    "football_data_live_sample_report",
+    "football_data_provider_status_summary",
+    "football_data_delay_or_plan_confirmation",
+    "owner_conclusion_football_data_backup_sample",
+    "required_field_coverage_live_summary",
+    "score_status_live_coverage",
+    "special_event_live_coverage_or_feature_flag",
+    "stage_mapping_live_confirmation",
+    "owner_conclusion_cross_source_field_coverage",
+    "needs_review_live_sample_or_signoff",
+    "source_conflict_live_or_fixture_replay_evidence",
+    "manual_result_owner_confirmation",
+    "owner_conclusion_manual_review_degradation",
+    "current_provider_plan_owner_confirmation",
+    "quota_header_live_summary",
+    "rate_limit_backoff_owner_confirmation",
+    "owner_conclusion_quota_and_rate_limit_plan",
+    "sanitized_report_output_path",
+    "verification_live_sample_complete_or_owner_fallback",
+    "raw_payload_external_storage_confirmation",
+    "owner_conclusion_sanitized_report_storage"
+  ],
+  "flowTargets": [
+    {
+      "targetId": "credential_readiness",
+      "type": "data_source_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "provider credential readiness",
+      "owner": "D",
+      "requiredForProduction": true,
+      "requiredProviders": [
+        "api_football",
+        "football_data_org"
+      ],
+      "requiredFields": [],
+      "requiredEvidenceKeys": [
+        "primary_provider_credential_available",
+        "backup_provider_credential_available",
+        "runner_account_owner_signoff",
+        "owner_conclusion_credential_readiness"
+      ],
+      "missingEvidence": [
+        "primary_provider_credential_available",
+        "backup_provider_credential_available",
+        "runner_account_owner_signoff"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json"
+      ]
+    },
+    {
+      "targetId": "api_football_fixture_sample",
+      "type": "data_source_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "API-Football fixture live sample",
+      "owner": "D",
+      "requiredForProduction": true,
+      "requiredProviders": [
+        "api_football"
+      ],
+      "requiredFields": [],
+      "requiredEvidenceKeys": [
+        "api_football_live_sample_report",
+        "api_football_provider_status_summary",
+        "api_football_coverage_flag_confirmation",
+        "owner_conclusion_api_football_fixture_sample"
+      ],
+      "missingEvidence": [
+        "api_football_live_sample_report",
+        "api_football_provider_status_summary",
+        "api_football_coverage_flag_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json",
+        "ops/data-source/README.md"
+      ]
+    },
+    {
+      "targetId": "football_data_backup_sample",
+      "type": "data_source_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "football-data backup live sample",
+      "owner": "D",
+      "requiredForProduction": true,
+      "requiredProviders": [
+        "football_data_org"
+      ],
+      "requiredFields": [],
+      "requiredEvidenceKeys": [
+        "football_data_live_sample_report",
+        "football_data_provider_status_summary",
+        "football_data_delay_or_plan_confirmation",
+        "owner_conclusion_football_data_backup_sample"
+      ],
+      "missingEvidence": [
+        "football_data_live_sample_report",
+        "football_data_provider_status_summary",
+        "football_data_delay_or_plan_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json",
+        "ops/data-source/README.md"
+      ]
+    },
+    {
+      "targetId": "cross_source_field_coverage",
+      "type": "data_source_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "cross-source required field coverage",
+      "owner": "D",
+      "requiredForProduction": true,
+      "requiredProviders": [
+        "api_football",
+        "football_data_org"
+      ],
+      "requiredFields": [
+        "kickoffAt",
+        "lockAt",
+        "status",
+        "stage",
+        "score",
+        "clean_sheet",
+        "red_card",
+        "late_goal",
+        "needs_review"
+      ],
+      "requiredEvidenceKeys": [
+        "required_field_coverage_live_summary",
+        "score_status_live_coverage",
+        "special_event_live_coverage_or_feature_flag",
+        "stage_mapping_live_confirmation",
+        "owner_conclusion_cross_source_field_coverage"
+      ],
+      "missingEvidence": [
+        "required_field_coverage_live_summary",
+        "score_status_live_coverage",
+        "special_event_live_coverage_or_feature_flag",
+        "stage_mapping_live_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json",
+        "docs/product/prediction-flow.md"
+      ]
+    },
+    {
+      "targetId": "manual_review_degradation",
+      "type": "data_source_live_flow",
+      "currentStatus": "needs_review",
+      "flowName": "needs_review and manual result degradation",
+      "owner": "D",
+      "requiredForProduction": true,
+      "requiredProviders": [],
+      "requiredFields": [
+        "needs_review"
+      ],
+      "requiredEvidenceKeys": [
+        "needs_review_live_sample_or_signoff",
+        "source_conflict_live_or_fixture_replay_evidence",
+        "manual_result_owner_confirmation",
+        "owner_conclusion_manual_review_degradation"
+      ],
+      "missingEvidence": [
+        "needs_review_live_sample_or_signoff",
+        "source_conflict_live_or_fixture_replay_evidence",
+        "manual_result_owner_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "docs/api/admin-tools.md",
+        "ops/data-source/README.md"
+      ]
+    },
+    {
+      "targetId": "quota_and_rate_limit_plan",
+      "type": "data_source_live_flow",
+      "currentStatus": "needs_review",
+      "flowName": "quota and rate-limit operating plan",
+      "owner": "D",
+      "requiredForProduction": true,
+      "requiredProviders": [],
+      "requiredFields": [],
+      "requiredEvidenceKeys": [
+        "current_provider_plan_owner_confirmation",
+        "quota_header_live_summary",
+        "rate_limit_backoff_owner_confirmation",
+        "owner_conclusion_quota_and_rate_limit_plan"
+      ],
+      "missingEvidence": [
+        "current_provider_plan_owner_confirmation",
+        "quota_header_live_summary",
+        "rate_limit_backoff_owner_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/README.md"
+      ]
+    },
+    {
+      "targetId": "sanitized_report_storage",
+      "type": "data_source_live_flow",
+      "currentStatus": "blocked",
+      "flowName": "sanitized report storage and redaction",
+      "owner": "D",
+      "requiredForProduction": true,
+      "requiredProviders": [],
+      "requiredFields": [],
+      "requiredEvidenceKeys": [
+        "sanitized_report_output_path",
+        "verification_live_sample_complete_or_owner_fallback",
+        "raw_payload_external_storage_confirmation",
+        "owner_conclusion_sanitized_report_storage"
+      ],
+      "missingEvidence": [
+        "sanitized_report_output_path",
+        "verification_live_sample_complete_or_owner_fallback",
+        "raw_payload_external_storage_confirmation"
+      ],
+      "outputRefs": [
+        "ops/release/w0-02-data-source-live-evidence-index.json",
+        "ops/release/w0-02-data-source-live-review-intake-contract.json",
+        "ops/release/w0-02-data-source-live-review-intake-result.json",
+        "ops/data-source/w0-02-live-sample-report.json"
+      ]
+    }
+  ],
+  "validationRules": [
+    "review.version must match acceptedReviewVersion",
+    "review must include every W0-02 data-source live flow before gate closure",
+    "both required providers must be sampled or owner-approved fallback must keep production blocked",
+    "each missing field must have fieldCoverageAccepted=true or an owner fallback before gate closure",
+    "each flow must include all missingEvidence keys plus an owner conclusion before gate closure",
+    "each flow must include redactionVerified=true before gate closure",
+    "each flow must include providerCoverageAccepted=true before gate closure",
+    "each flow must include fallbackDecisionAccepted=true before gate closure",
+    "review text must not contain raw provider payloads, credentials, private account identifiers, local evidence paths, or banned compliance terms",
+    "review must not be a templateOnly skeleton or draft_template_not_evidence record",
+    "review text must not contain unresolved template placeholders such as <redacted ...> values"
+  ],
+  "releaseGateRefs": {
+    "evidenceIndexPath": "ops/release/w0-02-data-source-live-evidence-index.json",
+    "rawPayloadCommitted": false,
+    "rawEvidenceCommitted": false,
+    "redactedReviewOnly": true
+  },
+  "ownerReviewChecklist": [
+    "sanitized report id",
+    "provider status",
+    "field coverage summary",
+    "missing provider list",
+    "missing field summary",
+    "fallback decision",
+    "owner conclusion"
+  ],
+  "generatedFrom": [
+    "ops/release/w0-02-data-source-live-evidence-index.json"
+  ]
+}

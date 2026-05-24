@@ -3,12 +3,12 @@
 创建日期：2026-05-13
 项目：夏日足球杯
 任务 ID：M17
-当前状态：Execution Ready / Mapping Prepared / Awaiting Dry Run Data
+当前状态：Execution Ready / Mapping Prepared / Review Intake Gate Done / Awaiting Dry Run Data
 写入范围：`ops/playtest/`、`ops/content-calendar/`、`docs/plans/mvp-test-plan.md`
 
 ## 1. 当前结论
 
-截至 2026-05-16，私有联系方式表和外部证据目录已由主线程确认使用飞书承载，证据目录可存截图/录屏。U001-U020 的公开匿名编号、字段口径、执行人代号和 Dry Run 记录链路已准备完成；真实联系人映射仍只以飞书私有表为准，并需主线程复核 20/20 行完整性。仓库内仍没有真实 100-300 人灰度数据，因此 M17 不能标记 Done，也不能写入虚构的进入人数、首预测完成数或缺陷清零结果。
+截至 2026-05-20，私有联系方式表和外部证据目录已由主线程确认使用飞书承载，证据目录可存截图/录屏。U001-U020 的公开匿名编号、字段口径、执行人代号和 Dry Run 记录链路已准备完成；仓库侧已补 `ops/playtest/m17-gray-rollout/m17-mapping-review-intake-contract.json`、`tools/release/m17-mapping-review-intake.test.mjs` 和 `tools/release/m17-mapping-review-intake.mjs --validate`，用于校验飞书复核结论写回前的 20/20 行、匿名 smoke、证据目录权限、template skeleton / placeholder 阻断和脱敏规则；OPS-02 readiness guard 还会校验 OPS-01 result 版本、task/source、reviewVersion、ready flows 和脱敏 refs，防止手写旧版 result 误放行。真实联系人映射仍只以飞书私有表为准，并需主线程复核 20/20 行完整性。仓库内仍没有真实 100-300 人灰度数据，因此 M17 不能标记 Done，也不能写入虚构的进入人数、首预测完成数或缺陷清零结果。
 
 本文件完成的是 M17 灰度执行包：招募扩容、批次安排、指标口径、问题清零台账、证据边界和 Go/No-Go 判断模板。真实执行数据只写匿名编号和汇总指标；联系方式留在私有表，截图/录屏原件留在外部证据目录。
 
@@ -40,6 +40,7 @@
 | --- | --- | --- | --- | --- |
 | 私有联系方式表创建，匿名 ID 与联系人映射齐全 | `ZZQ` / `A` | 2026-05-14 12:00 | 飞书文档已确认；U001-U020 匿名行和字段口径已准备，真实联系人映射需主线程复核 20/20 行 | 复核前不邀请外部用户；复核通过后可执行真实 Dry Run |
 | 外部证据目录创建，按 Evidence ID 存截图/录屏 | `ZZQ` | 2026-05-14 12:00 | 飞书文件夹已确认，可存截图/录屏 | 若后续不可用，只记录文字，不计入正式证据 |
+| 飞书复核 intake 校验 | `ZZQ` / `A` | 2026-05-20 | `m17-mapping-review-intake-contract.json` 已生成；单测覆盖完整/部分/unsafe/template/placeholder review report；OPS-02 guard 覆盖旧版/占位符 result 阻断 | 复核材料未通过 intake 和 readiness guard 前，不写回公开报告、不发真实邀请 |
 | dev/staging CloudBase live smoke 通过 | `C` | 2026-05-15 18:00 | 待执行 | 使用 mock/staging 降级灰度，M17 标 Conditional / Blocked |
 | 真实 API live sample 或人工结果录入兜底确认 | `D` | 2026-05-15 18:00 | 待执行 | 全部比赛使用人工假结果，真实数据源不计入 M17 |
 | `client:gray` 功能开关确认：支付/通行证关闭，广告/海报/群分享/榜单可远程关闭 | `E` | 2026-05-15 18:00 | 暂用 mock，目标环境待确认 | 关闭高风险入口，仅测核心闭环 |
@@ -79,7 +80,7 @@ O04 已有 U001-U020 匿名候选模板。M17 在此基础上扩容到 240-360 �
 
 | 编号段 | 私有映射公开状态 | 字段口径 | 执行人代号 | 下一步 |
 | --- | --- | --- | --- | --- |
-| U001-U020 | 待飞书主线程复核 | `anonymousId`、`sourceCategory`、`userType`、`inviteOwnerCode`、`deviceType`、`dryRunStatus`、`feedbackRecordId`、`evidenceIds` 可进入公开汇总；真实联系人、完整昵称、群名、头像、可约时间、原始截图/录屏只留飞书 | `ZZQ` / `A` | 主线程按 `FEISHU-M17-MAP-001` 复核 20/20 行真实联系人映射后，`A` 执行一条匿名记录链路 smoke，再发 10-20 人邀请 |
+| U001-U020 | 待飞书主线程复核 / Intake Gate Done | `anonymousId`、`sourceCategory`、`userType`、`inviteOwnerCode`、`deviceType`、`dryRunStatus`、`feedbackRecordId`、`evidenceIds` 可进入公开汇总；真实联系人、完整昵称、群名、头像、可约时间、原始截图/录屏只留飞书 | `ZZQ` / `A` | 主线程按 `FEISHU-M17-MAP-001` 复核 20/20 行真实联系人映射后，`A` 执行一条匿名记录链路 smoke；脱敏 review report 通过 `node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json` 后，再发 10-20 人邀请 |
 
 ## 7. 漏斗记录表
 
@@ -107,14 +108,14 @@ O04 已有 U001-U020 匿名候选模板。M17 在此基础上扩容到 240-360 �
 
 | 编号 | 等级 | 模块 | 来源 | 现象 | 负责人角色 | 截止时间 | 状态 | 处理结论 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| M17-DRYRUN-BLOCK-001 | P0 | 运营执行 | M17-DryRun 前置 | U001-U020 匿名映射字段口径已准备；真实联系人映射需主线程在飞书私有表复核 | `ZZQ` / `A` | 2026-05-14 12:00 | Needs Review | 关闭条件：`FEISHU-M17-MAP-001` 20/20 行完整、仓库无真实联系人、`FEISHU-M17-OPS-001` 链路 smoke 通过 |
+| M17-DRYRUN-BLOCK-001 | P0 | 运营执行 | M17-DryRun 前置 | U001-U020 匿名映射字段口径已准备；真实联系人映射需主线程在飞书私有表复核 | `ZZQ` / `A` | 2026-05-14 12:00 | Needs Review / Intake Gate Done | 关闭条件：`FEISHU-M17-MAP-001` 20/20 行完整、仓库无真实联系人、`FEISHU-M17-OPS-001` 链路 smoke 通过，且脱敏 review report 先通过 `tools/release/m17-mapping-review-intake.mjs --validate ... --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json` |
 | M17-GATE-001 | P1 | CloudBase live | M05/M06 遗留 | dev/staging live smoke 未在仓库记录通过 | `C` | 2026-05-15 18:00 | Open | 未通过前不得宣布 M17 真实环境 Done；可用 mock/staging 降级 |
 | M17-GATE-002 | P1 | 数据源 | M07/M16 遗留 | 真实 API key/live 样例未记录通过 | `D` | 2026-05-15 18:00 | Open | 未通过前使用人工假结果，不把真实数据源纳入 M17 结论 |
 | M17-GATE-003 | P1 | 运营记录 | M17 前置 | 真实 Dry Run 记录链路口径已准备，待飞书 smoke 复核 | `A` | 2026-05-14 12:00 | Needs Review | 复核通过后可发 U001-U020 邀请；失败则不执行真实 Dry Run |
 | M17-GATE-004 | P1 | 功能开关 | M13/M15 遗留 | `client:gray` 目标环境需确认，当前暂用 mock | `E` | 2026-05-15 18:00 | Open | 无法确认时关闭广告、群分享、榜单，仅测核心闭环 |
 | M15-P2-003 | P2 | 微信开发者工具 | M15 | 控制台出现 `webapi_getwxaasyncsecinfo:fail` SDK 内部错误 | `E` | 2026-05-24 18:00 | Observe | 真机灰度若复现且影响用户，升级 P1 |
 
-P0 当前公开台账：0 个产品 P0；1 个执行前置待飞书主线程复核，未关闭前不执行真实邀请。
+P0 当前公开台账：0 个产品 P0；1 个执行前置待飞书主线程复核，仓库 intake 门禁已就绪但未关闭真实复核，未关闭前不执行真实邀请。
 P1 当前公开台账：4 个，均已有代号 owner 和截止时间，等待执行结果、飞书 smoke 或降级结论。
 P2 当前公开台账：1 个，观察。
 
@@ -140,12 +141,13 @@ P2 当前公开台账：1 个，观察。
 
 - M15/M16 支撑核心功能和本地稳定性，但缺真实 100+ 用户数据。
 - M17 硬验收的 100 人进入、50 人首预测、30 人闭环和 3 个入口各 20 次有效操作尚未发生。
-- CloudBase live smoke、真实 API live sample 和 `client:gray` 目标环境仍需确认；U001-U020 公开映射准备完成，但真实联系人完整性仍需主线程在飞书复核。
+- CloudBase live smoke、真实 API live sample 和 `client:gray` 目标环境仍需确认；U001-U020 公开映射准备完成且仓库 intake 门禁已补齐，但真实联系人完整性仍需主线程在飞书复核。
 
 可进入下一步的最小动作：
 
 1. 主线程按 `FEISHU-M17-MAP-001` 复核飞书文档中 U001-U020 20/20 行真实联系人映射，公开仓库只填匿名编号和汇总。
 2. `A` 按 `FEISHU-M17-OPS-001` 完成一条匿名运营记录链路 smoke，确认私有表、反馈记录、证据目录和公开 Evidence ID 可串联。
-3. `E` 确认 `client:gray` 目标环境远程配置和支付/通行证关闭；当前 Dry Run 入口暂用微信开发者工具 / staging 小游戏与 mock 配置。
-4. `C` / `D` 完成 live smoke、live sample 或提交明确降级说明。
-5. 先跑 10-20 人 Dry Run，P0=0 后再放大到 100+。
+3. 非模板、无未替换 `<redacted ...>` 占位符的脱敏 review report 先通过 `node tools/release/m17-mapping-review-intake.mjs --validate ops/playtest/m17-gray-rollout/m17-mapping-review-intake-report.json --output ops/playtest/m17-gray-rollout/m17-mapping-review-intake-result.json`，再重新生成 OPS-02 guard；只记录 Evidence ID、20/20 行数摘要、owner 结论、intake result 和 Dry Run 条件结论。
+4. `E` 确认 `client:gray` 目标环境远程配置和支付/通行证关闭；当前 Dry Run 入口暂用微信开发者工具 / staging 小游戏与 mock 配置。
+5. `C` / `D` 完成 live smoke、live sample 或提交明确降级说明。
+6. 先跑 10-20 人 Dry Run，P0=0 后再放大到 100+。
